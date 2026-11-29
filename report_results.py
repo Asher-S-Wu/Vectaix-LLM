@@ -28,7 +28,7 @@ def pct(x):
 def chinese_table(refs):
     names=("ceval-valid_middle_school_chemistry","ceval-valid_high_school_chemistry","ceval-valid_college_chemistry","cmmlu_high_school_chemistry")
     rows=["## 中文化学","",
-          "| 模型 | C-Eval 初中 | C-Eval 高中 | C-Eval 大学 | CMMLU 高中 | 含未知词元的题目 |",
+          "| 模型 | C-Eval 初中 | C-Eval 高中 | C-Eval 大学 | CMMLU 高中 | 未知词元 / 往返变化题数 |",
           "|---|---:|---:|---:|---:|---:|"]
     for name in NAMES:
         if name=="CHEMLLM-2b-1_5":
@@ -36,10 +36,11 @@ def chinese_table(refs):
         data=obj(ROOT/name/"chinese-chemistry-scores.json")
         if data["weights"]!=dict(refs[name]["weights"]) or data["input_texts"]!=195:
             raise ValueError("Chinese task identity differs from the other evaluations")
-        cells=[LABELS[name],*(pct(data["results"][n]["acc,none"]) for n in names),f"{data['inputs_with_unknown_tokens']}/195"]
+        cells=[LABELS[name],*(pct(data["results"][n]["acc,none"]) for n in names),
+               f"{data['inputs_with_unknown_tokens']} / {data['inputs_with_changed_roundtrip']}"]
         rows.append("| "+" | ".join(cells)+" |")
     rows+=["","C-Eval 的三列来自公开验证集，依次为 20、19、24 题。CMMLU 为 132 道公开测试题。"
-           "均为基础模型零样本结果。最后一列统计分词器在原题干及选项中产生未知词元的题数。"
+           "均为基础模型零样本结果。最后一列分别统计 195 道题中出现未知词元，以及编码后解码的字符串与原文有差异的题数。"
            "六份训练快照的规范化字符重合检查记录在[中文评测审计](research/chinese-chemistry-audit.json)。",""]
     return rows
 

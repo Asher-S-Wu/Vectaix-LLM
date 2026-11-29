@@ -110,13 +110,15 @@ def verify_inputs(model,out):
     from transformers import AutoTokenizer
     from baselines import tokenizer_path
     tok=AutoTokenizer.from_pretrained(tokenizer_path(model),local_files_only=True)
-    total=unknown=changed=0
+    total=unknown=changed=nfkc_changed=0
     for _,file in SPLITS:
         for row in pq.read_table(file).to_pylist():
             text="\n".join([row.get("question",row.get("Question")),*(row[c] for c in "ABCD")])
             ids=tok.encode(text,add_special_tokens=False)
             unknown+=tok.unk_token_id in ids
-            changed+=tok.decode(ids,skip_special_tokens=False,clean_up_tokenization_spaces=False)!=text
+            decoded=tok.decode(ids,skip_special_tokens=False,clean_up_tokenization_spaces=False)
+            changed+=decoded!=text
+            nfkc_changed+=unicodedata.normalize("NFKC",decoded)!=unicodedata.normalize("NFKC",text)
             total+=1
     weights={}
     for path in sorted(model.glob("*.safetensors")):
@@ -124,7 +126,8 @@ def verify_inputs(model,out):
             weights[path.name]=hashlib.file_digest(f,"sha256").hexdigest()
     p=out/"chinese-chemistry-scores.json"
     report=json.loads(p.read_bytes())
-    report.update(weights=weights,input_texts=total,inputs_with_unknown_tokens=unknown,inputs_with_changed_roundtrip=changed)
+    report.update(weights=weights,input_texts=total,inputs_with_unknown_tokens=unknown,inputs_with_changed_roundtrip=changed,
+                  inputs_with_changed_nfkc_roundtrip=nfkc_changed)
     p.write_text(json.dumps(report,ensure_ascii=False,indent=2,default=str)+"\n",encoding="utf-8")
 
 
