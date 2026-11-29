@@ -104,8 +104,11 @@ def export(params, parent, out, step, tokens):
         for i in range(LAYERS):
             state[f"model.layers.{i}.{name}.weight"] = torch.tensor(host[i],dtype=torch.bfloat16)
     save_file(state,tmp/"model.safetensors",metadata={"format":"pt"})
-    for name in ("tokenizer.json","tokenizer_config.json","special_tokens_map.json","generation_config.json"):
+    for name in ("tokenizer.json","special_tokens_map.json","generation_config.json"):
         shutil.copyfile(parent/name,tmp/name)
+    tokenizer_config=json.loads((parent/"tokenizer_config.json").read_text())
+    tokenizer_config["model_input_names"]=["input_ids","attention_mask"]
+    (tmp/"tokenizer_config.json").write_text(json.dumps(tokenizer_config,indent=2))
     config = json.loads((parent/"config.json").read_text())
     config["dtype"] = "bfloat16"
     config["_name_or_path"] = "Vectaix-Chem-1B"

@@ -42,6 +42,8 @@
     "driver_sha256": "328ffa058ef6a13f0edf73db1efb605e66dd271d89b386eca85047a660cb2b4f",
     "unchanged_training_schedule": true,
     "checkpoint_integrity": "SHA-256 for source, data and exported weights; MD5 and size for the transport receipts",
-    "first_execution_log_sha256": "a990790dcc2402b9a137e8e1007486d961a3a81cdcd6973cc06905b6f4994632"
+    "first_execution_log_sha256": "a990790dcc2402b9a137e8e1007486d961a3a81cdcd6973cc06905b6f4994632",
+    "continued_stage_trainer_sha256": "5a6f5d93ab0fb31cf74b91610ff7f5aee4876dbbd00f81cae1e81d3634e3f846",
+    "export_tokenizer_metadata": "Decoder-only generation inputs specified in parent/tokenizer_config.json and subsequent exports; vocabulary and model training unchanged."
   }
 }

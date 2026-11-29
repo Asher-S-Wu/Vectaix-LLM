@@ -94,3 +94,12 @@ python harness_eval.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Ch
 ~~~
 
 单卡耗时取决于卡型、序列长度、有效批量和优化器。以 10 亿参数、约 200 亿 token 的经典算力最优估算为量级参考，首阶段语料的一遍约占其 0.25%。验收依据是已处理 token、实测化学准确率和推理成本。[Hoffmann 等人的缩放研究](https://arxiv.org/abs/2203.15556)
+
+### ChemBench 生成评测
+
+分析化学面板使用 ChemBench 0.3.0 的 CompletionPrompter，对核磁谱峰数、分子结构与晶体学三个完整题组生成答案。每个模型的逐题答案、解析结果与总分写入其评测目录。[协议与固定题组](research/data.md)
+
+~~~bash
+python -m pip install chembench==0.3.0 litellm==1.65.8
+python chembench_eval.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
+~~~

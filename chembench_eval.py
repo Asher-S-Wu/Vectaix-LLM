@@ -55,7 +55,7 @@ class LocalGeneration:
         responses = []
         for messages in prompts:
             text = "\n".join(m["content"] for m in messages)
-            inputs = self.tokenizer(text, return_tensors="pt").to("cuda")
+            inputs = self.tokenizer(text, return_tensors="pt", return_token_type_ids=False).to("cuda")
             length = inputs.input_ids.shape[1]
             if length + 32 > 2048:
                 raise ValueError("Prompt exceeds the preregistered context")

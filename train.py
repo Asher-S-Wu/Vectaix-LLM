@@ -74,7 +74,7 @@ def train(a):
         with (a.data / name).open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != manifest["sha256"][name]:
                 raise ValueError(f"Corpus digest mismatch: {name}")
-    tokenizer = PreTrainedTokenizerFast(tokenizer_file=str(a.data / "tokenizer.json"), bos_token="<s>", eos_token="</s>", pad_token="<pad>", unk_token="<unk>", model_max_length=2048)
+    tokenizer = PreTrainedTokenizerFast(tokenizer_file=str(a.data / "tokenizer.json"), bos_token="<s>", eos_token="</s>", pad_token="<pad>", unk_token="<unk>", model_max_length=2048, model_input_names=["input_ids", "attention_mask"])
     config = LlamaConfig(vocab_size=len(tokenizer), hidden_size=64 if a.smoke else 1792, intermediate_size=160 if a.smoke else 5632,
                          num_hidden_layers=2 if a.smoke else 26, num_attention_heads=4 if a.smoke else 14,
                          num_key_value_heads=2, max_position_embeddings=2048, tie_word_embeddings=True,

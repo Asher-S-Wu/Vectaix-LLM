@@ -81,8 +81,8 @@ def main():
              "ChemBench-SC 覆盖六个主题中的纯文本单选题。ChemLLM 使用相同裸文本输入。推理耗时来自 RTX 3060 Ti、批大小 1、128 个输入 token、三次计时的中位数。"
              " [协议和来源](research/data.md) · [逐对比较](runs/comparison-final/paired-differences.json)","",
              "## 标准任务与分子性质","",
-             "| 模型 | 大学化学 5-shot | 高中化学 5-shot | ARC 0-shot acc / acc_norm | QM9 能隙排序 | 验证文本 bits/byte ↓ |",
-             "|---|---:|---:|---:|---:|---:|"]
+             "| 模型 | 大学化学 5-shot | 高中化学 5-shot | ARC 0-shot acc / acc_norm | ChemBench 分析化学生成题 | QM9 能隙排序 | 验证文本 bits/byte ↓ |",
+             "|---|---:|---:|---:|---:|---:|---:|"]
     for n in NAMES:
         loc=ROOT/n
         standard=["—","—","—"]
@@ -92,8 +92,15 @@ def main():
                       pct(h["arc_challenge"]["acc,none"])+" / "+pct(h["arc_challenge"]["acc_norm,none"])]
         gap=pct(obj(loc/"qm9-scores.json")["accuracy"])
         bpb=f"{obj(loc/'text-scores.json')['all']['bits_per_byte']:.3f}" if (loc/"text-scores.json").exists() else "—"
-        report.append("| "+" | ".join([LABELS[n],*standard,gap,bpb])+" |")
-    report+=["","标准任务由 lm-eval 0.4.13 评分。QM9 为项目自定的同分子式配对测试，512 对分子各测试两种选项顺序，随机参考值为 50%。"
+        analytical="—"
+        if n!="CHEMLLM-2b-1_5":
+            a=obj(loc/"chembench-analytical-scores.json")
+            if a["total"]!=78 or a["weights"]!=dict(refs[n]["weights"]):
+                raise ValueError("Analytical evaluation identity differs from the comparison model")
+            analytical=f"{a['correct']}/78"
+        report.append("| "+" | ".join([LABELS[n],*standard,analytical,gap,bpb])+" |")
+    report+=["","MMLU 与 ARC 标准任务由 lm-eval 0.4.13 评分。分析化学生成测评采用 ChemBench 0.3.0 的补全提示和官方计分，覆盖 50 道氢核磁数值题、17 道分子结构题和 11 道晶体学题。"
+             "QM9 为项目自定的同分子式配对测试，512 对分子各测试两种选项顺序，随机参考值为 50%。"
              "文本指标比较 531 段、225,187 个相同 UTF-8 字节，数值越低越好。Galactica 在其分词器可还原的 525 段上得到 "
              f"{obj(ROOT/'galactica-1.3b'/'text-common-scores.json')['all']['bits_per_byte']:.3f} bits/byte。其余基础参照在相同 525 段上的结果亦已保存。"
              " [参照模型实测](research/reference-scores.json)","",
