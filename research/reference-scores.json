@@ -1,0 +1,419 @@
+[
+  {
+    "protocol": "v1-zero-shot-letter-loglikelihood",
+    "model": "pythia-1b",
+    "weights": [
+      [
+        "model.safetensors",
+        "7e6dff44849e036a73296368e663bd9420009977f03a8d4d747b234264f37107"
+      ]
+    ],
+    "inference_cost": {
+      "input_tokens": 128,
+      "generated_tokens": 32,
+      "batch": 1,
+      "median_seconds": 0.7580462000332773,
+      "measured_times": [
+        0.8144574000034481,
+        0.7580462000332773,
+        0.685116900014691
+      ],
+      "gpu": "NVIDIA GeForce RTX 3060 Ti",
+      "peak_allocated_bytes": 2055193600,
+      "torch": "2.8.0+cu128",
+      "dtype": "torch.bfloat16"
+    },
+    "parameters": 1011781632,
+    "diagnostics_only": false,
+    "scores": {
+      "MMLU/college_chemistry": {
+        "correct": 21,
+        "total": 100,
+        "accuracy": 0.21,
+        "wilson95": [
+          0.14165654017044627,
+          0.2997996891155716
+        ],
+        "uniform_chance": 0.25
+      },
+      "MMLU/high_school_chemistry": {
+        "correct": 39,
+        "total": 203,
+        "accuracy": 0.1921182266009852,
+        "wilson95": [
+          0.14384330954370333,
+          0.2518291021862095
+        ],
+        "uniform_chance": 0.25
+      },
+      "ARC-Challenge": {
+        "correct": 267,
+        "total": 1172,
+        "accuracy": 0.22781569965870307,
+        "wilson95": [
+          0.20471523568899774,
+          0.25269460882609723
+        ],
+        "uniform_chance": 0.25015642775881686
+      },
+      "ChemBench-SC/analytical_chemistry": {
+        "correct": 20,
+        "total": 99,
+        "accuracy": 0.20202020202020202,
+        "wilson95": [
+          0.13475729760313054,
+          0.29154411194707514
+        ],
+        "uniform_chance": 0.2526936026936027
+      },
+      "ChemBench-SC/general_chemistry": {
+        "correct": 21,
+        "total": 98,
+        "accuracy": 0.21428571428571427,
+        "wilson95": [
+          0.14464543404168767,
+          0.30548027492648133
+        ],
+        "uniform_chance": 0.24166666666666667
+      },
+      "ChemBench-SC/inorganic_chemistry": {
+        "correct": 16,
+        "total": 49,
+        "accuracy": 0.32653061224489793,
+        "wilson95": [
+          0.2120749692640262,
+          0.46620794797735593
+        ],
+        "uniform_chance": 0.25918367346938775
+      },
+      "ChemBench-SC/materials_science": {
+        "correct": 12,
+        "total": 57,
+        "accuracy": 0.21052631578947367,
+        "wilson95": [
+          0.12474548250778034,
+          0.33286121189472806
+        ],
+        "uniform_chance": 0.2728070175438596
+      },
+      "ChemBench-SC/organic_chemistry": {
+        "correct": 102,
+        "total": 384,
+        "accuracy": 0.265625,
+        "wilson95": [
+          0.2239295415105296,
+          0.31196329336277523
+        ],
+        "uniform_chance": 0.25262896825396824
+      },
+      "ChemBench-SC/physical_chemistry": {
+        "correct": 27,
+        "total": 83,
+        "accuracy": 0.3253012048192771,
+        "wilson95": [
+          0.23419333644944482,
+          0.4318647840199472
+        ],
+        "uniform_chance": 0.25060240963855424
+      },
+      "ChemBench-SC/micro": {
+        "correct": 198,
+        "total": 770,
+        "accuracy": 0.2571428571428571,
+        "wilson95": [
+          0.22753113664241412,
+          0.28916573232519943
+        ],
+        "uniform_chance": 0.2529344465058751
+      },
+      "MMLU/micro": {
+        "correct": 60,
+        "total": 303,
+        "accuracy": 0.19801980198019803,
+        "wilson95": [
+          0.1570514674576287,
+          0.24654933450963423
+        ],
+        "uniform_chance": 0.25
+      }
+    }
+  },
+  {
+    "protocol": "v1-zero-shot-letter-loglikelihood",
+    "model": "Qwen2.5-0.5B",
+    "weights": [
+      [
+        "model.safetensors",
+        "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342"
+      ]
+    ],
+    "inference_cost": {
+      "input_tokens": 128,
+      "generated_tokens": 32,
+      "batch": 1,
+      "median_seconds": 2.641480899997987,
+      "measured_times": [
+        2.6378773000324145,
+        2.641480899997987,
+        3.324898899998516
+      ],
+      "gpu": "NVIDIA GeForce RTX 3060 Ti",
+      "peak_allocated_bytes": 1012157440,
+      "torch": "2.8.0+cu128",
+      "dtype": "torch.bfloat16"
+    },
+    "parameters": 494032768,
+    "diagnostics_only": false,
+    "scores": {
+      "MMLU/college_chemistry": {
+        "correct": 37,
+        "total": 100,
+        "accuracy": 0.37,
+        "wilson95": [
+          0.2818236047080924,
+          0.4677947049718467
+        ],
+        "uniform_chance": 0.25
+      },
+      "MMLU/high_school_chemistry": {
+        "correct": 96,
+        "total": 203,
+        "accuracy": 0.4729064039408867,
+        "wilson95": [
+          0.4053682799848675,
+          0.5414508922473648
+        ],
+        "uniform_chance": 0.25
+      },
+      "ARC-Challenge": {
+        "correct": 662,
+        "total": 1172,
+        "accuracy": 0.5648464163822525,
+        "wilson95": [
+          0.5362963602954967,
+          0.5929727676570198
+        ],
+        "uniform_chance": 0.25015642775881686
+      },
+      "ChemBench-SC/analytical_chemistry": {
+        "correct": 45,
+        "total": 99,
+        "accuracy": 0.45454545454545453,
+        "wilson95": [
+          0.3599936012325934,
+          0.5524930544615059
+        ],
+        "uniform_chance": 0.2526936026936027
+      },
+      "ChemBench-SC/general_chemistry": {
+        "correct": 39,
+        "total": 98,
+        "accuracy": 0.3979591836734694,
+        "wilson95": [
+          0.30666585107893707,
+          0.49695047355255184
+        ],
+        "uniform_chance": 0.24166666666666667
+      },
+      "ChemBench-SC/inorganic_chemistry": {
+        "correct": 23,
+        "total": 49,
+        "accuracy": 0.46938775510204084,
+        "wilson95": [
+          0.337035035979674,
+          0.6061913611805699
+        ],
+        "uniform_chance": 0.25918367346938775
+      },
+      "ChemBench-SC/materials_science": {
+        "correct": 24,
+        "total": 57,
+        "accuracy": 0.42105263157894735,
+        "wilson95": [
+          0.3018759659821775,
+          0.5501985870366884
+        ],
+        "uniform_chance": 0.2728070175438596
+      },
+      "ChemBench-SC/organic_chemistry": {
+        "correct": 170,
+        "total": 384,
+        "accuracy": 0.4427083333333333,
+        "wilson95": [
+          0.393839063531177,
+          0.49271251832674196
+        ],
+        "uniform_chance": 0.25262896825396824
+      },
+      "ChemBench-SC/physical_chemistry": {
+        "correct": 33,
+        "total": 83,
+        "accuracy": 0.39759036144578314,
+        "wilson95": [
+          0.29908931639422454,
+          0.5051516507774881
+        ],
+        "uniform_chance": 0.25060240963855424
+      },
+      "ChemBench-SC/micro": {
+        "correct": 334,
+        "total": 770,
+        "accuracy": 0.43376623376623374,
+        "wilson95": [
+          0.39917560103933214,
+          0.4690144541336534
+        ],
+        "uniform_chance": 0.2529344465058751
+      },
+      "MMLU/micro": {
+        "correct": 133,
+        "total": 303,
+        "accuracy": 0.4389438943894389,
+        "wilson95": [
+          0.3841767176987949,
+          0.49523983789021453
+        ],
+        "uniform_chance": 0.25
+      }
+    }
+  },
+  {
+    "protocol": "v1-zero-shot-letter-loglikelihood",
+    "model": "SmolLM2-135M",
+    "weights": [
+      [
+        "model.safetensors",
+        "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1"
+      ]
+    ],
+    "inference_cost": {
+      "input_tokens": 128,
+      "generated_tokens": 32,
+      "batch": 1,
+      "median_seconds": 2.974404099979438,
+      "measured_times": [
+        3.225866900058463,
+        2.974404099979438,
+        2.599178500007838
+      ],
+      "gpu": "NVIDIA GeForce RTX 3060 Ti",
+      "peak_allocated_bytes": 283924992,
+      "torch": "2.8.0+cu128",
+      "dtype": "torch.bfloat16"
+    },
+    "parameters": 134515008,
+    "diagnostics_only": false,
+    "scores": {
+      "MMLU/college_chemistry": {
+        "correct": 26,
+        "total": 100,
+        "accuracy": 0.26,
+        "wilson95": [
+          0.18404698413091963,
+          0.3537098952781987
+        ],
+        "uniform_chance": 0.25
+      },
+      "MMLU/high_school_chemistry": {
+        "correct": 55,
+        "total": 203,
+        "accuracy": 0.270935960591133,
+        "wilson95": [
+          0.21447260830552417,
+          0.335907666021531
+        ],
+        "uniform_chance": 0.25
+      },
+      "ARC-Challenge": {
+        "correct": 293,
+        "total": 1172,
+        "accuracy": 0.25,
+        "wilson95": [
+          0.22605332299990782,
+          0.2755801705515743
+        ],
+        "uniform_chance": 0.25015642775881686
+      },
+      "ChemBench-SC/analytical_chemistry": {
+        "correct": 21,
+        "total": 99,
+        "accuracy": 0.21212121212121213,
+        "wilson95": [
+          0.1431353544447582,
+          0.3026134649512032
+        ],
+        "uniform_chance": 0.2526936026936027
+      },
+      "ChemBench-SC/general_chemistry": {
+        "correct": 22,
+        "total": 98,
+        "accuracy": 0.22448979591836735,
+        "wilson95": [
+          0.15318242033443122,
+          0.31658165617058887
+        ],
+        "uniform_chance": 0.24166666666666667
+      },
+      "ChemBench-SC/inorganic_chemistry": {
+        "correct": 11,
+        "total": 49,
+        "accuracy": 0.22448979591836735,
+        "wilson95": [
+          0.13024970092810056,
+          0.3587878735140948
+        ],
+        "uniform_chance": 0.25918367346938775
+      },
+      "ChemBench-SC/materials_science": {
+        "correct": 13,
+        "total": 57,
+        "accuracy": 0.22807017543859648,
+        "wilson95": [
+          0.13841890443359872,
+          0.3520601115202729
+        ],
+        "uniform_chance": 0.2728070175438596
+      },
+      "ChemBench-SC/organic_chemistry": {
+        "correct": 100,
+        "total": 384,
+        "accuracy": 0.2604166666666667,
+        "wilson95": [
+          0.21904864438067106,
+          0.3065306979342628
+        ],
+        "uniform_chance": 0.25262896825396824
+      },
+      "ChemBench-SC/physical_chemistry": {
+        "correct": 29,
+        "total": 83,
+        "accuracy": 0.3493975903614458,
+        "wilson95": [
+          0.2555612550411457,
+          0.4565578143290199
+        ],
+        "uniform_chance": 0.25060240963855424
+      },
+      "ChemBench-SC/micro": {
+        "correct": 196,
+        "total": 770,
+        "accuracy": 0.2545454545454545,
+        "wilson95": [
+          0.2250484431575523,
+          0.28647940836586466
+        ],
+        "uniform_chance": 0.2529344465058751
+      },
+      "MMLU/micro": {
+        "correct": 81,
+        "total": 303,
+        "accuracy": 0.26732673267326734,
+        "wilson95": [
+          0.22063555535871224,
+          0.3198437510750806
+        ],
+        "uniform_chance": 0.25
+      }
+    }
+  }
+]
