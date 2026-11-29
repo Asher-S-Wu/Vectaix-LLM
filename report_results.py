@@ -98,8 +98,13 @@ def main():
         cells=[LABELS[model],f"{s['parameters']/1e9:.3f}",*[pct(s["scores"][t]["accuracy"]) for t in TASKS],f"{s['inference_cost']['median_seconds']:.2f} 秒"]
         report.append("| "+" | ".join(cells)+" |")
     cs=refs[MODEL]["scores"]["ChemBench-SC/micro"]
+    paired=[r for r in obj("runs/comparison-final/paired-differences.json") if r["task"]=="ChemBench-SC/micro"]
+    strongest=max(paired,key=lambda r:refs[r["reference"]]["scores"]["ChemBench-SC/micro"]["accuracy"])
+    low,high=strongest["paired_bootstrap95_pp"]
     report+=["",f"四组题量依次为 100、203、770、1,172。统一采用零样本选项字母似然。Vectaix 在 ChemBench-SC 答对 {cs['correct']}/770 题，"
              f"Wilson 95% 区间为 {pct(cs['wilson95'][0])}–{pct(cs['wilson95'][1])}。"
+             f"按每题选项数计算的均匀猜测期望为 {pct(cs['uniform_chance'])}。同场基础参照得分最高的是 {LABELS[strongest['reference']]}。"
+             f"以 Vectaix 减去该参照，差值为 {strongest['delta_percentage_points']:+.2f} 个百分点，逐题配对重抽样 95% 区间为 {low:+.2f} 至 {high:+.2f}。"
              "ChemBench-SC 覆盖六个主题中的纯文本单选题。ChemLLM 使用相同裸文本输入。推理耗时来自 RTX 3060 Ti、批大小 1、128 个输入 token、三次计时的中位数。"
              " [协议和来源](research/data.md) · [逐对比较](runs/comparison-final/paired-differences.json)","",
              "## 标准任务与分子性质","",
