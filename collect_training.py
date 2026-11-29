@@ -3,9 +3,12 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+import tarfile
 import time
 
 from run_curriculum import STAGES
@@ -60,6 +63,49 @@ def single_file(src,dst):
             raise ValueError(f"Drive digest mismatch: {src.name}")
 
 
+def durable_file(stage, event, drive):
+    metrics = [json.loads(row) for row in (stage / "metrics.jsonl").read_bytes().splitlines()]
+    final = next(row for row in reversed(metrics) if row["event"] == "checkpoint")
+    receipt = next(row for row in reversed(metrics) if row["event"] == event and row["step"] == final["step"])
+    artifact = receipt["artifact"]
+    if Path(artifact).name != artifact:
+        raise ValueError("Invalid checkpoint artifact name")
+    if receipt["storage"] == "workstation":
+        file = Path("runs/recovery-mirror") / artifact
+    else:
+        file = Path(".cache/drive-checkpoints") / artifact
+        file.parent.mkdir(parents=True, exist_ok=True)
+        if not file.is_file():
+            tmp = file.with_suffix(".download")
+            run("rclone", "copyto", drive + "/recovery-checkpoints/" + artifact, tmp,
+                "--multi-thread-streams", "8", "--multi-thread-cutoff", "32M")
+            tmp.replace(file)
+    with file.open("rb") as content:
+        if file.stat().st_size != receipt["bytes"] or hashlib.file_digest(content, "md5").hexdigest() != receipt["md5"]:
+            raise ValueError("Checkpoint artifact differs from the persisted receipt")
+    return file
+
+
+def unpack(file, model, stage, step_name):
+    model.parent.mkdir(parents=True, exist_ok=True)
+    tmp = model.parent / (model.name + ".unpacking")
+    tmp.mkdir(exist_ok=True)
+    with tarfile.open(file) as tar:
+        for member in tar:
+            parts = member.name.rstrip("/").split("/")
+            if parts == [step_name] and member.isdir():
+                continue
+            if len(parts) == 2 and parts[0] == step_name and Path(parts[1]).name == parts[1] and member.isfile():
+                with (tmp / parts[1]).open("wb") as out:
+                    shutil.copyfileobj(tar.extractfile(member), out, length=2**20)
+            elif member.name == "export-parity.npz" and member.isfile():
+                (stage / member.name).write_bytes(tar.extractfile(member).read())
+            elif member.name != "metrics.jsonl" or not member.isfile():
+                raise ValueError("Unexpected model archive member")
+    verify_model(tmp)
+    os.replace(tmp, model)
+
+
 def main(session,drive):
     stages=["tpu-main",*(s[0] for s in STAGES)]
     transfers=[]
@@ -72,7 +118,7 @@ def main(session,drive):
             final=name==stages[-1]
             model=Path("models/Vectaix-Chem-1B") if final else folder/step_name
             if not model.exists():
-                run(sys.executable,"colab_io.py",session,"model",remote+"/"+step_name,model)
+                unpack(durable_file(folder,"durable_export",drive),model,folder,step_name)
             verify_model(model)
             if json.loads((model/"progress.json").read_text())["tokens"]!=receipt["tokens"]:
                 raise ValueError("Exported model lineage differs from runtime metrics")
@@ -82,12 +128,11 @@ def main(session,drive):
             transfers.append(workers.submit(single_file,folder/"metrics.jsonl",drive+"/training-logs/"+name+"/metrics.jsonl"))
             if name!="tpu-main":
                 probe=folder/"export-parity.npz"
-                run("colab","download","-s",session,remote+"/export-parity.npz",probe)
                 transfers.append(workers.submit(single_file,probe,drive+"/training-logs/"+name+"/export-parity.npz"))
             if name in ("tpu-main","tpu-final"):
                 native=folder/"native-final.pkl"
                 if not native.exists():
-                    run(sys.executable,"colab_io.py",session,"pull",remote+"/latest.pkl",native)
+                    os.link(durable_file(folder,"durable_checkpoint",drive),native)
                 transfers.append(workers.submit(single_file,native,drive+"/native/"+name+"/latest.pkl"))
         for transfer in transfers:
             transfer.result()

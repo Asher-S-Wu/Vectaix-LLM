@@ -31,5 +31,17 @@
       "modeling_internlm2.py": "be2a7ea99ed402eb767d636624b2bd997b78344f850a06400c2d4dea8e7e78ca",
       "tokenization_internlm2.py": "444d4c2b0da158e61c34b3c727943f0ad454770c74b307f4d881f03603335eef"
     }
+  },
+  "recovery": {
+    "device": "Colab TPU v5e, single chip",
+    "native_parent_step": 64,
+    "native_parent_sha256": "4ee548e77cdadba86c4d1f53900e5b84646312bbb9919d1dc1014a648e83e0e9",
+    "trainer_sha256": "089da5ce6d5298282288ffe294d72b24234ce821473b855b1b132ffb7a8f93cb",
+    "archive_writer_sha256": "840a29b9f56b65e488d09889eb8a487dc53315652a6c315b2a8352a40cc83bf5",
+    "archive_mirror_sha256": "77286577da480c138d3de4cab5d5ff814a2825980a1be74cb44641a2e02caa9e",
+    "driver_sha256": "328ffa058ef6a13f0edf73db1efb605e66dd271d89b386eca85047a660cb2b4f",
+    "unchanged_training_schedule": true,
+    "checkpoint_integrity": "SHA-256 for source, data and exported weights; MD5 and size for the transport receipts",
+    "first_execution_log_sha256": "a990790dcc2402b9a137e8e1007486d961a3a81cdcd6973cc06905b6f4994632"
   }
 }

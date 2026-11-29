@@ -33,12 +33,13 @@ def completed(folder):
     return tokens
 
 
-def run(initial_pid,trainer):
-    previous=Path("tpu-main")
+def run(initial_pid,trainer,after="tpu-main"):
+    previous=Path(after)
+    names=["tpu-main",*(s[0] for s in STAGES)]
     stat=Path(f"/proc/{initial_pid}/stat")
     while stat.exists() and stat.read_text().rsplit(")",1)[1].split()[0]!="Z":
         time.sleep(15)
-    for name,data,specialist,repeats,length,batch,seed,lr in STAGES:
+    for name,data,specialist,repeats,length,batch,seed,lr in STAGES[names.index(after):]:
         parent_tokens=completed(previous)
         print(f"{previous}: verified {parent_tokens} tokens. Preparing {name}.",flush=True)
         for folder in (data,specialist):
@@ -64,5 +65,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--initial-pid",type=int,required=True)
     parser.add_argument("--trainer",default="train_continue.py")
+    parser.add_argument("--after",choices=["tpu-main",*(s[0] for s in STAGES)],default="tpu-main")
     a=parser.parse_args()
-    run(a.initial_pid,a.trainer)
+    run(a.initial_pid,a.trainer,a.after)

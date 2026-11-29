@@ -82,7 +82,7 @@ python extend.py --out data/domain --previous data/stage1 data/specialist data/e
 
 ## 评测
 
-三组对照分别是 SmolLM2-135M、Qwen2.5-0.5B 和 Pythia-1B 的基础权重。每次评测使用两个 MMLU 化学科目、ARC-Challenge 和 ChemBench 单选子集。各任务的逐题预测及置信区间保存在运行输出中。固定版本与实测对照结果可独立检查。[对照模型版本](baselines.py) · [对照模型实测](research/reference-scores.json)
+实测参照包括 SmolLM2-135M、Qwen2.5-0.5B、Qwen3-0.6B-Base、Pythia-1B、Galactica-1.3B 五个基础模型，以及单独标注的 ChemLLM-2B 化学对话模型。每次评测使用两个 MMLU 化学科目、ARC-Challenge 和 ChemBench 单选子集。各任务的逐题预测及置信区间保存在运行输出中。固定版本与实测对照结果可独立检查。[对照模型版本](baselines.py) · [对照模型实测](research/reference-scores.json)
 
 ~~~bash
 python baselines.py

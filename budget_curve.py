@@ -38,7 +38,12 @@ def read_model(model):
     rows=[json.loads(s) for s in (Path("runs/eval")/model/"text-passages.jsonl").read_bytes().splitlines()]
     rows.sort(key=lambda r:(r["family"],r["id"]))
     keys=[(r["family"],r["id"],r["bytes"]) for r in rows]
-    return tokens,keys,np.array([r["nll"] for r in rows])
+    weights=next(line.split()[0] for line in (path/"SHA256SUMS").read_text().splitlines()
+                 if line.split()[1]=="model.safetensors")
+    evaluated=json.loads((Path("runs/eval")/model/"scores.json").read_text())["weights"]
+    if evaluated!=[["model.safetensors",weights]]:
+        raise ValueError(f"Evaluation and archived weights differ for {model}")
+    return tokens,keys,np.array([r["nll"] for r in rows]),path.as_posix(),weights
 
 
 def analyze(out):
@@ -62,7 +67,9 @@ def analyze(out):
         _,index,_=frontier_knee(tokens,losses)
         votes[names[index] if index is not None else "none"]+=1
     choice=names[knee] if knee is not None else None
-    result=dict(protocol="v1-linear-tokens-vs-heldout-bits-per-byte",points=[dict(model=n,tokens=int(t),bits_per_byte=float(v)) for n,t,v in zip(names,tokens,bpb)],
+    points=[dict(model=n,tokens=int(t),bits_per_byte=float(v),weights_directory=r[3],weights_sha256=r[4])
+            for n,t,v,r in zip(names,tokens,bpb,runs)]
+    result=dict(protocol="v1-linear-tokens-vs-heldout-bits-per-byte",points=points,
         nondominated=[names[i] for i in frontier],geometric_knee=choice,normalized_gap=distance,
         bootstrap_selection={k:v/2000 for k,v in votes.items()},stable_knee=choice if choice and votes[choice]>=1500 else None)
     out.write_text(json.dumps(result,indent=2),encoding="utf-8")

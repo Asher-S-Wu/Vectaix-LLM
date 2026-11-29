@@ -45,7 +45,8 @@ def main():
         knee=curve["stable_knee"]
         point=next(p for p in curve["points"] if p["model"]==knee)
         budget=(f"五个检查点中，{knee} 是训练预算曲线的稳定拐点。累计训练量为 {point['tokens']:,} 个 token，"
-                f"验证文本损失为 {point['bits_per_byte']:.3f} bits/byte，分层重抽样中有 {pct(costs[knee])} 选中它。")
+                f"验证文本损失为 {point['bits_per_byte']:.3f} bits/byte，分层重抽样中有 {pct(costs[knee])} 选中它。"
+                f" [拐点检查点权重]({point['weights_directory']})")
     else:
         budget="五个检查点的训练预算曲线未达到预设的稳定拐点标准。逐点损失及重抽样结果见机器可读报告。"
     cpu_events=[json.loads(l) for l in read("runs/cpu-stage/metrics.jsonl").splitlines()]
@@ -61,9 +62,13 @@ def main():
         val=next(e for e in reversed(events) if e["event"]=="validation")
         speed=statistics.median(e["tokens_per_s"] for e in events if e["event"]=="train" and e["step"]>=100)
         report.append(f"| {s['stage']} | {s['stage_tokens']:,} | {s['lifetime_tokens']:,} | {val['stage1_loss']:.3f} / {val['specialist_loss']:.3f} | {speed:,.0f} |")
+    replay=obj("research/first-execution.json")
     report+=["","训练使用单芯片 Colab TPU v5e，序列长度依次为 512、1,024、1,024、2,048。表中吞吐为训练日志中更新区间的中位数。"
              "各阶段两份验证样本的来源不同。独立 CPU 延长实验抵达第 256 步，主线只继承第 32 步。"
              f"最终 Transformers 导出与 TPU 原生输出的 logits 相关系数为 {parity['correlation']:.6f}。[运行环境](research/environment.json) · [权重与谱系复核](research/release-check.json)","",
+             f"首次执行 A 阶段后 Colab 释放了实例。第二个实例从第 64 步的原生权重与优化器状态恢复，相同训练片段在两个实例上各执行一次。"
+             f"首次执行中超出恢复点的 {replay['first_execution_tokens_outside_recovered_prefix']:,} 个 token 单独计入算力开销，表中的模型累计曝光量只计一次。"
+             " [首轮检查点与日志摘要](research/first-execution.json)","",
              "## 相同题目下的模型比较","",
              "| 模型 | 参数（十亿） | 大学化学 | 高中化学 | ChemBench-SC | ARC-Challenge | 生成 32 token 用时 |",
              "|---|---:|---:|---:|---:|---:|---:|"]

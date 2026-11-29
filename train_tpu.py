@@ -110,7 +110,7 @@ def export(params, parent, out, step, tokens):
     config["dtype"] = "bfloat16"
     config["_name_or_path"] = "Vectaix-Chem-1B"
     (tmp/"config.json").write_text(json.dumps(config,indent=2))
-    (tmp/"progress.json").write_text(json.dumps(dict(stage="v5e",step=step,tokens=tokens)))
+    (tmp/"progress.json").write_text(json.dumps(dict(stage=out.name,device=jax.devices()[0].device_kind,step=step,tokens=tokens)))
     tmp.rename(final)
 
 
@@ -130,6 +130,10 @@ def sample(arrays, block_counts, indices, length):
 def main(a):
     torch.set_num_threads(2)
     a.out.mkdir(parents=True,exist_ok=True)
+    writer=None
+    if grants:=os.environ.get("VECTAIX_CLOUD_GRANTS"):
+        from checkpoint_drive import CheckpointWriter
+        writer=CheckpointWriter(grants)
     log_path = a.out/"metrics.jsonl"
     def log(event, **values):
         row=json.dumps(dict(time=time.time(),event=event,**values),allow_nan=False)
@@ -192,7 +196,7 @@ def main(a):
         step=0
         parent_tokens=json.loads((a.parent/"progress.json").read_text())["tokens"]
         opt=optimizer.init(params)
-    log("resume" if a.resume else "initialize",step=step,steps=steps,device=str(jax.devices()[0]),jax=jax.__version__,
+    log("resume" if a.resume else "initialize",step=step,steps=steps,device=str(jax.devices()[0]),device_kind=jax.devices()[0].device_kind,jax=jax.__version__,
         optax=optax.__version__,batch_tokens=a.batch*a.length,parent_tokens=parent_tokens,parameters=1007514368,
         validation_sources=[str(a.data),str(a.specialist)])
 
@@ -210,6 +214,20 @@ def main(a):
             sub=[np.asarray(d[(j[:,None]*a.length)+np.arange(a.length+1)],dtype=np.int32) for j in np.split(idx,8)]
             scores.append(float(np.mean([float(val_step(params,x)) for x in sub])))
         log("validation",step=step,stage1_loss=scores[0],specialist_loss=scores[1])
+    def save_probe():
+        probe_ids=np.asarray(val[0][:64],dtype=np.int32).reshape(2,32)
+        probe_logits=np.asarray(jax.jit(lambda p,x:forward(p,x)[:,-1,:])(params,probe_ids))
+        np.savez(a.out/"export-parity.npz",ids=probe_ids,logits=probe_logits)
+    if a.resume and step==steps:
+        events=[json.loads(line) for line in log_path.read_bytes().splitlines()]
+        if not any(e["event"]=="checkpoint" and e["step"]==steps for e in events):
+            tokens=parent_tokens+steps*a.batch*a.length
+            export(params,a.parent,a.out,steps,tokens)
+            save_probe()
+            if writer:
+                writer.checkpoint(a.out,step,steps,log)
+            log("checkpoint",step=steps,tokens=tokens)
+        return
     if step==0:
         validate()
     start_time=time.perf_counter()
@@ -235,9 +253,9 @@ def main(a):
             if step==steps or (not a.export_final_only and step in (64,2048,8192)):
                 export(params,a.parent,a.out,step,tokens)
             if step==steps:
-                probe_ids=np.asarray(val[0][:64],dtype=np.int32).reshape(2,32)
-                probe_logits=np.asarray(jax.jit(lambda p,x:forward(p,x)[:,-1,:])(params,probe_ids))
-                np.savez(a.out/"export-parity.npz",ids=probe_ids,logits=probe_logits)
+                save_probe()
+            if writer:
+                writer.checkpoint(a.out,step,steps,log)
             log("checkpoint",step=step,tokens=tokens)
             last_time,last_step=time.perf_counter(),step
     export(params,a.parent,a.out,steps,parent_tokens+steps*a.batch*a.length)
