@@ -72,6 +72,7 @@ def watch(name, output, drive):
     output.mkdir(parents=True, exist_ok=True)
     state = State()
     acknowledged = set()
+    first_seen = {}
     transfers = []
     with ThreadPoolExecutor(2) as uploads:
         while True:
@@ -89,6 +90,9 @@ def watch(name, output, drive):
             artifact = notice["artifact"]
             if artifact in acknowledged:
                 time.sleep(8)
+                continue
+            if time.monotonic() - first_seen.setdefault(artifact, time.monotonic()) < 95:
+                time.sleep(10)
                 continue
             if not re.fullmatch(r"tpu-(main|extension|domain|final)-[0-9]{6}-(native\.pkl|hf\.tar)", artifact):
                 raise ValueError("Unexpected artifact name")
@@ -109,6 +113,14 @@ def watch(name, output, drive):
                 receipt.write_text(json.dumps(notice))
                 client.upload(str(receipt), "/content/vectaix/archive-receipt-" + artifact + ".json")
             except (OSError, ValueError, requests.RequestException) as exc:
+                try:
+                    client._request("GET", "/content/vectaix/" + str(remote), params={"content": "0"})
+                except FileNotFoundError:
+                    local.with_name(local.name + ".partial").unlink(missing_ok=True)
+                    print("Runtime released the archived snapshot", artifact, flush=True)
+                    continue
+                except requests.RequestException:
+                    pass
                 print("Retrying runtime notice", artifact, type(exc).__name__, flush=True)
                 time.sleep(10)
                 continue

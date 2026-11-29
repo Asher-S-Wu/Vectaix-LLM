@@ -1,0 +1,30 @@
+{
+  "ceval_revision": "617524a00b307ff6f9933702f724131fe12ca7ce",
+  "cmmlu_revision": "efcc940752ea4a1ea94d2727f11f83858d64fc8e",
+  "split_sizes": {
+    "ceval-valid_middle_school_chemistry": 20,
+    "ceval-valid_high_school_chemistry": 19,
+    "ceval-valid_college_chemistry": 24,
+    "cmmlu_high_school_chemistry": 132
+  },
+  "train_rows_scanned": {
+    "stage1": 104935,
+    "specialist": 30839,
+    "extension": 87719,
+    "papers": 3939,
+    "curriculum": 19906,
+    "domain": 87143
+  },
+  "rule": "NFKC/case-normalized CJK and ASCII alphanumerics; full stems of 24+ characters or 32 consecutive stem/option characters; complete shorter items.",
+  "files_sha256": {
+    "cmmlu-dev.parquet": "0ef403393c146e13b926d4e2d44322d22ba9f2f6ed9520e651430789caaf8bf5",
+    "cmmlu-test.parquet": "a79b031d55de00e8adba43bfbff77d348fd23af7e0b5613d9e2089713c5291a6",
+    "college_chemistry-dev.parquet": "4b6a5f00256257258eca5e253ac3ea95dc9d558735f47120099ed441ea4f20d0",
+    "college_chemistry-val.parquet": "7da3751d4784480a07b91bd9433440f109b04951884449a0fc4ab8b7a7f378d7",
+    "high_school_chemistry-dev.parquet": "791d406f845a4050ee892c3ef33d06319a77319a5cb657739c1ff19e4d17b3d9",
+    "high_school_chemistry-val.parquet": "60d20961edd3318e1cb09df44e10e0101b6ec6c97332299f030b11fc48bb1953",
+    "middle_school_chemistry-dev.parquet": "57f7eb6200f372eb1a2ba67baa97a18d3e04e196ae5b3f9c58a04c1f8465fee4",
+    "middle_school_chemistry-val.parquet": "a34a2b9312b8bcaf76cbf6d0fca49088bf2d001b8701d26912acb020eaf3f859"
+  },
+  "overlaps": []
+}

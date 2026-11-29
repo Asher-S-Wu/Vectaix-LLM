@@ -63,10 +63,14 @@ def single_file(src,dst):
             raise ValueError(f"Drive digest mismatch: {src.name}")
 
 
-def durable_file(stage, event, drive):
+def final_receipt(stage, event):
     metrics = [json.loads(row) for row in (stage / "metrics.jsonl").read_bytes().splitlines()]
     final = next(row for row in reversed(metrics) if row["event"] == "checkpoint")
-    receipt = next(row for row in reversed(metrics) if row["event"] == event and row["step"] == final["step"])
+    return next(row for row in reversed(metrics) if row["event"] == event and row["step"] == final["step"])
+
+
+def durable_file(stage, event, drive):
+    receipt = final_receipt(stage, event)
     artifact = receipt["artifact"]
     if Path(artifact).name != artifact:
         raise ValueError("Invalid checkpoint artifact name")
@@ -84,6 +88,18 @@ def durable_file(stage, event, drive):
         if file.stat().st_size != receipt["bytes"] or hashlib.file_digest(content, "md5").hexdigest() != receipt["md5"]:
             raise ValueError("Checkpoint artifact differs from the persisted receipt")
     return file
+
+
+def archive_native(stage, file, drive):
+    receipt = final_receipt(stage, "durable_checkpoint")
+    target = drive + "/native/" + stage.name + "/latest.pkl"
+    if receipt["storage"] == "private_drive":
+        run("rclone", "copyto", drive + "/recovery-checkpoints/" + receipt["artifact"], target, "--immutable")
+        remote_md5 = subprocess.check_output(["rclone", "md5sum", target], text=True).split()[0]
+        if remote_md5 != receipt["md5"]:
+            raise ValueError("Drive native copy differs from the trainer receipt")
+    else:
+        single_file(file, target)
 
 
 def unpack(file, model, stage, step_name):
@@ -113,7 +129,6 @@ def main(session,drive):
         for name in stages:
             folder=Path("runs")/name
             receipt=await_stage(session,name,folder)
-            remote="/content/vectaix/"+name
             step_name=f"hf-step-{receipt['step']:06}"
             final=name==stages[-1]
             model=Path("models/Vectaix-Chem-1B") if final else folder/step_name
@@ -133,7 +148,7 @@ def main(session,drive):
                 native=folder/"native-final.pkl"
                 if not native.exists():
                     os.link(durable_file(folder,"durable_checkpoint",drive),native)
-                transfers.append(workers.submit(single_file,native,drive+"/native/"+name+"/latest.pkl"))
+                transfers.append(workers.submit(archive_native,folder,native,drive))
         for transfer in transfers:
             transfer.result()
 

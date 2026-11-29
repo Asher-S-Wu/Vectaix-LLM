@@ -1,0 +1,10 @@
+{
+  "native_parent_sha256": "4ee548e77cdadba86c4d1f53900e5b84646312bbb9919d1dc1014a648e83e0e9",
+  "checkpoint_step": 2048,
+  "checkpoint_tokens": 8396800,
+  "original_weights_sha256": "64dab865147585363795e6d616c0b260a97290317fca6778d72e32a9087ec7d0",
+  "replayed_weights_sha256": "64dab865147585363795e6d616c0b260a97290317fca6778d72e32a9087ec7d0",
+  "weights_bit_identical": true,
+  "compared_train_loss_records": 99,
+  "bit_identical_train_loss_records": 99
+}

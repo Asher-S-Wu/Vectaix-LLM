@@ -31,15 +31,15 @@ def local_tasks():
     return tasks
 
 
-def run(model,out):
+def run(model,out,*,task_definitions=None,prefix="harness"):
     result=lm_eval.simple_evaluate(model="hf",model_args=f"pretrained={model.resolve().as_posix()},tokenizer={tokenizer_path(model).resolve().as_posix()},dtype=bfloat16,max_length=2048",
-                                   tasks=local_tasks(),task_manager=TaskManager(include_defaults=False),
+                                   tasks=local_tasks() if task_definitions is None else task_definitions,task_manager=TaskManager(include_defaults=False),
                                    batch_size=4,device="cuda",log_samples=True)
     out.mkdir(parents=True,exist_ok=True)
     report={k:result[k] for k in ("results","versions","n-shot","n-samples")}
     report.update(model=model.name,harness=importlib.metadata.version("lm_eval"))
-    (out/"harness-scores.json").write_text(json.dumps(report,indent=2,default=str),encoding="utf-8")
-    with (out/"harness-items.jsonl").open("w",encoding="utf-8") as stream:
+    (out/(prefix+"-scores.json")).write_text(json.dumps(report,indent=2,default=str),encoding="utf-8")
+    with (out/(prefix+"-items.jsonl")).open("w",encoding="utf-8") as stream:
         for task,samples in result["samples"].items():
             for sample in samples:
                 r={k:sample[k] for k in ("doc_id","doc_hash","acc","acc_norm") if k in sample}
