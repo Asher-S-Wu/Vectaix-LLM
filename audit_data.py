@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from tokenizers import Tokenizer
 
 from corpus import fingerprint, holdout_patterns, norm, records
 
@@ -26,6 +27,7 @@ def audit(folders):
         if tokenizer and tokenizer!=revision:
             raise ValueError("Tokenizers differ between snapshots")
         tokenizer=revision
+        encoder=Tokenizer.from_file(str(folder/"tokenizer.json"))
         for split in ("train","val"):
             array=np.memmap(folder/f"{split}.bin",mode="r",dtype="<u2")
             n=sum(v for k,v in manifest["tokens"].items() if k.endswith("/"+split))
@@ -35,6 +37,8 @@ def audit(folders):
         seen=set()
         counters=Counter()
         by_family=Counter()
+        additions=Counter()
+        repeated_tokens=Counter()
         for row in records(folder):
             normalized=norm(row["text"])
             key=fingerprint(normalized)
@@ -48,6 +52,9 @@ def audit(folders):
                 counters["cross_split_conflicts"]+=1
             if key in fingerprints and key not in seen:
                 counters["same_split_replay"]+=1
+                repeated_tokens[split]+=len(encoder.encode(row["text"]).ids)+2
+            if key not in fingerprints:
+                additions[split]+=1
             seen.add(key)
             fingerprints[key]=split
             origins[src]=split
@@ -59,6 +66,7 @@ def audit(folders):
             if counters[k]:
                 raise ValueError(f"{folder}: {k}={counters[k]}")
         result[folder.name]=dict(documents=sum(by_family.values()),tokens=sizes,
+            distinct_documents_added=dict(additions),distinct_tokens_added={k:n-repeated_tokens[k] for k,n in sizes.items()},
             same_split_replay=counters["same_split_replay"],within_snapshot_duplicates=0,
             indexed_question_matches=0,cross_split_conflicts=0,verified_sha256=manifest["sha256"])
         print(folder.name,result[folder.name]["documents"],sizes,flush=True)

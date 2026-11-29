@@ -1,0 +1,121 @@
+"""Write the project report and standalone model card from verified measurements."""
+import csv
+import json
+from pathlib import Path
+import statistics
+
+
+ROOT=Path("runs/eval")
+MODEL="Vectaix-Chem-1B"
+NAMES=[MODEL,"Qwen3-0.6B-Base","Qwen2.5-0.5B","SmolLM2-135M","pythia-1b","galactica-1.3b","CHEMLLM-2b-1_5"]
+LABELS={MODEL:MODEL,"Qwen3-0.6B-Base":"Qwen3-0.6B-Base","Qwen2.5-0.5B":"Qwen2.5-0.5B",
+        "SmolLM2-135M":"SmolLM2-135M","pythia-1b":"Pythia-1B","galactica-1.3b":"Galactica-1.3B","CHEMLLM-2b-1_5":"ChemLLM-2B（对话参照）"}
+TASKS=["MMLU/college_chemistry","MMLU/high_school_chemistry","ChemBench-SC/micro","ARC-Challenge"]
+
+
+def read(path):
+    return Path(path).read_text(encoding="utf-8")
+
+
+def obj(path):
+    return json.loads(read(path))
+
+
+def pct(x):
+    return f"{100*x:.2f}%"
+
+
+def main():
+    release=obj("research/release-check.json")
+    curve=obj("research/budget-curve.json")
+    audit=obj("research/staged-audit.json")
+    distinct_tokens=sum(d["distinct_tokens_added"]["train"] for d in audit.values())
+    distinct_docs=sum(d["distinct_documents_added"]["train"] for d in audit.values())
+    parity=obj(ROOT/MODEL/"export-parity.json")
+    refs={n:obj(ROOT/n/"scores.json") for n in NAMES}
+    if refs[MODEL]["weights"]!=[["model.safetensors",release["weights_sha256"]]] or not parity["passed"]:
+        raise ValueError("Evaluation identity or cross-runtime verification failed")
+    with Path("runs/comparison-final/comparison.csv").open(encoding="utf-8-sig") as stream:
+        comparison=next(row for row in csv.DictReader(stream) if row["run"]==MODEL)
+    external=comparison["dominated_on_size_and_ChemBench_SC_by"]
+    size_conclusion=(f"按参数量和 ChemBench-SC 准确率联合比较，{external} 同时达到更低或相等的参数量和更高或相等的准确率。" if external
+                     else "在本次实际测量的基础模型中，该检查点位于参数量与 ChemBench-SC 准确率的非支配前沿。")
+    costs=curve["bootstrap_selection"]
+    if curve["stable_knee"]:
+        knee=curve["stable_knee"]
+        point=next(p for p in curve["points"] if p["model"]==knee)
+        budget=(f"五个检查点中，{knee} 是训练预算曲线的稳定拐点。累计训练量为 {point['tokens']:,} 个 token，"
+                f"验证文本损失为 {point['bits_per_byte']:.3f} bits/byte，分层重抽样中有 {pct(costs[knee])} 选中它。")
+    else:
+        budget="五个检查点的训练预算曲线未达到预设的稳定拐点标准。逐点损失及重抽样结果见机器可读报告。"
+    cpu_events=[json.loads(l) for l in read("runs/cpu-stage/metrics.jsonl").splitlines()]
+    cpu_loss=next(e["loss"] for e in cpu_events if e["event"]=="validation" and e["step"]==32)
+    report=["# Vectaix-Chem-1B 验收报告","",
+        f"Shuai Wu 负责模型开发，Zhijun Wang 担任化学专家顾问。模型从随机权重起步，实测参数量 {release['parameters']:,}，"
+        f"最终检查点累计处理 {release['lifetime_tokens']:,} 个训练 token。去掉规范化全文重复后，各训练池共有 {distinct_docs:,} 篇文档、"
+        f"{distinct_tokens:,} 个 token。实际曝光量包含课程中的重复采样，约为每个参数 {release['lifetime_tokens']/release['parameters']:.2f} 个训练 token。","",
+        "## 训练记录","","| 阶段 | 新增 token | 累计 token | 两份固定验证样本的末次损失 | 稳态吞吐（token/s） |",
+        "|---|---:|---:|---|---:|",f"| CPU 随机初始化至第 32 步 | 8,192 | 8,192 | {cpu_loss:.3f} | — |"]
+    for s in release["stages"]:
+        events=[json.loads(l) for l in read(Path("runs")/s["stage"]/"metrics.jsonl").splitlines()]
+        val=next(e for e in reversed(events) if e["event"]=="validation")
+        speed=statistics.median(e["tokens_per_s"] for e in events if e["event"]=="train" and e["step"]>=100)
+        report.append(f"| {s['stage']} | {s['stage_tokens']:,} | {s['lifetime_tokens']:,} | {val['stage1_loss']:.3f} / {val['specialist_loss']:.3f} | {speed:,.0f} |")
+    report+=["","训练使用单芯片 Colab TPU v5e，序列长度依次为 512、1,024、1,024、2,048。表中吞吐为训练日志中更新区间的中位数。"
+             "各阶段两份验证样本的来源不同。独立 CPU 延长实验抵达第 256 步，主线只继承第 32 步。"
+             f"最终 Transformers 导出与 TPU 原生输出的 logits 相关系数为 {parity['correlation']:.6f}。[运行环境](research/environment.json) · [权重与谱系复核](research/release-check.json)","",
+             "## 相同题目下的模型比较","",
+             "| 模型 | 参数（十亿） | 大学化学 | 高中化学 | ChemBench-SC | ARC-Challenge | 生成 32 token 用时 |",
+             "|---|---:|---:|---:|---:|---:|---:|"]
+    for model,s in refs.items():
+        cells=[LABELS[model],f"{s['parameters']/1e9:.3f}",*[pct(s["scores"][t]["accuracy"]) for t in TASKS],f"{s['inference_cost']['median_seconds']:.2f} 秒"]
+        report.append("| "+" | ".join(cells)+" |")
+    cs=refs[MODEL]["scores"]["ChemBench-SC/micro"]
+    report+=["",f"四组题量依次为 100、203、770、1,172。统一采用零样本选项字母似然。Vectaix 在 ChemBench-SC 答对 {cs['correct']}/770 题，"
+             f"Wilson 95% 区间为 {pct(cs['wilson95'][0])}–{pct(cs['wilson95'][1])}。"
+             "ChemBench-SC 覆盖六个主题中的纯文本单选题。ChemLLM 使用相同裸文本输入。推理耗时来自 RTX 3060 Ti、批大小 1、128 个输入 token、三次计时的中位数。"
+             " [协议和来源](research/data.md) · [逐对比较](runs/comparison-final/paired-differences.json)","",
+             "## 标准任务与分子性质","",
+             "| 模型 | 大学化学 5-shot | 高中化学 5-shot | ARC 0-shot acc / acc_norm | QM9 能隙排序 | 验证文本 bits/byte ↓ |",
+             "|---|---:|---:|---:|---:|---:|"]
+    for n in NAMES:
+        loc=ROOT/n
+        standard=["—","—","—"]
+        if (loc/"harness-scores.json").is_file():
+            h=obj(loc/"harness-scores.json")["results"]
+            standard=[pct(h["mmlu_college_chemistry"]["acc,none"]),pct(h["mmlu_high_school_chemistry"]["acc,none"]),
+                      pct(h["arc_challenge"]["acc,none"])+" / "+pct(h["arc_challenge"]["acc_norm,none"])]
+        gap=pct(obj(loc/"qm9-scores.json")["accuracy"])
+        bpb=f"{obj(loc/'text-scores.json')['all']['bits_per_byte']:.3f}" if (loc/"text-scores.json").exists() else "—"
+        report.append("| "+" | ".join([LABELS[n],*standard,gap,bpb])+" |")
+    report+=["","标准任务由 lm-eval 0.4.13 评分。QM9 为项目自定的同分子式配对测试，512 对分子各测试两种选项顺序，随机参考值为 50%。"
+             "文本指标比较 531 段、225,187 个相同 UTF-8 字节，数值越低越好。Galactica 在其分词器可还原的 525 段上得到 "
+             f"{obj(ROOT/'galactica-1.3b'/'text-common-scores.json')['all']['bits_per_byte']:.3f} bits/byte。其余基础参照在相同 525 段上的结果亦已保存。"
+             " [参照模型实测](research/reference-scores.json)","",
+             "## 训练预算与前沿","",size_conclusion+" 本次结果覆盖表中参照和项目定义的化学子集。","",
+             budget+" [预算曲线与抽样结果](research/budget-curve.json)","",
+             "![训练预算及化学准确率](research/training-and-benchmarks.png)","",
+             "## 工件","",f"最终权重 SHA-256 为 `{release['weights_sha256']}`。模型目录含 Transformers 配置、分词器、BF16 Safetensors、训练进度和散列清单。"
+             "原生 FP32 检查点另行归档，保留优化器状态。[模型卡](models/Vectaix-Chem-1B/README.md) · [语料审计](research/staged-audit.json)"]
+    Path("RESULTS.md").write_text("\n".join(report)+"\n",encoding="utf-8")
+    card=["---","language:","- en","- zh","library_name: transformers","pipeline_tag: text-generation","tags:","- chemistry","- pretrained","---","",
+        "# Vectaix-Chem-1B","",f"面向有机合成方法学、有机金属与催化、理论与计算化学的稠密基础语言模型。"
+        f"Shuai Wu 负责模型开发，Zhijun Wang 担任化学专家顾问。模型从随机初始化训练，累计处理 {release['lifetime_tokens']:,} 个 token。"
+        " [Shuai Wu 的 ORCID](https://orcid.org/0009-0007-7657-6208) · [Zhijun Wang 的 ORCID](https://orcid.org/0009-0000-0742-6985)","",
+        "26 层解码器，隐藏维度 1,792，前馈维度 5,632，14 个查询头、2 个键值头。使用 RoPE、RMSNorm、SwiGLU、共享嵌入及 16,384 词元的字节级 BPE。最长训练上下文 2,048。","",
+        "## 本地推理","","~~~python","import torch","from transformers import AutoModelForCausalLM, AutoTokenizer","",
+        'path = "models/Vectaix-Chem-1B"','tokenizer = AutoTokenizer.from_pretrained(path, local_files_only=True)',
+        'model = AutoModelForCausalLM.from_pretrained(path, dtype=torch.bfloat16, local_files_only=True).cuda().eval()',
+        'inputs = tokenizer("Two molecules are constitutional isomers when", return_tensors="pt").to("cuda")',
+        'with torch.inference_mode():','    output = model.generate(**inputs, max_new_tokens=48, do_sample=False, pad_token_id=tokenizer.pad_token_id)',
+        'print(tokenizer.decode(output[0], skip_special_tokens=True))',"~~~","",
+        "## 测量与使用范围","",f"化学单选子集 ChemBench-SC 实测 {cs['correct']}/770（{pct(cs['accuracy'])}）。{size_conclusion}",
+        "","本模型用于研究性文本续写与离线评测。训练包括教材、论坛、百科、合成教育文本、开放论文、科学练习、QM9 及 IUPAC 电离常数。"
+        "化学论证、数值和结构推断需与原始文献或计算核对。各语料分别适用其原始许可，部分来源含非商业或相同方式共享条款。"
+        " [项目数据、原生检查点和逐题结果](https://drive.google.com/drive/folders/1LvyRUZZA72JmVXY22RtG7hrJAWtW8Wkg)","",
+        f"权重的 SHA-256 为 `{release['weights_sha256']}`。"]
+    (Path("models")/MODEL/"README.md").write_text("\n".join(card)+"\n",encoding="utf-8")
+
+
+if __name__=="__main__":
+    main()

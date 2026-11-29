@@ -8,6 +8,7 @@ from sources import CACHE, download
 MODELS = {
     "HuggingFaceTB/SmolLM2-135M": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
     "Qwen/Qwen2.5-0.5B": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "Qwen/Qwen3-0.6B-Base": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
     "EleutherAI/pythia-1b": "f73d7dcc545c8bd326d8559c8ef84ffe92fea6b2",
     "facebook/galactica-1.3b": "f711c69357d598defb703ddce93c5d7f7bc6e6da",
     "AI4Chem/CHEMLLM-2b-1_5": "215c0dbc89417a06bbc3bae43a3ad61e58f0a56e",

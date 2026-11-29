@@ -30,7 +30,7 @@ IUPAC 数据署名为 Jonathan W. Zheng 与 Olivier Lafontant-Joseph，*IUPAC Di
 
 每个模型保留逐题预测、题目 ID、权重散列、各科样本量、Wilson 95% 区间和均匀随机猜测的期望准确率。推理测量采用单样本、128 个输入 token、32 个新增 token、一次预热及三次计时。消费级显卡上的延迟会随显卡负载和频率变化。
 
-参照组涵盖通用基础模型 SmolLM2-135M、Qwen2.5-0.5B、Pythia-1B，以及面向科学文本的基础模型 Galactica-1.3B。另选上海人工智能实验室发布的 ChemLLM 2B 系列作为化学专项参照，使用同一套裸文本试题，单列于对话模型对照。项目主页提供原团队的评测口径，本次成绩以本地逐题记录计算。[Galactica 模型卡](https://huggingface.co/facebook/galactica-1.3b) · [ChemLLM 2B 模型卡](https://huggingface.co/AI4Chem/CHEMLLM-2b-1_5) · [上海人工智能实验室发布说明](https://www.shlab.org.cn/news/5443853.html)
+参照组涵盖通用基础模型 SmolLM2-135M、Qwen2.5-0.5B、Qwen3-0.6B-Base、Pythia-1B，以及面向科学文本的基础模型 Galactica-1.3B。另选上海人工智能实验室发布的 ChemLLM 2B 系列作为化学专项参照，使用同一套裸文本试题，单列于对话模型对照。项目主页提供原团队的评测口径，本次成绩以本地逐题记录计算。[Qwen3 基础模型](https://huggingface.co/Qwen/Qwen3-0.6B-Base) · [Galactica 模型卡](https://huggingface.co/facebook/galactica-1.3b) · [ChemLLM 2B 模型卡](https://huggingface.co/AI4Chem/CHEMLLM-2b-1_5) · [上海人工智能实验室发布说明](https://www.shlab.org.cn/news/5443853.html)
 
 另设两项对照。EleutherAI lm-eval 0.4.13 的标准任务使用包内模板，MMLU 取 5 个示例，ARC-Challenge 使用零样本并报告普通准确率和长度归一化准确率。读取的数据替换为同版本本地 Parquet 文件，保持每道题的题干、选项和划分。[标准任务实现](https://github.com/EleutherAI/lm-evaluation-harness/tree/v0.4.13/lm_eval/tasks)
 
@@ -39,3 +39,5 @@ IUPAC 数据署名为 Jonathan W. Zheng 与 Olivier Lafontant-Joseph，*IUPAC Di
 训练预算另按五个预先指定的 TPU 检查点分析，即第一个混合阶段的第 2,048 步和四个阶段各自的终点。横轴取累计训练 token，纵轴取同一 531 段验证文本的每字节比特数。保留增加预算后验证损失创下新低的点，在两轴线性归一化后计算各内部点相对首尾连线的改善量。最大改善量超过 0.05 且在按来源分层的 2,000 次文档重抽样中至少 75% 选中同一点，才报告为这条训练轨迹的稳定拐点。扫描前已锁定这套判定准则。它衡量本模型的训练预算回报；与公开模型的参数量、准确率前沿分别计算。[训练预算分析](../budget_curve.py)
 
 另用 QM9 检查模型能否从结构表示判断轨道能隙的相对大小。固定种子 472606，从预训练未采用的编号中剔除已收录结构及发布方标记异常的分子。将分子式相同、真实能隙相差至少 0.01 hartree 的结构成对抽样，每个结构只出现一次，取 512 对，正确选项 A、B 各 256 次。模型只看到两个 SMILES，分别就原始及交换顺序计算选项对数似然差，两次相减确定预测。平局计半分，随机参考值为 50%。表中记作 QM9 能隙排序，这一项目指标与 QM9 常见的数值回归 MAE 分开报告。[原始数据 DOI](https://doi.org/10.6084/m9.figshare.978904_D12) · [抽样与评分代码](../qm9_eval.py)
+
+Galactica 的模型配置指定起始、结束、填充 token 的 ID 为 0、2、1，评测时将这些 ID 绑定到其发布词表的对应条目。它可以逐字节还原固定文本面板的 525 段。跨五个基础参照模型的补充文本对照采用这 525 段，共 222,115 个字节；531 段的原始面板另外保留。[Galactica 配置](https://huggingface.co/facebook/galactica-1.3b/blob/f711c69357d598defb703ddce93c5d7f7bc6e6da/config.json)

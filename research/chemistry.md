@@ -2,7 +2,7 @@
 
 Shuai Wu 负责模型开发，Zhijun Wang 担任化学专家顾问。作者身份以项目提供的研究者标识和论文署名交叉核对。[Shuai Wu 的 ORCID](https://orcid.org/0009-0007-7657-6208) · [Zhijun Wang 的 ORCID](https://orcid.org/0009-0000-0742-6985) · [Zhijun Wang 的作者主页](https://www.researchgate.net/profile/Zhijun-Wang-31)
 
-截至 2026 年 11 月 30 日，ResearchGate 页面列有 23 条成果。合并同一研究的英德文版本及预印本后，本项目核对了其中 14 项化学期刊研究。书目保存了文章题名、署名、年份与 DOI。锡催化工作查阅了开放期刊正文，二硼与吡啶的环加成工作查阅了公开作者稿的机理和结论部分。其余条目主要依据摘要、作者主页和出版社记录。铁电池一文的聚合索引出现作者误配，书目采用 ACS 的署名与北达科他大学单位记录。[机器可读书目](chemistry-publications.json) · [ACS 出版记录](https://pubs.acs.org/doi/10.1021/acsnano.6c05834) · [锡催化全文](https://europepmc.org/articles/PMC11561055) · [二硼环加成作者稿](https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/622d49bd10d1430697cde5ec/original/transition-metal-like-catalysis-with-tetraalkoxydibo-ron-4-isonicotinate-enabled-an-efficient-broad-scope-3-2-cycloaddition-of-cyclopropanes-and-alkenes.pdf)
+截至 2026 年 11 月 30 日，ResearchGate 页面列有 23 条成果。合并同一研究的英德文版本及预印本后，本项目核对了其中 14 项化学期刊研究。书目保存了文章题名、署名、年份与 DOI。锡催化和聚乳酸回收两项工作查阅了期刊正文，二硼与吡啶的环加成工作查阅了公开作者稿的机理和结论部分。其余条目主要依据摘要、作者主页和出版社记录。铁电池一文的聚合索引出现作者误配，书目采用 ACS 的署名与北达科他大学单位记录。[机器可读书目](chemistry-publications.json) · [ACS 出版记录](https://pubs.acs.org/doi/10.1021/acsnano.6c05834) · [锡催化全文](https://europepmc.org/articles/PMC11561055) · [二硼环加成作者稿](https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/622d49bd10d1430697cde5ec/original/transition-metal-like-catalysis-with-tetraalkoxydibo-ron-4-isonicotinate-enabled-an-efficient-broad-scope-3-2-cycloaddition-of-cyclopropanes-and-alkenes.pdf)
 
 | 研究问题 | 项目中的化学语言任务 | 研究依据 |
 |---|---|---|
@@ -16,3 +16,5 @@ Shuai Wu 负责模型开发，Zhijun Wang 担任化学专家顾问。作者身�
 语料检索覆盖出版社、开放论文库、教材仓库、百科、Stack Exchange，以及 Reddit 和 Bluesky 的公开讨论。社交平台提供了教材与论文线索，正文取自带有来源和许可记录的语料快照。微博检索受到站点访问限制。研究方向决定专题语料选题，顾问个人论文的署名不构成训练授权。[社区教材讨论](https://www.reddit.com/r/chemistry/comments/18mwzkn/) · [催化研究团队公开动态](https://bsky.app/profile/epsrcboron.bsky.social)
 
 ChemBench 作者在 LinkedIn 介绍了人工增删题目及更新人类对照的过程，本次评测记录了题库快照和题目 ID，便于复核具体版本。上海人工智能实验室的项目公告提供了 ChemLLM 的基座和任务背景，模型参数取自团队发布的固定版本。[ChemBench 作者的版本说明](https://www.linkedin.com/posts/kevin-maik-jablonka_we-posted-a-new-version-of-chembench-on-arxiv-activity-7259952859331407872-lfEa) · [ChemLLM 发布公告](https://www.shlab.org.cn/news/5443853.html)
+
+聚乳酸回收研究区分了有机碱分别与聚合物、醇接触时形成的中间体。文中用核磁共振观察可交换质子的变化，并用反应速率与理论计算检验对中间体的解释。对化学语言模型而言，合适的阅读任务是分清哪些结论直接来自谱图，哪些依赖对催化路径的解释。[期刊全文](https://www.cjcatal.com/EN/article/downloadArticleFile.do?attachType=PDF&id=30643)

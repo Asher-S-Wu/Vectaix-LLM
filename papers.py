@@ -118,7 +118,7 @@ def main():
     (CACHE/"articles").mkdir(exist_ok=True,parents=True)
     items=candidates()
     print("Candidate articles",len(items),flush=True)
-    with ThreadPoolExecutor(16) as pool:
+    with ThreadPoolExecutor(32) as pool:
         for i,_ in enumerate(pool.map(collect,items),1):
             if i%250==0:
                 print("Processed",i,flush=True)

@@ -32,7 +32,7 @@ def read(path):
 
 def compare(candidate, out):
     out.mkdir(parents=True, exist_ok=True)
-    paths = [candidate, *(Path("runs/eval") / n for n in ("SmolLM2-135M", "Qwen2.5-0.5B", "pythia-1b", "galactica-1.3b"))]
+    paths = [candidate, *(Path("runs/eval") / n for n in ("SmolLM2-135M", "Qwen2.5-0.5B", "Qwen3-0.6B-Base", "pythia-1b", "galactica-1.3b"))]
     runs = [read(p) for p in paths]
     first, keys, measured = runs[0]
     rng = np.random.default_rng(3407)

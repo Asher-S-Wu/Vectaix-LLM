@@ -27,7 +27,7 @@ def plot():
     budget.set(title="训练预算与验证损失",xlabel="累计训练量（百万 token）",ylabel="每字节比特数（越低越好）")
     budget.margins(x=.09,y=.2)
     labels={"Vectaix-Chem-1B":("Vectaix-Chem-1B",(10,-18)),"pythia-1b":("Pythia-1B",(-8,12)),
-            "Qwen2.5-0.5B":("Qwen2.5-0.5B",(7,6)),"SmolLM2-135M":("SmolLM2-135M",(6,5)),
+            "Qwen2.5-0.5B":("Qwen2.5-0.5B",(-3,-16)),"Qwen3-0.6B-Base":("Qwen3-0.6B",(6,6)),"SmolLM2-135M":("SmolLM2-135M",(6,5)),
             "galactica-1.3b":("Galactica-1.3B",(7,5)),"CHEMLLM-2b-1_5":("ChemLLM-2B",(-6,7))}
     for model,(label,offset) in labels.items():
         score=read(Path("runs/eval")/model/"scores.json")
