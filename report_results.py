@@ -154,7 +154,20 @@ def main():
             raise ValueError(f"Checkpoint and benchmark refer to different weights: {checkpoint}")
         chem=score["scores"]["ChemBench-SC/micro"]
         report.append(f"| [{checkpoint}]({point['weights_directory']}) | {point['tokens']:,} | {point['bits_per_byte']:.3f} | {chem['correct']}/770（{pct(chem['accuracy'])}） |")
-    report+=["",
+    breakdown=[obj(ROOT/n/"text-scores.json") for n in ("Vectaix-A","Vectaix-B","Vectaix-C",MODEL)]
+    report+=["","固定文本面板来自基础和专题语料的留出集，以下列出同一来源在各阶段末步的每字节比特数。","",
+             "| 验证文本来源 | 段数 | 基础 | 扩展 | 领域 | 收尾 |","|---|---:|---:|---:|---:|---:|"]
+    for key,label in (("EuropePMC","论文摘要"),("books","教材"),("calculated","计算练习"),("cosmo","教育文章"),
+                      ("forum","论坛"),("qm9","QM9 分子描述"),("wiki","百科")):
+        measures=[d[key] for d in breakdown]
+        if len({(s["passages"],s["bytes"]) for s in measures})!=1:
+            raise ValueError("Validation text differs across the training stages")
+        row=[label,str(measures[0]["passages"]),*(f"{s['bits_per_byte']:.3f}" for s in measures)]
+        report.append("| "+" | ".join(row)+" |")
+    a,b=breakdown[:2]
+    change=b["all"]["bits_per_byte"]-a["all"]["bits_per_byte"]
+    component=sum((b[k]["bits_per_byte"]-a[k]["bits_per_byte"])*a[k]["bytes"]/a["all"]["bytes"] for k in ("calculated","qm9"))
+    report+=["",f"从基础到扩展阶段，总体损失变化为 {change:+.3f} bits/byte，其中计算练习和 QM9 分子描述的按字节加权贡献合计为 {component:+.3f} bits/byte。","",
              "![训练预算及化学准确率](research/training-and-benchmarks.png)","",
              "## 工件","",f"最终权重 SHA-256 为 `{release['weights_sha256']}`。模型目录含 Transformers 配置、分词器、BF16 Safetensors、训练进度和散列清单。"
              "原生 FP32 检查点另行归档，保留优化器状态。[模型卡](models/Vectaix-Chem-1B/README.md) · [语料审计](research/staged-audit.json)"]
