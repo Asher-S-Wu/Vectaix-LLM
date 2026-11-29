@@ -1,5 +1,7 @@
 # Vectaix-Chem-1B 实验记录
 
+基础阶段已在恢复实例完成。累计 59,138,048 个 token 的 [Transformers 权重](runs/tpu-main/hf-step-014436) 与原生 FP32 检查点均已保存，底层权重文件 SHA-256 为 `b22b30e17d3b5f7e866ed8da18e41dc13cf1a728a20b6b173a5527c36daa99e6`。同一组验证文本降至 1.294 bits/byte。ChemBench-SC 为 190/770（24.68%），分析化学生成题为 0/78，CMMLU 高中化学为 33/132（25.00%）。在 QM9 的 512 对同分子式异构体上，两种选项顺序的平均正确率为 55.37%，按分子配对重抽样的 95% 区间为 51.17%–59.57%。[逐题结果](runs/eval/Vectaix-A) · [训练重放核验](research/replay-verification.json)
+
 2026 年 11 月 30 日，首轮 Colab TPU v5e 训练完成 14,436 次更新。主线继承随机初始化后 CPU 第 32 步的 8,192 个 token，首轮末步累计 59,138,048 个 token，基础和专题验证损失分别为 4.290、4.007。Colab 随后释放实例，第 14,436 步的权重未归档。恢复起点是第 64 步经过 SHA-256 核验的 FP32 权重与 Adafactor 状态。重放的训练量单独记账。[首轮运行记录](research/first-execution.json)
 
 已保存并可推理的 TPU 第 2,048 步检查点累计训练 8,396,800 个 token，在 770 道 ChemBench-SC 单选题上答对 211 道（27.40%），固定验证文本为 1.460 bits/byte。同协议下，Qwen3-0.6B-Base 的 ChemBench-SC 准确率为 48.18%。这些成绩对应各自列出的权重版本。[独立参照结果](research/reference-scores.json)

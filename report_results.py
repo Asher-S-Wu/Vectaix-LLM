@@ -136,6 +136,16 @@ def main():
              *chinese_table(refs),
              "## 训练预算与前沿","",size_conclusion+" 本次结果覆盖表中参照和项目定义的化学子集。","",
              budget+" [预算曲线与抽样结果](research/budget-curve.json)","",
+             "| 检查点 | 累计 token | 验证文本 bits/byte ↓ | ChemBench-SC |",
+             "|---|---:|---:|---:|"]
+    for point in curve["points"]:
+        checkpoint=point["model"]
+        score=obj(ROOT/checkpoint/"scores.json")
+        if dict(score["weights"])!={"model.safetensors":point["weights_sha256"]}:
+            raise ValueError(f"Checkpoint and benchmark refer to different weights: {checkpoint}")
+        chem=score["scores"]["ChemBench-SC/micro"]
+        report.append(f"| [{checkpoint}]({point['weights_directory']}) | {point['tokens']:,} | {point['bits_per_byte']:.3f} | {chem['correct']}/770（{pct(chem['accuracy'])}） |")
+    report+=["",
              "![训练预算及化学准确率](research/training-and-benchmarks.png)","",
              "## 工件","",f"最终权重 SHA-256 为 `{release['weights_sha256']}`。模型目录含 Transformers 配置、分词器、BF16 Safetensors、训练进度和散列清单。"
              "原生 FP32 检查点另行归档，保留优化器状态。[模型卡](models/Vectaix-Chem-1B/README.md) · [语料审计](research/staged-audit.json)"]
