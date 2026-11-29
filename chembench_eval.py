@@ -17,7 +17,7 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from baselines import tokenizer_path
-from evaluate import evaluation_lock
+from evaluate import evaluation_lock, weight_digests
 from sources import CACHE, CHEM
 
 
@@ -101,10 +101,7 @@ def run(path, output):
     for r in rows:
         family[r["family"]].append(r)
     numeric = [r["numeric_absolute_error"] for r in rows if r["numeric_absolute_error"] is not None]
-    weights = {}
-    for file in sorted(path.glob("*.safetensors")):
-        with file.open("rb") as f:
-            weights[file.name] = hashlib.file_digest(f, "sha256").hexdigest()
+    weights = dict(weight_digests(path))
     result = dict(protocol="chembench-0.3.0-completion-analytical-78-v1", dataset_revision=CHEM,
         package=importlib.metadata.version("chembench"), panel_sha256=hashlib.sha256("\n".join(t._uuid for t in selected).encode()).hexdigest(),
         weights=weights, generation="greedy 32 new tokens; local self-extraction; keyword refusal detection, no retries",

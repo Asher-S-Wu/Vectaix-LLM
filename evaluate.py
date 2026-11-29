@@ -26,6 +26,17 @@ def evaluation_lock():
     return FileLock(CACHE/"evaluation-gpu.lock")
 
 
+def weight_digests(model):
+    weights=[*model.glob("*.safetensors"),*model.glob("pytorch_model*.bin")]
+    if not weights:
+        raise FileNotFoundError(f"No model weight files in {model}")
+    identity=[]
+    for path in sorted(weights):
+        with path.open("rb") as stream:
+            identity.append([path.name, hashlib.file_digest(stream,"sha256").hexdigest()])
+    return identity
+
+
 def questions():
     base = CACHE / "eval"
     for subject in SCHOOL:
@@ -169,14 +180,7 @@ def run(args):
         subset = [r for r in all_rows if r["subject"].startswith(prefix+"/")]
         if subset:
             groups[prefix + "/micro"] = subset
-    identity = []
-    weights=[*args.model.glob("*.safetensors"),*args.model.glob("pytorch_model*.bin")]
-    if not weights:
-        raise FileNotFoundError(f"No model weight files in {args.model}")
-    for path in sorted(weights):
-        with path.open("rb") as stream:
-            identity.append([path.name, hashlib.file_digest(stream, "sha256").hexdigest()])
-    report = dict(protocol=PROTOCOL, model=args.model.name, weights=identity, inference_cost=inference_cost(model,tok,device),
+    report = dict(protocol=PROTOCOL, model=args.model.name, weights=weight_digests(args.model), inference_cost=inference_cost(model,tok,device),
                   parameters=sum(p.numel() for p in model.parameters()),
                   diagnostics_only=bool(args.limit), scores={k:summary(v) for k,v in groups.items()})
     (args.out / "scores.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

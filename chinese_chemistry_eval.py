@@ -109,6 +109,7 @@ def score(model,out):
 def verify_inputs(model,out):
     from transformers import AutoTokenizer
     from baselines import tokenizer_path
+    from evaluate import weight_digests
     tok=AutoTokenizer.from_pretrained(tokenizer_path(model),local_files_only=True)
     total=unknown=changed=nfkc_changed=0
     for _,file in SPLITS:
@@ -120,10 +121,7 @@ def verify_inputs(model,out):
             changed+=decoded!=text
             nfkc_changed+=unicodedata.normalize("NFKC",decoded)!=unicodedata.normalize("NFKC",text)
             total+=1
-    weights={}
-    for path in sorted(model.glob("*.safetensors")):
-        with path.open("rb") as f:
-            weights[path.name]=hashlib.file_digest(f,"sha256").hexdigest()
+    weights=dict(weight_digests(model))
     p=out/"chinese-chemistry-scores.json"
     report=json.loads(p.read_bytes())
     report.update(weights=weights,input_texts=total,inputs_with_unknown_tokens=unknown,inputs_with_changed_roundtrip=changed,

@@ -254,6 +254,51 @@
       "passages": 525,
       "bytes": 222115,
       "bits_per_byte": 1.0633989624429685
+    },
+    "chembench_analytical_generation": {
+      "protocol": "chembench-0.3.0-completion-analytical-78-v1",
+      "dataset_revision": "6e1d25748952393f44e35b8e85bbe567246a6430",
+      "package": "0.3.0",
+      "panel_sha256": "96618c0b8f8840011526d2d7e07b6286ef32c52749c719371a32146dab9dc70c",
+      "weights": {
+        "model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1"
+      },
+      "generation": "greedy 32 new tokens; local self-extraction; keyword refusal detection, no retries",
+      "total": 78,
+      "correct": 3,
+      "by_family": {
+        "number_1h_nmr_shifts": {
+          "total": 50,
+          "correct": 0
+        },
+        "molecular_structure": {
+          "total": 17,
+          "correct": 1
+        },
+        "xray_crystallography": {
+          "total": 11,
+          "correct": 2
+        }
+      },
+      "self_extractions": 5,
+      "refusals": 0,
+      "numeric_parsed": 50,
+      "numeric_mae_on_parsed": 5.2352
+    },
+    "chinese_chemistry": {
+      "source_splits": "C-Eval validation, CMMLU test",
+      "fewshot": 0,
+      "harness": "0.4.13",
+      "items": 195,
+      "unknown_token_items": 0,
+      "changed_roundtrip": 0,
+      "changed_after_nfkc": 0,
+      "accuracy": {
+        "ceval-valid_middle_school_chemistry": 0.35,
+        "ceval-valid_high_school_chemistry": 0.3684210526315789,
+        "ceval-valid_college_chemistry": 0.20833333333333334,
+        "cmmlu_high_school_chemistry": 0.25757575757575757
+      }
     }
   },
   {
@@ -511,6 +556,51 @@
       "passages": 525,
       "bytes": 222115,
       "bits_per_byte": 0.9510540475558421
+    },
+    "chembench_analytical_generation": {
+      "protocol": "chembench-0.3.0-completion-analytical-78-v1",
+      "dataset_revision": "6e1d25748952393f44e35b8e85bbe567246a6430",
+      "package": "0.3.0",
+      "panel_sha256": "96618c0b8f8840011526d2d7e07b6286ef32c52749c719371a32146dab9dc70c",
+      "weights": {
+        "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342"
+      },
+      "generation": "greedy 32 new tokens; local self-extraction; keyword refusal detection, no retries",
+      "total": 78,
+      "correct": 9,
+      "by_family": {
+        "number_1h_nmr_shifts": {
+          "total": 50,
+          "correct": 0
+        },
+        "molecular_structure": {
+          "total": 17,
+          "correct": 5
+        },
+        "xray_crystallography": {
+          "total": 11,
+          "correct": 4
+        }
+      },
+      "self_extractions": 0,
+      "refusals": 0,
+      "numeric_parsed": 50,
+      "numeric_mae_on_parsed": 5.6
+    },
+    "chinese_chemistry": {
+      "source_splits": "C-Eval validation, CMMLU test",
+      "fewshot": 0,
+      "harness": "0.4.13",
+      "items": 195,
+      "unknown_token_items": 0,
+      "changed_roundtrip": 0,
+      "changed_after_nfkc": 0,
+      "accuracy": {
+        "ceval-valid_middle_school_chemistry": 0.55,
+        "ceval-valid_high_school_chemistry": 0.3157894736842105,
+        "ceval-valid_college_chemistry": 0.375,
+        "cmmlu_high_school_chemistry": 0.3484848484848485
+      }
     }
   },
   {
@@ -768,6 +858,51 @@
       "passages": 525,
       "bytes": 222115,
       "bits_per_byte": 0.9025652968284387
+    },
+    "chembench_analytical_generation": {
+      "protocol": "chembench-0.3.0-completion-analytical-78-v1",
+      "dataset_revision": "6e1d25748952393f44e35b8e85bbe567246a6430",
+      "package": "0.3.0",
+      "panel_sha256": "96618c0b8f8840011526d2d7e07b6286ef32c52749c719371a32146dab9dc70c",
+      "weights": {
+        "model.safetensors": "cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba"
+      },
+      "generation": "greedy 32 new tokens; local self-extraction; keyword refusal detection, no retries",
+      "total": 78,
+      "correct": 5,
+      "by_family": {
+        "number_1h_nmr_shifts": {
+          "total": 50,
+          "correct": 0
+        },
+        "molecular_structure": {
+          "total": 17,
+          "correct": 2
+        },
+        "xray_crystallography": {
+          "total": 11,
+          "correct": 3
+        }
+      },
+      "self_extractions": 4,
+      "refusals": 0,
+      "numeric_parsed": 50,
+      "numeric_mae_on_parsed": 5.6
+    },
+    "chinese_chemistry": {
+      "source_splits": "C-Eval validation, CMMLU test",
+      "fewshot": 0,
+      "harness": "0.4.13",
+      "items": 195,
+      "unknown_token_items": 0,
+      "changed_roundtrip": 0,
+      "changed_after_nfkc": 0,
+      "accuracy": {
+        "ceval-valid_middle_school_chemistry": 0.35,
+        "ceval-valid_high_school_chemistry": 0.3684210526315789,
+        "ceval-valid_college_chemistry": 0.5416666666666666,
+        "cmmlu_high_school_chemistry": 0.42424242424242425
+      }
     }
   },
   {
@@ -1025,6 +1160,51 @@
       "passages": 525,
       "bytes": 222115,
       "bits_per_byte": 0.9871415052112916
+    },
+    "chembench_analytical_generation": {
+      "protocol": "chembench-0.3.0-completion-analytical-78-v1",
+      "dataset_revision": "6e1d25748952393f44e35b8e85bbe567246a6430",
+      "package": "0.3.0",
+      "panel_sha256": "96618c0b8f8840011526d2d7e07b6286ef32c52749c719371a32146dab9dc70c",
+      "weights": {
+        "model.safetensors": "7e6dff44849e036a73296368e663bd9420009977f03a8d4d747b234264f37107"
+      },
+      "generation": "greedy 32 new tokens; local self-extraction; keyword refusal detection, no retries",
+      "total": 78,
+      "correct": 3,
+      "by_family": {
+        "number_1h_nmr_shifts": {
+          "total": 50,
+          "correct": 0
+        },
+        "molecular_structure": {
+          "total": 17,
+          "correct": 1
+        },
+        "xray_crystallography": {
+          "total": 11,
+          "correct": 2
+        }
+      },
+      "self_extractions": 50,
+      "refusals": 0,
+      "numeric_parsed": 0,
+      "numeric_mae_on_parsed": null
+    },
+    "chinese_chemistry": {
+      "source_splits": "C-Eval validation, CMMLU test",
+      "fewshot": 0,
+      "harness": "0.4.13",
+      "items": 195,
+      "unknown_token_items": 0,
+      "changed_roundtrip": 0,
+      "changed_after_nfkc": 0,
+      "accuracy": {
+        "ceval-valid_middle_school_chemistry": 0.15,
+        "ceval-valid_high_school_chemistry": 0.21052631578947367,
+        "ceval-valid_college_chemistry": 0.16666666666666666,
+        "cmmlu_high_school_chemistry": 0.23484848484848486
+      }
     }
   },
   {
@@ -1241,6 +1421,51 @@
       "passages": 525,
       "bytes": 222115,
       "bits_per_byte": 0.9726623073125611
+    },
+    "chembench_analytical_generation": {
+      "protocol": "chembench-0.3.0-completion-analytical-78-v1",
+      "dataset_revision": "6e1d25748952393f44e35b8e85bbe567246a6430",
+      "package": "0.3.0",
+      "panel_sha256": "96618c0b8f8840011526d2d7e07b6286ef32c52749c719371a32146dab9dc70c",
+      "weights": {
+        "pytorch_model.bin": "f349eb24e0a15d358137908aa71f88afc580250b3acebef102ab6e8b8cc06f18"
+      },
+      "generation": "greedy 32 new tokens; local self-extraction; keyword refusal detection, no retries",
+      "total": 78,
+      "correct": 3,
+      "by_family": {
+        "number_1h_nmr_shifts": {
+          "total": 50,
+          "correct": 0
+        },
+        "molecular_structure": {
+          "total": 17,
+          "correct": 0
+        },
+        "xray_crystallography": {
+          "total": 11,
+          "correct": 3
+        }
+      },
+      "self_extractions": 1,
+      "refusals": 0,
+      "numeric_parsed": 50,
+      "numeric_mae_on_parsed": 5.6
+    },
+    "chinese_chemistry": {
+      "source_splits": "C-Eval validation, CMMLU test",
+      "fewshot": 0,
+      "harness": "0.4.13",
+      "items": 195,
+      "unknown_token_items": 0,
+      "changed_roundtrip": 173,
+      "changed_after_nfkc": 0,
+      "accuracy": {
+        "ceval-valid_middle_school_chemistry": 0.15,
+        "ceval-valid_high_school_chemistry": 0.21052631578947367,
+        "ceval-valid_college_chemistry": 0.125,
+        "cmmlu_high_school_chemistry": 0.24242424242424243
+      }
     }
   },
   {
