@@ -42,9 +42,12 @@ def await_stage(session,name,folder):
 
 
 def verify_model(path):
-    manifest=(path/"SHA256SUMS").read_text().splitlines()
-    for line in manifest:
-        digest,name=line.split(None,1)
+    expected={"config.json","generation_config.json","model.safetensors","progress.json",
+              "special_tokens_map.json","tokenizer.json","tokenizer_config.json"}
+    entries=[line.split(None,1) for line in (path/"SHA256SUMS").read_text().splitlines()]
+    if len(entries)!=len(expected) or {name for _,name in entries}!=expected:
+        raise ValueError(f"Incomplete or unexpected model manifest in {path}")
+    for digest,name in entries:
         with (path/name).open("rb") as stream:
             if hashlib.file_digest(stream,"sha256").hexdigest()!=digest:
                 raise ValueError(f"Digest mismatch: {path/name}")
