@@ -25,6 +25,25 @@ def pct(x):
     return f"{100*x:.2f}%"
 
 
+def chinese_table(refs):
+    names=("ceval-valid_middle_school_chemistry","ceval-valid_high_school_chemistry","ceval-valid_college_chemistry","cmmlu_high_school_chemistry")
+    rows=["## 中文化学","",
+          "| 模型 | C-Eval 初中 | C-Eval 高中 | C-Eval 大学 | CMMLU 高中 | 含未知词元的题目 |",
+          "|---|---:|---:|---:|---:|---:|"]
+    for name in NAMES:
+        if name=="CHEMLLM-2b-1_5":
+            continue
+        data=obj(ROOT/name/"chinese-chemistry-scores.json")
+        if data["weights"]!=dict(refs[name]["weights"]) or data["input_texts"]!=195:
+            raise ValueError("Chinese task identity differs from the other evaluations")
+        cells=[LABELS[name],*(pct(data["results"][n]["acc,none"]) for n in names),f"{data['inputs_with_unknown_tokens']}/195"]
+        rows.append("| "+" | ".join(cells)+" |")
+    rows+=["","C-Eval 的三列来自公开验证集，依次为 20、19、24 题。CMMLU 为 132 道公开测试题。"
+           "均为基础模型零样本结果。最后一列统计分词器在原题干及选项中产生未知词元的题数。"
+           "六份训练快照的规范化字符重合检查记录在[中文评测审计](research/chinese-chemistry-audit.json)。",""]
+    return rows
+
+
 def main():
     release=obj("research/release-check.json")
     curve=obj("research/budget-curve.json")
@@ -55,16 +74,16 @@ def main():
         f"Shuai Wu 负责模型开发，Zhijun Wang 担任化学专家顾问。模型从随机权重起步，实测参数量 {release['parameters']:,}，"
         f"最终检查点累计处理 {release['lifetime_tokens']:,} 个训练 token。去掉规范化全文重复后，各训练池共有 {distinct_docs:,} 篇文档、"
         f"{distinct_tokens:,} 个 token。实际曝光量包含课程中的重复采样，约为每个参数 {release['lifetime_tokens']/release['parameters']:.2f} 个训练 token。","",
-        "## 训练记录","","| 阶段 | 新增 token | 累计 token | 两份固定验证样本的末次损失 | 稳态吞吐（token/s） |",
-        "|---|---:|---:|---|---:|",f"| CPU 随机初始化至第 32 步 | 8,192 | 8,192 | {cpu_loss:.3f} | — |"]
+        "## 训练记录","","| 阶段 | 新增 token | 累计 token | 两份固定验证样本的末次损失 | 稳态吞吐（token/s） | 训练进程时长（分钟） |",
+        "|---|---:|---:|---|---:|---:|",f"| CPU 随机初始化至第 32 步 | 8,192 | 8,192 | {cpu_loss:.3f} | — | — |"]
     for s in release["stages"]:
         events=[json.loads(l) for l in read(Path("runs")/s["stage"]/"metrics.jsonl").splitlines()]
         val=next(e for e in reversed(events) if e["event"]=="validation")
         speed=statistics.median(e["tokens_per_s"] for e in events if e["event"]=="train" and e["step"]>=100)
-        report.append(f"| {s['stage']} | {s['stage_tokens']:,} | {s['lifetime_tokens']:,} | {val['stage1_loss']:.3f} / {val['specialist_loss']:.3f} | {speed:,.0f} |")
+        report.append(f"| {s['stage']} | {s['stage_tokens']:,} | {s['lifetime_tokens']:,} | {val['stage1_loss']:.3f} / {val['specialist_loss']:.3f} | {speed:,.0f} | {s['trainer_seconds']/60:.1f} |")
     replay=obj("research/first-execution.json")
     report+=["","训练使用单芯片 Colab TPU v5e，序列长度依次为 512、1,024、1,024、2,048。表中吞吐为训练日志中更新区间的中位数。"
-             "各阶段两份验证样本的来源不同。独立 CPU 延长实验抵达第 256 步，主线只继承第 32 步。"
+             "进程时长累加各次生效训练的初始化或恢复记录至该次最后日志，包含验证与检查点写入。各阶段两份验证样本的来源不同。独立 CPU 延长实验抵达第 256 步，主线只继承第 32 步。"
              f"最终 Transformers 导出与 TPU 原生输出的 logits 相关系数为 {parity['correlation']:.6f}。[运行环境](research/environment.json) · [权重与谱系复核](research/release-check.json)","",
              f"首次执行 A 阶段后 Colab 释放了实例。第二个实例从第 64 步的原生权重与优化器状态恢复，相同训练片段在两个实例上各执行一次。"
              f"首次执行中超出恢复点的 {replay['first_execution_tokens_outside_recovered_prefix']:,} 个 token 单独计入算力开销，表中的模型累计曝光量只计一次。"
@@ -104,6 +123,7 @@ def main():
              "文本指标比较 531 段、225,187 个相同 UTF-8 字节，数值越低越好。Galactica 在其分词器可还原的 525 段上得到 "
              f"{obj(ROOT/'galactica-1.3b'/'text-common-scores.json')['all']['bits_per_byte']:.3f} bits/byte。其余基础参照在相同 525 段上的结果亦已保存。"
              " [参照模型实测](research/reference-scores.json)","",
+             *chinese_table(refs),
              "## 训练预算与前沿","",size_conclusion+" 本次结果覆盖表中参照和项目定义的化学子集。","",
              budget+" [预算曲线与抽样结果](research/budget-curve.json)","",
              "![训练预算及化学准确率](research/training-and-benchmarks.png)","",

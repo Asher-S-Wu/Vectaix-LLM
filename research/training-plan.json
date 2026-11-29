@@ -44,6 +44,7 @@
     "checkpoint_integrity": "SHA-256 for source, data and exported weights; MD5 and size for the transport receipts",
     "first_execution_log_sha256": "a990790dcc2402b9a137e8e1007486d961a3a81cdcd6973cc06905b6f4994632",
     "continued_stage_trainer_sha256": "5a6f5d93ab0fb31cf74b91610ff7f5aee4876dbbd00f81cae1e81d3634e3f846",
-    "export_tokenizer_metadata": "Decoder-only generation inputs specified in parent/tokenizer_config.json and subsequent exports; vocabulary and model training unchanged."
+    "export_tokenizer_metadata": "Decoder-only generation inputs specified in parent/tokenizer_config.json and subsequent exports; vocabulary and model training unchanged.",
+    "updated_mirror_sha256": "3ab47a61c9e8f2c48a0736a2fdcf1d3c433986fbad323f0a845b02c3833ea34a"
   }
 }

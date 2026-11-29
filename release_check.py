@@ -27,7 +27,15 @@ def check(model_path):
         final=next(e for e in reversed(events) if e["event"]=="checkpoint")
         if setup["parent_tokens"]!=parent or final["step"]!=setup["steps"] or final["tokens"]!=parent+final["step"]*setup["batch_tokens"]:
             raise ValueError(f"Broken training lineage: {name}")
-        stages.append(dict(stage=name,steps=final["step"],stage_tokens=final["tokens"]-parent,lifetime_tokens=final["tokens"]))
+        starts=[i for i,e in enumerate(events) if e["event"] in ("initialize","resume")]
+        boundaries=[*starts[1:],len(events)]
+        seconds=sum(max(e["time"] for e in events[i:end])-events[i]["time"] for i,end in zip(starts,boundaries))
+        receipts=[{k:e[k] for k in ("artifact","storage","bytes","md5")} for e in events
+                  if e["event"] in ("durable_checkpoint","durable_export") and e["step"]==final["step"]]
+        if len({r["artifact"] for r in receipts})!=2:
+            raise ValueError(f"Incomplete final native or Transformers receipts: {name}")
+        stages.append(dict(stage=name,steps=final["step"],stage_tokens=final["tokens"]-parent,
+                           lifetime_tokens=final["tokens"],trainer_seconds=seconds,final_receipts=receipts))
         parent=final["tokens"]
     if json.loads((model_path/"progress.json").read_text())["tokens"]!=parent:
         raise ValueError("Final export token count differs from training")

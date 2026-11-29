@@ -96,13 +96,36 @@ def score(model,out):
         ce=name.startswith("ceval")
         folder="ceval" if ce else "cmmlu"
         split="val" if ce else "test"
-        dev=test.with_name(test.name.replace("-"+split+"." ,"-dev."))
+        dev=test.with_name(test.name.replace("-"+split+".","-dev."))
         config=definition(base/folder/(name+".yaml"))
         config.pop("dataset_name")
         config.update(dataset_path="parquet",dataset_kwargs={"data_files":{"dev":str(dev.resolve()),split:str(test.resolve())}},num_fewshot=0)
         configs.append(config)
     with evaluation_lock():
         run(model,out,task_definitions=configs,prefix="chinese-chemistry")
+    verify_inputs(model,out)
+
+
+def verify_inputs(model,out):
+    from transformers import AutoTokenizer
+    from baselines import tokenizer_path
+    tok=AutoTokenizer.from_pretrained(tokenizer_path(model),local_files_only=True)
+    total=unknown=changed=0
+    for _,file in SPLITS:
+        for row in pq.read_table(file).to_pylist():
+            text="\n".join([row.get("question",row.get("Question")),*(row[c] for c in "ABCD")])
+            ids=tok.encode(text,add_special_tokens=False)
+            unknown+=tok.unk_token_id in ids
+            changed+=tok.decode(ids,skip_special_tokens=False,clean_up_tokenization_spaces=False)!=text
+            total+=1
+    weights={}
+    for path in sorted(model.glob("*.safetensors")):
+        with path.open("rb") as f:
+            weights[path.name]=hashlib.file_digest(f,"sha256").hexdigest()
+    p=out/"chinese-chemistry-scores.json"
+    report=json.loads(p.read_bytes())
+    report.update(weights=weights,input_texts=total,inputs_with_unknown_tokens=unknown,inputs_with_changed_roundtrip=changed)
+    p.write_text(json.dumps(report,ensure_ascii=False,indent=2,default=str)+"\n",encoding="utf-8")
 
 
 if __name__=="__main__":
