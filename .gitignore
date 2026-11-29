@@ -1,6 +1,7 @@
 .cache/
 data/
 runs/
+models/
 __pycache__/
 .venv/
 *.log

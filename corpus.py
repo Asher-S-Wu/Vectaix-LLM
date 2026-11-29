@@ -16,7 +16,7 @@ import numpy as np
 import pyarrow.parquet as pq
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 
-from sources import CACHE, SUBJECTS, SCHOOL
+from sources import CACHE, SUBJECTS, SCHOOL, files
 from textbooks import BOOKS
 
 DOMAIN = re.compile(r"\b(chemi\w+|cataly\w+|molecul\w+|thermodynamic\w*|spectroscop\w*|enthalp\w*|orbital\w*|stoichiometr\w*|isomer\w*|polymers?|electrochem\w*|ligands?|crystall\w+|stereochem\w+|quantum|oxidation state)\b", re.I)
@@ -122,8 +122,13 @@ def build_documents(out):
     seen = set()
     guard = holdout_patterns()
     counts = Counter()
-    paths = [(family, p) for family in ["books", "forum", "qm9", "cosmo", "wiki"]
+    paths = [(family, p) for family in ["books", "forum", "qm9"]
              for p in sorted((CACHE / family).rglob({"books":"index.cnxml","qm9":"*.bz2"}.get(family, "*.parquet")))]
+    expected = {"books":518,"forum":7,"qm9":1}
+    if Counter(family for family,_ in paths) != expected:
+        raise ValueError("Download the complete pinned book, forum and QM9 inputs first.")
+    for family in ("cosmo","wiki"):
+        paths.extend((family,CACHE/name) for name,_ in files(family,3))
     with (out / "documents.jsonl").open("w", encoding="utf-8") as stream:
         for family, path in paths:
             for source, text, meta in articles(path, family):

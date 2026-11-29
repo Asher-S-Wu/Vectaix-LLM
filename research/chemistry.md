@@ -2,7 +2,7 @@
 
 Shuai Wu 负责模型开发，Zhijun Wang 担任化学专家顾问。作者身份以项目提供的研究者标识和论文署名交叉核对。[Shuai Wu 的 ORCID](https://orcid.org/0009-0007-7657-6208) · [Zhijun Wang 的 ORCID](https://orcid.org/0009-0000-0742-6985) · [Zhijun Wang 的作者主页](https://www.researchgate.net/profile/Zhijun-Wang-31)
 
-截至 2026 年 11 月 30 日，ResearchGate 页面列有 23 条成果。合并同一研究的英德文版本及预印本后，本项目核对了其中 14 项化学期刊研究。书目保存了文章题名、署名、年份与 DOI。阅读深度因公开材料而异。锡催化工作查阅了公开全文，其他条目主要依据摘要、作者主页和出版社记录。铁电池一文的聚合索引出现作者误配，书目采用 ACS 的署名与北达科他大学单位记录。[机器可读书目](chemistry-publications.json) · [ACS 出版记录](https://pubs.acs.org/doi/10.1021/acsnano.6c05834) · [公开全文](https://europepmc.org/articles/PMC11561055)
+截至 2026 年 11 月 30 日，ResearchGate 页面列有 23 条成果。合并同一研究的英德文版本及预印本后，本项目核对了其中 14 项化学期刊研究。书目保存了文章题名、署名、年份与 DOI。锡催化工作查阅了开放期刊正文，二硼与吡啶的环加成工作查阅了公开作者稿的机理和结论部分。其余条目主要依据摘要、作者主页和出版社记录。铁电池一文的聚合索引出现作者误配，书目采用 ACS 的署名与北达科他大学单位记录。[机器可读书目](chemistry-publications.json) · [ACS 出版记录](https://pubs.acs.org/doi/10.1021/acsnano.6c05834) · [锡催化全文](https://europepmc.org/articles/PMC11561055) · [二硼环加成作者稿](https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/622d49bd10d1430697cde5ec/original/transition-metal-like-catalysis-with-tetraalkoxydibo-ron-4-isonicotinate-enabled-an-efficient-broad-scope-3-2-cycloaddition-of-cyclopropanes-and-alkenes.pdf)
 
 | 研究问题 | 项目中的化学语言任务 | 研究依据 |
 |---|---|---|

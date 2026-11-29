@@ -69,11 +69,15 @@ def files(group, shards):
         for index in range(shards):
             filename = f"train-{index:05d}-of-00041.parquet"
             yield "wiki/" + filename, hf("wikimedia/wikipedia", WIKI, "20231101.en/" + filename)
+    if group == "wiki-zh":
+        for index in range(shards):
+            filename = f"train-{index:05d}-of-00006.parquet"
+            yield "wiki-zh/" + filename, hf("wikimedia/wikipedia", WIKI, "20231101.zh/" + filename)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("group", choices=["eval", "forum", "cosmo", "wiki", "qm9"])
+    parser.add_argument("group", choices=["eval", "forum", "cosmo", "wiki", "wiki-zh", "qm9"])
     parser.add_argument("--shards", type=int, default=1)
     args = parser.parse_args()
     with concurrent.futures.ThreadPoolExecutor(4) as pool:

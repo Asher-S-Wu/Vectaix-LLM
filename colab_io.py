@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import subprocess
@@ -23,6 +24,21 @@ def push(session, data):
         proc.stdin.close()
         if proc.wait():
             raise RuntimeError("Colab input transfer failed")
+
+
+def push_corpus(session, data):
+    name = data.name
+    if not re.fullmatch(r"[a-z][a-z0-9_-]*", name):
+        raise ValueError("Invalid corpus directory name")
+    subdir = "/content/vectaix/" + name
+    command = f"set -e; test ! -e {subdir}; mkdir -p {subdir}.partial; tar -xf - -C {subdir}.partial; mv -T {subdir}.partial {subdir}"
+    with subprocess.Popen(shell(session, command), stdin=subprocess.PIPE) as proc:
+        with tarfile.open(mode="w|", fileobj=proc.stdin, bufsize=2**20) as archive:
+            for member in ("train.bin","val.bin","tokenizer.json","manifest.json"):
+                archive.add(data / member, arcname=member)
+        proc.stdin.close()
+        if proc.wait():
+            raise RuntimeError(f"Transfer of {name} failed")
 
 
 def pull(session, remote, path):
@@ -79,6 +95,8 @@ if __name__ == "__main__":
     actions = parser.add_subparsers(dest="action", required=True)
     up = actions.add_parser("push")
     up.add_argument("data", type=Path)
+    corpus = actions.add_parser("corpus")
+    corpus.add_argument("data",type=Path)
     down = actions.add_parser("pull")
     down.add_argument("remote")
     down.add_argument("local", type=Path)
@@ -88,6 +106,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.action == "push":
         push(args.session, args.data)
+    elif args.action == "corpus":
+        push_corpus(args.session,args.data)
     elif args.action == "pull":
         pull(args.session, args.remote, args.local)
     else:

@@ -122,7 +122,7 @@ def sample(arrays, block_counts, indices, length):
     for i,array in enumerate(arrays):
         mask = which == bool(i)
         if mask.any():
-            local = indices[mask] - (boundary if i else 0)
+            local = (indices[mask] - (boundary if i else 0)) % block_counts[i]
             out[mask] = array[local[:,None]*length+offsets]
     return out
 
@@ -146,9 +146,11 @@ def main(a):
     arrays = [np.memmap(folder/"train.bin",mode="r",dtype="<u2") for folder in (a.data,a.specialist)]
     val = [np.memmap(folder/"val.bin",mode="r",dtype="<u2") for folder in (a.data,a.specialist)]
     counts = [(len(d)-1)//a.length for d in arrays]
-    order = np.random.default_rng(a.seed).permutation(sum(counts))
+    order = np.random.default_rng(a.seed).permutation(counts[0]+a.specialist_repeats*counts[1])
     steps = min(len(order)//a.batch,a.steps) if a.steps else len(order)//a.batch
     signature = dict(data=[m["sha256"] for m in manifests],seed=a.seed,batch=a.batch,length=a.length,steps=steps,lr=a.lr)
+    if a.specialist_repeats != 1:
+        signature["specialist_repeats"]=a.specialist_repeats
     warmup = min(150,max(1,steps//20))
     schedule = optax.warmup_cosine_decay_schedule(0.,a.lr,warmup,steps,end_value=a.lr*.1)
     optimizer = optax.adafactor(learning_rate=schedule,multiply_by_parameter_scale=False,clipping_threshold=1.,
@@ -161,6 +163,20 @@ def main(a):
         params,opt = jax.device_put((state["params"],state["opt"]))
         step,parent_tokens = state["step"],state["parent_tokens"]
         del state
+    elif a.parent_native:
+        if log_path.exists():
+            raise FileExistsError(log_path)
+        with a.parent_native.open("rb") as stream:
+            state=pickle.load(stream)
+        parent=state["signature"]
+        if parent["data"][0]["tokenizer.json"] != signature["data"][0]["tokenizer.json"]:
+            raise ValueError("Native parent uses a different tokenizer")
+        parent_tokens=state["parent_tokens"]+state["step"]*parent["batch"]*parent["length"]
+        params=jax.device_put(state["params"])
+        step=0
+        del state
+        opt=optimizer.init(params)
+        log("native_parent",file=str(a.parent_native),parent_tokens=parent_tokens,optimizer="new Adafactor")
     else:
         if log_path.exists():
             raise FileExistsError(log_path)
@@ -177,7 +193,8 @@ def main(a):
         parent_tokens=json.loads((a.parent/"progress.json").read_text())["tokens"]
         opt=optimizer.init(params)
     log("resume" if a.resume else "initialize",step=step,steps=steps,device=str(jax.devices()[0]),jax=jax.__version__,
-        optax=optax.__version__,batch_tokens=a.batch*a.length,parent_tokens=parent_tokens,parameters=1007514368)
+        optax=optax.__version__,batch_tokens=a.batch*a.length,parent_tokens=parent_tokens,parameters=1007514368,
+        validation_sources=[str(a.data),str(a.specialist)])
 
     def update(p,state,batch):
         loss,grads=jax.value_and_grad(objective)(p,batch)
@@ -215,8 +232,12 @@ def main(a):
                 pickle.dump(dict(params=jax.device_get(params),opt=jax.device_get(opt),signature=signature,
                                  step=step,parent_tokens=parent_tokens),stream,protocol=5)
             os.replace(tmp,a.out/"latest.pkl")
-            if step in (64,2048,8192,steps):
+            if step==steps or (not a.export_final_only and step in (64,2048,8192)):
                 export(params,a.parent,a.out,step,tokens)
+            if step==steps:
+                probe_ids=np.asarray(val[0][:64],dtype=np.int32).reshape(2,32)
+                probe_logits=np.asarray(jax.jit(lambda p,x:forward(p,x)[:,-1,:])(params,probe_ids))
+                np.savez(a.out/"export-parity.npz",ids=probe_ids,logits=probe_logits)
             log("checkpoint",step=step,tokens=tokens)
             last_time,last_step=time.perf_counter(),step
     export(params,a.parent,a.out,steps,parent_tokens+steps*a.batch*a.length)
@@ -226,6 +247,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--data",type=Path,default=Path("data"))
     p.add_argument("--specialist",type=Path,default=Path("specialist"))
+    p.add_argument("--specialist-repeats",type=int,default=1)
     p.add_argument("--parent",type=Path,default=Path("parent"))
     p.add_argument("--parity",type=Path,default=Path("parity.npz"))
     p.add_argument("--out",type=Path,required=True)
@@ -235,5 +257,8 @@ if __name__=="__main__":
     p.add_argument("--lr",type=float,default=0.0007)
     p.add_argument("--save-every",type=int,default=1024)
     p.add_argument("--steps",type=int)
-    p.add_argument("--resume",action="store_true")
+    p.add_argument("--export-final-only",action="store_true",help="Retain native restart points and export Hugging Face only at the end of this stage.")
+    lineage=p.add_mutually_exclusive_group()
+    lineage.add_argument("--resume",action="store_true")
+    lineage.add_argument("--parent-native",type=Path,help="Start a new curriculum stage from the previous FP32 state.")
     main(p.parse_args())

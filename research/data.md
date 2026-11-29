@@ -14,10 +14,24 @@
 
 另行准备的专题语料沿用首阶段分词器。新增部分包含 3,290 篇带有 CC BY 标记、经 DOI 去重的公开论文摘要，以及 12,616 道按公式计算答案的练习。专题围绕均相催化、选择性与计算机理检索，练习涵盖自由能、对映体过量、周转频率、光谱和轨道能级。为保留基础语言分布，混入首阶段文档的确定性子样本，原有训练与验证归属逐篇保留。该语料共有 9,428,202 个训练 token 和 99,446 个验证 token。[Europe PMC 数据接口](https://www.ebi.ac.uk/europepmc/webservices/rest/)
 
-## 独立评测
+## 后续预训练语料
+
+扩展语料沿用同一分词器。六个新的英文百科分片、六个新的 Cosmopedia 分片和三个中文百科分片中，共保留 88,635 篇文档，训练拆分计 79,001,460 个 token，其中中文占 19,279,201 个。来源标识、规范化正文与此前两套语料逐条比对后再进行混合。[维基百科快照](https://huggingface.co/datasets/wikimedia/wikipedia) · [扩展语料审计](staged-audit.json)
+
+定向课程另收录 3,518 道 SciQ 科学题、11,985 条水溶液电离测量与 4,627 篇化学论文摘要，数量含各自的验证拆分。SciQ 只取发布方的训练题，依据化学和物理词汇筛选，有共同背景材料的题目沿用同一拆分。IUPAC 部分保留原始常数类型、温度和可靠性等级，按结构字符串拆分。论文使用 Europe PMC 的 CC BY 条目，按 DOI 隔离，排除已用过的摘要。三类合计 2,801,655 个训练 token。[SciQ 数据卡及 CC BY-NC 3.0 许可](https://huggingface.co/datasets/allenai/sciq) · [IUPAC 数据与 CC BY-NC 4.0 许可](https://github.com/IUPAC/Dissociation-Constants/tree/a1e958d264edf35ddf548ed594684d60a73b8f08) · [Europe PMC](https://www.ebi.ac.uk/europepmc/webservices/rest/)
+
+IUPAC 数据署名为 Jonathan W. Zheng 与 Olivier Lafontant-Joseph，*IUPAC Digitized pKa Dataset*, v2.4a (2026). Reproduced by permission of International Union of Pure and Applied Chemistry. [数据 DOI](https://doi.org/10.5281/zenodo.7236452)
+
+## 题库与评分
 
 先冻结题库，再构建训练文档。对 ChemBench 全部九个主题、两个 MMLU 化学科目全部拆分、ARC-Challenge 全部拆分的题干进行 Unicode 规范化。至少 13 词的题干索引连续 13 词片段，5 至 12 词的题干索引完整序列。命中片段或已有文档全文归一化摘要的候选文档会被丢弃，首阶段合计丢弃 140 篇。这个检查覆盖文字重合，跨语言改写和语义近重复属于剩余风险。[ChemBench 数据卡](https://huggingface.co/datasets/jablonkagroup/ChemBench) · [MMLU](https://huggingface.co/datasets/cais/mmlu) · [ARC](https://huggingface.co/datasets/allenai/ai2_arc)
 
 正式比较统一使用基础模型、零样本提示、候选答案字母的条件对数似然和同一个评分程序。ARC-Challenge 计 1,172 题。MMLU 高中化学计 203 题，大学化学计 100 题。ChemBench 计 770 题，是六个化学子领域中满足纯文本过滤和单一正确选项要求的子集。后者记作 ChemBench-SC。官方 ChemBench 还包含自由回答、多选和专门的答案解析，因此表中分数只用于本项目的同协议对照。[ChemBench 官方评测说明](https://lamalab-org.github.io/chembench/)
 
 每个模型保留逐题预测、题目 ID、权重散列、各科样本量、Wilson 95% 区间和均匀随机猜测的期望准确率。推理测量采用单样本、128 个输入 token、32 个新增 token、一次预热及三次计时。消费级显卡上的延迟会随显卡负载和频率变化。
+
+另设两项对照。EleutherAI lm-eval 0.4.13 的标准任务使用包内模板，MMLU 取 5 个示例，ARC-Challenge 使用零样本并报告普通准确率和长度归一化准确率。读取的数据替换为同版本本地 Parquet 文件，保持每道题的题干、选项和划分。[标准任务实现](https://github.com/EleutherAI/lm-evaluation-harness/tree/v0.4.13/lm_eval/tasks)
+
+文本建模测量使用相同的 531 段验证文本，共 225,187 个 UTF-8 字节。各来源按来源标识的散列排序，最多取 100 篇，每篇取开头最多 512 字节的完整字符。将模型对正文的负对数似然换算为每字节比特数，数值越低越好。逐段验证分词往返还原。该测量可以比较不同词表，公开基础模型此前接触过哪些百科或合成语料是额外的不确定因素。
+
+另用 QM9 检查模型能否从结构表示判断轨道能隙的相对大小。固定种子 472606，从预训练未采用的编号中剔除已收录结构及发布方标记异常的分子。将分子式相同、真实能隙相差至少 0.01 hartree 的结构成对抽样，每个结构只出现一次，取 512 对，正确选项 A、B 各 256 次。模型只看到两个 SMILES，分别就原始及交换顺序计算选项对数似然差，两次相减确定预测。平局计半分，随机参考值为 50%。表中记作 QM9 能隙排序，这一项目指标与 QM9 常见的数值回归 MAE 分开报告。[原始数据 DOI](https://doi.org/10.6084/m9.figshare.978904_D12) · [抽样与评分代码](../qm9_eval.py)

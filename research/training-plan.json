@@ -1,0 +1,35 @@
+{
+  "model": "Vectaix-Chem-1B",
+  "random_seed": 3407,
+  "parameters": 1007514368,
+  "cpu_parent": {
+    "step": 32,
+    "tokens": 8192,
+    "source_commit": "4aec74b"
+  },
+  "initial_tpu": {
+    "source_commit": "20371ed",
+    "sha256": "b23aaf2e166e6bc27a1a328085ff8484285d49ea4a35db6e7240efbe3deb1841",
+    "length": 512,
+    "batch": 8,
+    "seed": 18713,
+    "steps": 14436,
+    "peak_lr": 0.0007,
+    "optimizer": "optax.adafactor"
+  },
+  "native_continuation": {
+    "trainer_sha256": "41be3a8876c7f8c1c45492441e764fbd123ba7f4a15d66177c5399664f1e2189",
+    "driver_sha256": "0930447fdb5c2629b64d12836e7edd4eb52d101ab48c95eb58828fde90bc4a9e",
+    "frozen_before_tpu_benchmark": true
+  },
+  "qm9_pairs_sha256": "c501805274913382747aaab392d343533100d687c23a000a8378a4b68117a84b",
+  "chemistry_reference": {
+    "model": "AI4Chem/CHEMLLM-2b-1_5",
+    "revision": "215c0dbc89417a06bbc3bae43a3ad61e58f0a56e",
+    "vendor_code_sha256": {
+      "configuration_internlm2.py": "6a62401c95726d56e499142afbe40a383231c00ed96b07ad32cc9da9d8c876ff",
+      "modeling_internlm2.py": "be2a7ea99ed402eb767d636624b2bd997b78344f850a06400c2d4dea8e7e78ca",
+      "tokenization_internlm2.py": "444d4c2b0da158e61c34b3c727943f0ad454770c74b307f4d881f03603335eef"
+    }
+  }
+}

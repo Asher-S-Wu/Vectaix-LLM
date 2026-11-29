@@ -2,6 +2,8 @@
 
 面向化学的 1,007,514,368 参数稠密因果语言模型。Shuai Wu 负责模型开发，Zhijun Wang 担任化学专家顾问。预训练入口直接从配置构造随机权重，训练数据和分词器均独立准备。[研究方向与作者书目](research/chemistry.md)
 
+[训练与评测实测记录](RESULTS.md)
+
 ## 架构
 
 | 项目 | 设置 |
@@ -43,6 +45,41 @@ python train.py --data data/stage1 --out runs/cpu-stage \
 
 Colab 文件传输使用现有 CLI 的已认证连接。上传在项目根目录执行，例如 python colab_io.py 会话名 push data/stage1。模型目录可用 model 子命令取回，程序逐文件核对 SHA-256。数据与结果保存在私有 Drive 的 Vectaix-Chem-1B 目录。
 
+### TPU 主训练
+
+V5e 运行入口是 train_tpu.py。它从本项目 CPU 第 32 步的 BF16 权重继续训练，读取其累计 8,192 个 token。TPU 阶段把完整权重转为 FP32 主参数，矩阵乘法使用 BF16，新建因子化 Adafactor 优化器。每批 8 条序列、每条 512 个 token。基础与专题样本按块混洗一遍后进行验证。训练报告同时给出两份语料各自的验证损失。
+
+在本机用 parity.py 从 CPU 导出权重生成 parity.npz。将 parent 目录（含 SHA256SUMS）、parity.npz、基础语料 data、专题语料 specialist 和 train_tpu.py 放入同一个 TPU 工作目录。运行时先核对父检查点，再比较两个实现对同一验证片段的下一词元 logits。TPU 原生检查点 latest.pkl 含优化器状态，HF 目录用于通用推理。
+
+~~~bash
+python parity.py --model runs/cpu-stage/hf-step-000032 --data data/stage1 --out parity.npz
+# 在 Colab TPU 工作目录执行
+python train_tpu.py --out tpu-main
+~~~
+
+### 后续训练课程
+
+完成第一遍混合语料后，各阶段直接读取上一阶段的 FP32 原生参数。各阶段重新建立 Adafactor 学习率曲线。下表列出在读取 TPU 检查点的考试成绩前确定的训练安排，实际完成步数以训练日志为准。Colab 使用 JAX 0.11.2 与 Optax 0.2.8。
+
+| 阶段 | 第一份语料 | 第二份语料及采样次数 | 序列长度 × 批大小 | 学习率峰值 |
+|---|---|---|---:|---:|
+| 基础 | 首阶段 | 专题 × 1 | 512 × 8 | 0.0007 |
+| 扩展 | 中英文扩展文章 | 论文引言与结论 × 2 | 1,024 × 4 | 0.0004 |
+| 领域 | 新增分片中的化学与分子科学文章 | 化学课程 × 3 | 1,024 × 4 | 0.00025 |
+| 收尾 | 专题 | 化学课程 × 2 | 2,048 × 2 | 0.00012 |
+
+固定分词器、语料拆分和具体采样种子保存在代码与运行清单。执行下列命令生成课程材料，随后按阶段向 Colab 放入各自独立的数据目录。首阶段只取最初三个分片，扩展阶段和领域阶段使用后续分片。[课程控制脚本](run_curriculum.py) · [语料与许可](research/data.md)
+
+~~~bash
+python sources.py wiki --shards 18
+python sources.py cosmo --shards 18
+python sources.py wiki-zh --shards 6
+python extend.py
+python papers.py
+python curriculum.py
+python extend.py --out data/domain --previous data/stage1 data/specialist data/extension data/curriculum --first 9 --end 18 --zh-first 3 --zh-end 6 --domain-only
+~~~
+
 ## 评测
 
 三组对照分别是 SmolLM2-135M、Qwen2.5-0.5B 和 Pythia-1B 的基础权重。每次评测使用两个 MMLU 化学科目、ARC-Challenge 和 ChemBench 单选子集。各任务的逐题预测及置信区间保存在运行输出中。固定版本与实测对照结果可独立检查。[对照模型版本](baselines.py) · [对照模型实测](research/reference-scores.json)
@@ -50,7 +87,10 @@ Colab 文件传输使用现有 CLI 的已认证连接。上传在项目根目录
 ~~~bash
 python baselines.py
 python evaluate.py --model .cache/baselines/Qwen2.5-0.5B --out runs/eval/Qwen2.5-0.5B
-python evaluate.py --model runs/cpu-stage/hf-step-000256 --out runs/eval/Vectaix-step256
+python evaluate.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
+python text_eval.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
+python -m pip install "lm_eval[hf]==0.4.13" "datasets==3.6.0"
+python harness_eval.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
 ~~~
 
 单卡耗时取决于卡型、序列长度、有效批量和优化器。以 10 亿参数、约 200 亿 token 的经典算力最优估算为量级参考，首阶段语料的一遍约占其 0.25%。验收依据是已处理 token、实测化学准确率和推理成本。[Hoffmann 等人的缩放研究](https://arxiv.org/abs/2203.15556)

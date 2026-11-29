@@ -12,12 +12,17 @@ import time
 
 import pyarrow.parquet as pq
 import torch
+from filelock import FileLock
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from sources import CACHE, SCHOOL
 
 CHEMBENCH_FIELDS = ("analytical_chemistry", "general_chemistry", "inorganic_chemistry", "materials_science", "organic_chemistry", "physical_chemistry")
 PROTOCOL = "v1-zero-shot-letter-loglikelihood"
+
+
+def evaluation_lock():
+    return FileLock(CACHE/"evaluation-gpu.lock")
 
 
 def questions():
@@ -50,7 +55,7 @@ def prompt(question, options):
 
 
 @torch.inference_mode()
-def predict(model, tok, items, device):
+def candidate_scores(model, tok, items, device):
     groups = []
     flat = []
     for _, _, q, options, _ in items:
@@ -92,7 +97,12 @@ def predict(model, tok, items, device):
                 distribution = results[cursor][-len(s):]
                 scores.append(sum(distribution[j,token].item() for j, token in enumerate(s)))
                 cursor += 1
-        yield max(range(len(scores)), key=scores.__getitem__)
+        yield scores
+
+
+def predict(model,tok,items,device):
+    for scores in candidate_scores(model,tok,items,device):
+        yield max(range(len(scores)),key=scores.__getitem__)
 
 
 def summary(rows):
@@ -132,10 +142,10 @@ def inference_cost(model, tok, device):
 
 
 def run(args):
-    tok = AutoTokenizer.from_pretrained(args.model, local_files_only=True)
+    tok = AutoTokenizer.from_pretrained(args.model, local_files_only=True,trust_remote_code=args.use_model_code)
     device = torch.device(args.device)
     dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
-    model = AutoModelForCausalLM.from_pretrained(args.model, local_files_only=True, dtype=dtype).to(device).eval()
+    model = AutoModelForCausalLM.from_pretrained(args.model, local_files_only=True,torch_dtype=dtype,trust_remote_code=args.use_model_code).to(device).eval()
     items = list(questions())
     if args.limit:
         items = items[:args.limit]
@@ -159,7 +169,10 @@ def run(args):
         if subset:
             groups[prefix + "/micro"] = subset
     identity = []
-    for path in sorted(args.model.glob("*.safetensors")):
+    weights=[*args.model.glob("*.safetensors"),*args.model.glob("pytorch_model*.bin")]
+    if not weights:
+        raise FileNotFoundError(f"No model weight files in {args.model}")
+    for path in sorted(weights):
         with path.open("rb") as stream:
             identity.append([path.name, hashlib.file_digest(stream, "sha256").hexdigest()])
     report = dict(protocol=PROTOCOL, model=args.model.name, weights=identity, inference_cost=inference_cost(model,tok,device),
@@ -176,4 +189,6 @@ if __name__ == "__main__":
     p.add_argument("--device", default="cuda")
     p.add_argument("--batch", type=int, default=4)
     p.add_argument("--limit", type=int)
-    run(p.parse_args())
+    p.add_argument("--use-model-code",action="store_true",help="Load the local, revision-pinned vendor implementation for the chemistry reference.")
+    with evaluation_lock():
+        run(p.parse_args())
