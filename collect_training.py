@@ -55,6 +55,23 @@ def archive(folder,dest):
     run("rclone","check",folder,dest,"--one-way")
 
 
+def archive_final_model(folder,dest,drive,step):
+    staged=drive+f"/recovery-checkpoints/tpu-final-{step:06}-model.safetensors"
+    result=subprocess.run(["rclone","lsjson",staged,"--stat","--hash"],capture_output=True,text=True)
+    if result.returncode:
+        archive(folder,dest)
+        return
+    info=json.loads(result.stdout)
+    weight=folder/"model.safetensors"
+    with weight.open("rb") as f:
+        checksum=hashlib.file_digest(f,"md5").hexdigest()
+    if info["Size"]!=weight.stat().st_size or info["Hashes"]["md5"]!=checksum:
+        raise ValueError("Drive weight staging and verified Transformers export differ")
+    run("rclone","copyto",staged,dest+"/model.safetensors","--immutable")
+    run("rclone","copy",folder,dest,"--exclude","/model.safetensors","--immutable")
+    run("rclone","check",folder,dest,"--one-way")
+
+
 def single_file(src,dst):
     run("rclone","copyto",src,dst,"--immutable")
     remote_hash=subprocess.check_output(["rclone","md5sum",dst],text=True).split()[0]
@@ -139,7 +156,10 @@ def main(session,drive):
                 raise ValueError("Exported model lineage differs from runtime metrics")
             print(name,receipt["tokens"],model,flush=True)
             target=drive+("/models/Vectaix-Chem-1B" if final else "/checkpoints/"+name)
-            transfers.append(workers.submit(archive,model,target))
+            if final:
+                transfers.append(workers.submit(archive_final_model,model,target,drive,receipt["step"]))
+            else:
+                transfers.append(workers.submit(archive,model,target))
             transfers.append(workers.submit(single_file,folder/"metrics.jsonl",drive+"/training-logs/"+name+"/metrics.jsonl"))
             if name!="tpu-main":
                 probe=folder/"export-parity.npz"

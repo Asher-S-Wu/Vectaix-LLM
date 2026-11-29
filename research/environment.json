@@ -33,8 +33,26 @@
       "transformers": "4.57.6",
       "numpy": "2.5.5",
       "tokenizers": "0.22.2",
-      "safetensors": "0.8.0"
+      "safetensors": "0.8.0",
+      "chembench": "0.3.0",
+      "litellm": "1.65.8",
+      "lm_eval": "0.4.13"
     },
     "device": "NVIDIA GeForce RTX 3060 Ti"
+  },
+  "recovered_tpu": {
+    "python": "3.13.18",
+    "packages": {
+      "jax": "0.11.2",
+      "jaxlib": "0.11.2",
+      "libtpu": "0.0.50",
+      "optax": "0.2.8",
+      "torch": "2.14.1+cpu",
+      "numpy": "2.4.6",
+      "tokenizers": "0.23.3",
+      "safetensors": "0.8.0",
+      "transformers": "5.22.1"
+    },
+    "hardware": "Colab TPU v5e, single chip"
   }
 }
