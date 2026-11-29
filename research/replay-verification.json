@@ -6,5 +6,28 @@
   "replayed_weights_sha256": "64dab865147585363795e6d616c0b260a97290317fca6778d72e32a9087ec7d0",
   "weights_bit_identical": true,
   "compared_train_loss_records": 99,
-  "bit_identical_train_loss_records": 99
+  "bit_identical_train_loss_records": 99,
+  "complete_replayed_stage": {
+    "resume_step": 64,
+    "final_step": 14436,
+    "final_exposure_tokens": 59138048,
+    "stage1_validation_loss": 4.2897889316082,
+    "specialist_validation_loss": 4.007376350462437,
+    "records_after_resume": {
+      "train": {
+        "original_records": 719,
+        "replay_records": 719,
+        "overlapping_steps": 719,
+        "exactly_equal_steps": 719,
+        "paired_values_sha256": "c7d755be620919549e3b2f7afae91df3d140e18e79e83722f59cd1cc94788386"
+      },
+      "validation": {
+        "original_records": 15,
+        "replay_records": 8,
+        "overlapping_steps": 8,
+        "exactly_equal_steps": 8,
+        "paired_values_sha256": "6b626be46196b0c8849167902f14271d7a2ff58b72d7db269266616fdfd575c1"
+      }
+    }
+  }
 }

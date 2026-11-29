@@ -85,12 +85,14 @@ def main():
         speed=statistics.median(e["tokens_per_s"] for e in events if e["event"]=="train" and e["step"]>=100)
         report.append(f"| {s['stage']} | {s['stage_tokens']:,} | {s['lifetime_tokens']:,} | {val['stage1_loss']:.3f} / {val['specialist_loss']:.3f} | {speed:,.0f} | {s['trainer_seconds']/60:.1f} |")
     replay=obj("research/first-execution.json")
+    reproduced=obj("research/replay-verification.json")["complete_replayed_stage"]["records_after_resume"]
     report+=["","训练使用单芯片 Colab TPU v5e，序列长度依次为 512、1,024、1,024、2,048。表中吞吐为训练日志中更新区间的中位数。"
              "进程时长累加各次生效训练的初始化或恢复记录至该次最后日志，包含验证与检查点写入。各阶段两份验证样本的来源不同。独立 CPU 延长实验抵达第 256 步，主线只继承第 32 步。"
              f"最终 Transformers 导出与 TPU 原生输出的 logits 相关系数为 {parity['correlation']:.6f}。[运行环境](research/environment.json) · [权重与谱系复核](research/release-check.json)","",
              f"首次执行 A 阶段后 Colab 释放了实例。第二个实例从第 64 步的原生权重与优化器状态恢复，相同训练片段在两个实例上各执行一次。"
              f"首次执行中超出恢复点的 {replay['first_execution_tokens_outside_recovered_prefix']:,} 个 token 单独计入算力开销，表中的模型累计曝光量只计一次。"
-             " [首轮检查点与日志摘要](research/first-execution.json)","",
+             f"恢复点之后，同步记录的 {reproduced['train']['exactly_equal_steps']} 次训练损失及 {reproduced['validation']['exactly_equal_steps']} 个验证时点的两项损失逐项相同。"
+             " [首轮记录](research/first-execution.json) · [重放核验](research/replay-verification.json)","",
              "## 相同题目下的模型比较","",
              "| 模型 | 参数（十亿） | 大学化学 | 高中化学 | ChemBench-SC | ARC-Challenge | 生成 32 token 用时 |",
              "|---|---:|---:|---:|---:|---:|---:|"]
