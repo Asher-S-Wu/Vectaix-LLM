@@ -15,7 +15,11 @@
     ],
     "verified": true,
     "oa_url": null,
-    "source": "https://doi.org/10.1021/acsnano.6c05834"
+    "source": "https://doi.org/10.1021/acsnano.6c05834",
+    "materials_examined": [
+      "publisher_abstract",
+      "author_supporting_information"
+    ]
   },
   {
     "doi": "10.1002/anie.202515638",
@@ -33,7 +37,12 @@
     ],
     "verified": true,
     "oa_url": null,
-    "source": "https://doi.org/10.1002/anie.202515638"
+    "source": "https://doi.org/10.1002/anie.202515638",
+    "materials_examined": [
+      "publisher_abstract",
+      "institutional_author_statement",
+      "crystal_deposition_metadata"
+    ]
   },
   {
     "doi": "10.1016/s1872-2067(25)64811-x",
@@ -54,7 +63,10 @@
     ],
     "verified": true,
     "oa_url": null,
-    "source": "https://doi.org/10.1016/s1872-2067(25)64811-x"
+    "source": "https://doi.org/10.1016/s1872-2067(25)64811-x",
+    "materials_examined": [
+      "journal_full_text"
+    ]
   },
   {
     "doi": "10.1038/s41467-024-54321-y",
@@ -70,7 +82,10 @@
     ],
     "verified": true,
     "oa_url": "https://doi.org/10.1038/s41467-024-54321-y",
-    "source": "https://doi.org/10.1038/s41467-024-54321-y"
+    "source": "https://doi.org/10.1038/s41467-024-54321-y",
+    "materials_examined": [
+      "journal_full_text"
+    ]
   },
   {
     "doi": "10.1002/anie.202406612",
@@ -89,7 +104,11 @@
     ],
     "verified": true,
     "oa_url": null,
-    "source": "https://doi.org/10.1002/anie.202406612"
+    "source": "https://doi.org/10.1002/anie.202406612",
+    "materials_examined": [
+      "journal_full_text",
+      "crystal_deposition_metadata"
+    ]
   },
   {
     "doi": "10.1021/acs.orglett.4c01724",
@@ -107,7 +126,11 @@
     ],
     "verified": true,
     "oa_url": null,
-    "source": "https://doi.org/10.1021/acs.orglett.4c01724"
+    "source": "https://doi.org/10.1021/acs.orglett.4c01724",
+    "materials_examined": [
+      "publisher_abstract",
+      "author_supporting_information"
+    ]
   },
   {
     "doi": "10.1039/d4qo00558a",
@@ -124,7 +147,11 @@
     ],
     "verified": true,
     "oa_url": null,
-    "source": "https://doi.org/10.1039/d4qo00558a"
+    "source": "https://doi.org/10.1039/d4qo00558a",
+    "materials_examined": [
+      "publisher_abstract",
+      "author_supporting_information"
+    ]
   },
   {
     "doi": "10.1002/anie.202303709",
@@ -142,7 +169,12 @@
     ],
     "verified": true,
     "oa_url": null,
-    "source": "https://doi.org/10.1002/anie.202303709"
+    "source": "https://doi.org/10.1002/anie.202303709",
+    "materials_examined": [
+      "publisher_abstract",
+      "first_author_commentary",
+      "crystal_deposition_metadata"
+    ]
   },
   {
     "doi": "10.1021/acs.orglett.3c01156",
@@ -157,7 +189,11 @@
     ],
     "verified": true,
     "oa_url": null,
-    "source": "https://doi.org/10.1021/acs.orglett.3c01156"
+    "source": "https://doi.org/10.1021/acs.orglett.3c01156",
+    "materials_examined": [
+      "publisher_abstract",
+      "author_supporting_information"
+    ]
   },
   {
     "doi": "10.1021/jacs.2c13740",
@@ -175,7 +211,11 @@
     ],
     "verified": true,
     "oa_url": null,
-    "source": "https://doi.org/10.1021/jacs.2c13740"
+    "source": "https://doi.org/10.1021/jacs.2c13740",
+    "materials_examined": [
+      "publisher_abstract",
+      "author_supporting_information"
+    ]
   },
   {
     "doi": "10.1002/anie.202214507",
@@ -193,7 +233,11 @@
     ],
     "verified": true,
     "oa_url": null,
-    "source": "https://doi.org/10.1002/anie.202214507"
+    "source": "https://doi.org/10.1002/anie.202214507",
+    "materials_examined": [
+      "publisher_abstract",
+      "first_author_commentary"
+    ]
   },
   {
     "doi": "10.1021/acs.orglett.2c02522",
@@ -208,7 +252,11 @@
     ],
     "verified": true,
     "oa_url": null,
-    "source": "https://doi.org/10.1021/acs.orglett.2c02522"
+    "source": "https://doi.org/10.1021/acs.orglett.2c02522",
+    "materials_examined": [
+      "publisher_abstract",
+      "author_supporting_information"
+    ]
   },
   {
     "doi": "10.1021/jacs.2c03673",
@@ -228,7 +276,12 @@
     ],
     "verified": true,
     "oa_url": "https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/622d49bd10d1430697cde5ec/original/transition-metal-like-catalysis-with-tetraalkoxydibo-ron-4-isonicotinate-enabled-an-efficient-broad-scope-3-2-cycloaddition-of-cyclopropanes-and-alkenes.pdf",
-    "source": "https://doi.org/10.1021/jacs.2c03673"
+    "source": "https://doi.org/10.1021/jacs.2c03673",
+    "materials_examined": [
+      "publisher_abstract",
+      "preprint_mechanism_and_conclusion",
+      "author_supporting_information"
+    ]
   },
   {
     "doi": "10.1039/d2qo01457b",
@@ -243,6 +296,10 @@
     ],
     "verified": true,
     "oa_url": null,
-    "source": "https://doi.org/10.1039/d2qo01457b"
+    "source": "https://doi.org/10.1039/d2qo01457b",
+    "materials_examined": [
+      "publisher_abstract",
+      "author_supporting_information"
+    ]
   }
 ]

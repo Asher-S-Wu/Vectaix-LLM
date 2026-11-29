@@ -39,8 +39,10 @@ def chinese_table(refs):
         cells=[LABELS[name],*(pct(data["results"][n]["acc,none"]) for n in names),
                f"{data['inputs_with_unknown_tokens']} / {data['inputs_with_changed_roundtrip']}"]
         rows.append("| "+" | ".join(cells)+" |")
+    galactica=obj(ROOT/"galactica-1.3b"/"chinese-chemistry-scores.json")
     rows+=["","C-Eval 的三列来自公开验证集，依次为 20、19、24 题。CMMLU 为 132 道公开测试题。"
            "均为基础模型零样本结果。最后一列分别统计 195 道题中出现未知词元，以及编码后解码的字符串与原文有差异的题数。"
+           f"在 Galactica 的 {galactica['inputs_with_changed_roundtrip']} 道往返变化题中，Unicode NFKC 规范化后还有 {galactica['inputs_with_changed_nfkc_roundtrip']} 道存在差异。"
            "六份训练快照的规范化字符重合检查记录在[中文评测审计](research/chinese-chemistry-audit.json)。",""]
     return rows
 
