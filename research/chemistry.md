@@ -2,7 +2,7 @@
 
 Shuai Wu 负责模型开发，Zhijun Wang 担任化学专家顾问。作者身份以项目提供的研究者标识和论文署名交叉核对。[Shuai Wu 的 ORCID](https://orcid.org/0009-0007-7657-6208) · [Zhijun Wang 的 ORCID](https://orcid.org/0009-0000-0742-6985) · [Zhijun Wang 的作者主页](https://www.researchgate.net/profile/Zhijun-Wang-31)
 
-截至 2026 年 11 月 30 日，ResearchGate 页面列有 23 条成果。合并同一研究的英德文版本及预印本后，本项目核对了其中 14 项化学期刊研究。书目保存了文章题名、署名、年份与 DOI。锡催化、聚乳酸回收、哌啶环加成三项工作查阅了期刊正文，二硼与吡啶的环加成工作查阅了公开作者稿的机理和结论部分。另查阅六项 ACS 工作和两项 RSC 工作的作者补充材料，以及两位论文第一作者对各自工作的解读。书目按材料可访问程度标注，部分条目只核对到公开摘要或结构存档。铁电池一文的聚合索引出现作者误配，书目采用 ACS 的署名与北达科他大学单位记录。[机器可读书目](chemistry-publications.json) · [ACS 出版记录](https://pubs.acs.org/doi/10.1021/acsnano.6c05834) · [锡催化全文](https://europepmc.org/articles/PMC11561055) · [二硼环加成作者稿](https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/622d49bd10d1430697cde5ec/original/transition-metal-like-catalysis-with-tetraalkoxydibo-ron-4-isonicotinate-enabled-an-efficient-broad-scope-3-2-cycloaddition-of-cyclopropanes-and-alkenes.pdf)
+截至 2026 年 11 月 30 日，ResearchGate 页面列有 23 条成果。合并同一研究的英德文版本及预印本后，本项目核对了其中 14 项化学期刊研究。书目保存了文章题名、署名、年份与 DOI。锡催化、聚乳酸回收、哌啶环加成三项工作查阅了期刊正文，二硼与吡啶环加成工作查阅了公开的完整作者稿，涵盖研究假设、底物范围、机理及结论。另查阅六项 ACS 工作和两项 RSC 工作的作者补充材料，以及两位论文第一作者对各自工作的解读。书目按材料可访问程度标注，部分条目只核对到公开摘要或结构存档。铁电池一文的聚合索引出现作者误配，书目采用 ACS 的署名与北达科他大学单位记录。[机器可读书目](chemistry-publications.json) · [ACS 出版记录](https://pubs.acs.org/doi/10.1021/acsnano.6c05834) · [锡催化全文](https://europepmc.org/articles/PMC11561055) · [二硼环加成作者稿](https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/622d49bd10d1430697cde5ec/original/transition-metal-like-catalysis-with-tetraalkoxydibo-ron-4-isonicotinate-enabled-an-efficient-broad-scope-3-2-cycloaddition-of-cyclopropanes-and-alkenes.pdf)
 
 | 研究问题 | 项目中的化学语言任务 | 研究依据 |
 |---|---|---|
@@ -31,3 +31,5 @@ ACS 作者补充材料提供了三类可单独核查的证据。乙烯基环丙�
 不对称还原胺化的第一作者高原将对映选择性与计算得到的配体–底物弱相互作用联系起来。远程环加成的第一作者徐鸣则解释了吡啶连接位点与远程环丙烷活化之间的关系。前者可以训练模型区分对映选择性的实测值和解释该值的结构模型，后者可要求沿分子骨架辨认活化位置。[高原的作者解读](https://cn.chem-station.com/化学杂记/recentpaper/热点研究/2023/06/手性吡啶配体赋能零添加、广兼容的转移氢化不对.html) · [徐鸣的作者解读](https://cn.chem-station.com/化学杂记/recentpaper/2022/11/「spotlight-research」硼催化远程32环加成反应.html)
 
 锗、锡氧化还原体系有两项与论文 DOI 相互关联的实验晶体结构存档。不对称还原胺化另有一项独立晶体存档。四川大学课题组在研究公告中列明 Zhijun Wang 是锗、锡论文的共同第一作者，期刊署名同时给出了本项目顾问的 ORCID。[CCDC 2443089](https://doi.org/10.5517/ccdc.csd.cc2n07b8) · [CCDC 2443090](https://doi.org/10.5517/ccdc.csd.cc2n07c9) · [CCDC 2240067](https://doi.org/10.5517/ccdc.csd.cc2f5z7v) · [四川大学课题组公告](https://chem.scu.edu.cn/hxen/info/1009/1988.htm) · [期刊署名](https://doi.org/10.1002/anie.202515638)
+
+二硼与吡啶的环加成作者稿分别改变二碳组分与三碳组分，报告了底物变化怎样影响产物结构和立体选择性。文中对一组几何异构烯烃观察到立体汇聚，对同一环丙烷与不同烯烃的反应还观察到不同环系。作者再用捕获实验和密度泛函计算检验自由基路径。阅读题可分别要求模型指出哪些结构变化有产物证据，哪些步骤属于机理解释。[ChemRxiv 完整作者稿](https://doi.org/10.26434/chemrxiv-2022-bcs9h)
