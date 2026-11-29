@@ -2,4 +2,5 @@ numpy
 pyarrow
 pyahocorasick
 requests
+filelock
 tokenizers==0.23.3

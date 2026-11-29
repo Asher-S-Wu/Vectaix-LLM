@@ -16,6 +16,7 @@ from filelock import FileLock
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from sources import CACHE, SCHOOL
+from baselines import tokenizer_path
 
 CHEMBENCH_FIELDS = ("analytical_chemistry", "general_chemistry", "inorganic_chemistry", "materials_science", "organic_chemistry", "physical_chemistry")
 PROTOCOL = "v1-zero-shot-letter-loglikelihood"
@@ -142,7 +143,7 @@ def inference_cost(model, tok, device):
 
 
 def run(args):
-    tok = AutoTokenizer.from_pretrained(args.model, local_files_only=True,trust_remote_code=args.use_model_code)
+    tok = AutoTokenizer.from_pretrained(tokenizer_path(args.model), local_files_only=True,trust_remote_code=args.use_model_code)
     device = torch.device(args.device)
     dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
     model = AutoModelForCausalLM.from_pretrained(args.model, local_files_only=True,torch_dtype=dtype,trust_remote_code=args.use_model_code).to(device).eval()

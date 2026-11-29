@@ -8,6 +8,7 @@ import shlex
 import shutil
 import subprocess
 import tarfile
+from filelock import FileLock
 
 
 def shell(session, command):
@@ -104,11 +105,15 @@ if __name__ == "__main__":
     model.add_argument("remote")
     model.add_argument("local", type=Path)
     args = parser.parse_args()
-    if args.action == "push":
-        push(args.session, args.data)
-    elif args.action == "corpus":
-        push_corpus(args.session,args.data)
-    elif args.action == "pull":
-        pull(args.session, args.remote, args.local)
-    else:
-        fetch_model(args.session, args.remote, args.local)
+    lock_dir=Path(".cache/colab-transfers")
+    lock_dir.mkdir(parents=True,exist_ok=True)
+    lock_name=hashlib.sha256(args.session.encode()).hexdigest()
+    with FileLock(lock_dir/(lock_name+".lock")):
+        if args.action == "push":
+            push(args.session, args.data)
+        elif args.action == "corpus":
+            push_corpus(args.session,args.data)
+        elif args.action == "pull":
+            pull(args.session, args.remote, args.local)
+        else:
+            fetch_model(args.session, args.remote, args.local)

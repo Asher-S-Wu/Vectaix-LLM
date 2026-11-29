@@ -14,3 +14,5 @@ Shuai Wu 负责模型开发，Zhijun Wang 担任化学专家顾问。作者身�
 | 催化机理怎样与材料行为联系？ | 区分反应物活化、配位环境变化与宏观性能指标。 | [聚乳酸醇解](https://doi.org/10.1016/S1872-2067%2825%2964811-X) · [水系铁电池正极](https://doi.org/10.1021/acsnano.6c05834) |
 
 语料检索覆盖出版社、开放论文库、教材仓库、百科、Stack Exchange，以及 Reddit 和 Bluesky 的公开讨论。社交平台提供了教材与论文线索，正文取自带有来源和许可记录的语料快照。微博检索受到站点访问限制。研究方向决定专题语料选题，顾问个人论文的署名不构成训练授权。[社区教材讨论](https://www.reddit.com/r/chemistry/comments/18mwzkn/) · [催化研究团队公开动态](https://bsky.app/profile/epsrcboron.bsky.social)
+
+ChemBench 作者在 LinkedIn 介绍了人工增删题目及更新人类对照的过程，本次评测记录了题库快照和题目 ID，便于复核具体版本。上海人工智能实验室的项目公告提供了 ChemLLM 的基座和任务背景，模型参数取自团队发布的固定版本。[ChemBench 作者的版本说明](https://www.linkedin.com/posts/kevin-maik-jablonka_we-posted-a-new-version-of-chembench-on-arxiv-activity-7259952859331407872-lfEa) · [ChemLLM 发布公告](https://www.shlab.org.cn/news/5443853.html)

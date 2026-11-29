@@ -9,6 +9,7 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from evaluate import evaluation_lock
+from baselines import tokenizer_path
 
 
 def passages():
@@ -26,11 +27,14 @@ def passages():
 
 
 @torch.inference_mode()
-def measure(path,out):
-    tok=AutoTokenizer.from_pretrained(path,local_files_only=True)
+def measure(path,out,common_with=None):
+    tok=AutoTokenizer.from_pretrained(tokenizer_path(path),local_files_only=True)
     model=AutoModelForCausalLM.from_pretrained(path,local_files_only=True,dtype=torch.bfloat16).cuda().eval()
     prefix=tok.bos_token_id if tok.bos_token_id is not None else tok.eos_token_id
     items=passages()
+    if common_with:
+        excluded={tuple(x) for x in json.loads(common_with.read_text())["mismatches"]}
+        items=[(g,k,t) for g,k,t in items if (g,k) not in excluded]
     result=[]
     for start in range(0,len(items),4):
         batch=items[start:start+4]
@@ -54,8 +58,9 @@ def measure(path,out):
         n=sum(r["bytes"] for r in rows)
         report[group]=dict(passages=len(rows),bytes=n,bits_per_byte=sum(r["nll"] for r in rows)/(n*math.log(2)))
     out.mkdir(exist_ok=True,parents=True)
-    (out/"text-passages.jsonl").write_text("".join(json.dumps(r)+"\n" for r in result),encoding="utf-8")
-    (out/"text-scores.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+    prefix="text-common" if common_with else "text"
+    (out/(prefix+"-passages.jsonl")).write_text("".join(json.dumps(r)+"\n" for r in result),encoding="utf-8")
+    (out/(prefix+"-scores.json")).write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(path.name,report["all"])
 
 
@@ -63,6 +68,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--model",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True)
+    p.add_argument("--common-with",type=Path,help="Score the byte-reversible intersection recorded in a tokenizer audit.")
     a=p.parse_args()
     with evaluation_lock():
-        measure(a.model,a.out)
+        measure(a.model,a.out,a.common_with)

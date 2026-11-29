@@ -32,7 +32,7 @@ python corpus.py --out data/stage1
 python specialize.py
 ~~~
 
-模型环境安装 requirements-model.txt，按运行平台选择对应的 PyTorch 构建。Colab 运行时的 PyTorch 可以直接使用。以下是首个正式 CPU 训练阶段的完整超参数，目录名可按实际部署位置调整。
+本次 CPU 初始化与训练使用 Colab 随附的 PyTorch 2.14.1+cpu 和 Transformers 5.22.1，独立显卡评测使用 PyTorch 2.8.0+cu128 和 Transformers 4.57.6。本地评测环境可按 requirements-model.txt 安装。以下命令给出首个 CPU 阶段的超参数，默认随机种子为 3407。[实际环境版本](research/environment.json)
 
 ~~~bash
 python train.py --data data/stage1 --out runs/cpu-stage \

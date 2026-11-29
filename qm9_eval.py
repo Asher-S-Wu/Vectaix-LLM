@@ -13,6 +13,7 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from evaluate import candidate_scores, evaluation_lock
+from baselines import tokenizer_path
 
 SNAPSHOT=Path("data/qm9-eval/pairs.jsonl")
 
@@ -68,7 +69,7 @@ def item(a,b):
 
 
 def run(path,out,use_model_code):
-    tok=AutoTokenizer.from_pretrained(path,local_files_only=True,trust_remote_code=use_model_code)
+    tok=AutoTokenizer.from_pretrained(tokenizer_path(path),local_files_only=True,trust_remote_code=use_model_code)
     model=AutoModelForCausalLM.from_pretrained(path,local_files_only=True,torch_dtype=torch.bfloat16,trust_remote_code=use_model_code).cuda().eval()
     pairs=[json.loads(line) for line in SNAPSHOT.read_bytes().splitlines()]
     rows=[]

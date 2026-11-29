@@ -9,6 +9,7 @@ from lm_eval.tasks import TaskManager
 
 from sources import CACHE, SCHOOL
 from evaluate import evaluation_lock
+from baselines import tokenizer_path
 
 
 def definition(path):
@@ -31,7 +32,7 @@ def local_tasks():
 
 
 def run(model,out):
-    result=lm_eval.simple_evaluate(model="hf",model_args=f"pretrained={model.resolve().as_posix()},dtype=bfloat16,max_length=2048",
+    result=lm_eval.simple_evaluate(model="hf",model_args=f"pretrained={model.resolve().as_posix()},tokenizer={tokenizer_path(model).resolve().as_posix()},dtype=bfloat16,max_length=2048",
                                    tasks=local_tasks(),task_manager=TaskManager(include_defaults=False),
                                    batch_size=4,device="cuda",log_samples=True)
     out.mkdir(parents=True,exist_ok=True)
