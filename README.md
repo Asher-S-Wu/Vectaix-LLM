@@ -2,7 +2,9 @@
 
 面向化学的 1,007,514,368 参数稠密因果语言模型。Shuai Wu 负责模型开发，Zhijun Wang 担任化学专家顾问。预训练入口直接从配置构造随机权重，训练数据和分词器均独立准备。[研究方向与作者书目](research/chemistry.md)
 
-[训练与评测实测记录](RESULTS.md)
+## 权重和运行记录
+
+主模型的 Transformers 目录为 `models/Vectaix-Chem-1B`。已完成检查点的累计 token 数在 `progress.json` 中，权重与分词器的散列在 `SHA256SUMS` 中。训练过程和按相同协议测得的参照成绩见[实验记录](RESULTS.md)。已上传的权重、语料快照与逐题结果可在[项目私有 Drive](https://drive.google.com/drive/folders/1LvyRUZZA72JmVXY22RtG7hrJAWtW8Wkg) 查找。
 
 ## 架构
 
@@ -102,4 +104,16 @@ python harness_eval.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Ch
 ~~~bash
 python -m pip install chembench==0.3.0 litellm==1.65.8
 python chembench_eval.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
+~~~
+
+### 私有检查点归档
+
+原生检查点包含 FP32 权重、Adafactor 状态、采样设置和父阶段训练量。训练程序将归档回执写入 `metrics.jsonl`，标明文件名、字节数、MD5 和实际存放处。阶段收尾时两份工件分别保存为原生检查点和 Transformers 归档。恢复阶段使用同一数据清单和采样种子，并从已验证的步数继续。第 2,048 步的两次独立导出具有相同的权重 SHA-256。[恢复核验](research/replay-verification.json) · [归档程序](checkpoint_drive.py)
+
+### 中文化学测评
+
+~~~bash
+python chinese_chemistry_eval.py prepare
+python chinese_chemistry_eval.py audit
+python chinese_chemistry_eval.py score --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
 ~~~

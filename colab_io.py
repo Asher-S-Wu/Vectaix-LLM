@@ -65,12 +65,17 @@ def fetch_model(session, remote, path):
     temp = path.with_name(path.name + ".partial")
     temp.mkdir(exist_ok=True)
     directory = shlex.quote(remote)
-    manifest = subprocess.check_output(shell(session, f"cd {directory} && sha256sum -- *"), text=True)
-    expected = {line.split(None, 1)[1]:line[:64] for line in manifest.splitlines()}
+    checksum_command = (f"cd {directory} && find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 "
+                        "| sort -z | xargs -0 -r sha256sum --")
+    checksums = subprocess.check_output(shell(session, checksum_command), text=True)
+    expected = {line.split(None, 1)[1].removeprefix("./"):line[:64] for line in checksums.splitlines()}
+    if any(Path(name).name != name or not re.fullmatch(r"[A-Za-z0-9_.-]+",name) for name in expected):
+        raise ValueError("Unexpected filename in a Transformers export")
     if "model.safetensors" not in expected or "tokenizer.json" not in expected:
         raise ValueError("Incomplete remote model")
     got = set()
-    with subprocess.Popen(shell(session, f"cd {directory} && tar -cf - -- *"), stdout=subprocess.PIPE) as proc:
+    members=shlex.join(expected)
+    with subprocess.Popen(shell(session, f"cd {directory} && tar -cf - -- {members}"), stdout=subprocess.PIPE) as proc:
         with tarfile.open(mode="r|", fileobj=proc.stdout, bufsize=1024*1024) as archive:
             for member in archive:
                 name = member.name
@@ -85,6 +90,7 @@ def fetch_model(session, remote, path):
         proc.stdout.read()
         if proc.wait() or got != set(expected):
             raise RuntimeError("Incomplete model transfer")
+    manifest="".join(f"{digest}  {name}\n" for name,digest in expected.items())
     (temp / "SHA256SUMS").write_text(manifest, encoding="utf-8")
     temp.rename(path)
     print(path, flush=True)
