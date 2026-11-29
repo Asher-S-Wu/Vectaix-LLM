@@ -109,6 +109,15 @@ def main():
              f"以 Vectaix 减去该参照，差值为 {strongest['delta_percentage_points']:+.2f} 个百分点，逐题配对重抽样 95% 区间为 {low:+.2f} 至 {high:+.2f}。"
              "ChemBench-SC 覆盖六个主题中的纯文本单选题。ChemLLM 使用相同裸文本输入。推理耗时来自 RTX 3060 Ti、批大小 1、128 个输入 token、三次计时的中位数。"
              " [协议和来源](research/data.md) · [逐对比较](runs/comparison-final/paired-differences.json)","",
+             "| ChemBench-SC 分科 | 题量 | Vectaix-Chem-1B | "+LABELS[strongest["reference"]]+" | ChemLLM-2B（对话参照） |",
+             "|---|---:|---:|---:|---:|"]
+    for suffix,subject in (("organic_chemistry","有机化学"),("inorganic_chemistry","无机化学"),
+                           ("physical_chemistry","物理化学"),("analytical_chemistry","分析化学"),
+                           ("materials_science","材料科学"),("general_chemistry","普通化学")):
+        key="ChemBench-SC/"+suffix
+        measures=[refs[n]["scores"][key] for n in (MODEL,strongest["reference"],"CHEMLLM-2b-1_5")]
+        report.append("| "+" | ".join([subject,str(measures[0]["total"]),*(pct(s["accuracy"]) for s in measures)])+" |")
+    report+=["",
              "## 标准任务与分子性质","",
              "| 模型 | 大学化学 5-shot | 高中化学 5-shot | ARC 0-shot acc / acc_norm | ChemBench 分析化学生成题 | QM9 能隙排序 | 验证文本 bits/byte ↓ |",
              "|---|---:|---:|---:|---:|---:|---:|"]
