@@ -71,6 +71,13 @@ def main():
                 f" [拐点检查点权重]({point['weights_directory']})")
     else:
         budget="五个检查点的训练预算曲线未达到预设的稳定拐点标准。逐点损失及重抽样结果见机器可读报告。"
+    sensitivity=curve["unmatched_text_sensitivity"]
+    stable_clean=sensitivity["stable_knee"] or "无稳定拐点"
+    overlap=obj("research/primary-text-overlap.json")
+    sensitivity_note=(f"回查全部训练正文，预设面板有 {len(overlap['matches'])} 段的规范化文本在训练语料出现，涉及教材和教育文章。"
+                      f"去除这些片段后，保留 {sensitivity['passages']} 段、{sensitivity['bytes']:,} 个字节，"
+                      f"最终模型损失为 {sensitivity['points'][-1]['bits_per_byte']:.3f} bits/byte，"
+                      f"按相同规则得到的拐点判断为“{stable_clean}”。[片段重合审计](research/primary-text-overlap.json)")
     cpu_events=[json.loads(l) for l in read("runs/cpu-stage/metrics.jsonl").splitlines()]
     cpu_loss=next(e["loss"] for e in cpu_events if e["event"]=="validation" and e["step"]==32)
     report=["# Vectaix-Chem-1B 验收报告","",
@@ -144,7 +151,7 @@ def main():
              " [参照模型实测](research/reference-scores.json)","",
              *chinese_table(refs),
              "## 训练预算与前沿","",size_conclusion+" 本次结果覆盖表中参照和项目定义的化学子集。","",
-             budget+" [预算曲线与抽样结果](research/budget-curve.json)","",
+             budget+" [预算曲线与抽样结果](research/budget-curve.json)","",sensitivity_note,"",
              "| 检查点 | 累计 token | 验证文本 bits/byte ↓ | ChemBench-SC |",
              "|---|---:|---:|---:|"]
     for point in curve["points"]:

@@ -47,3 +47,5 @@ Galactica 的模型配置指定起始、结束、填充 token 的 ID 为 0、2�
 中文化学测评采用 EleutherAI lm-eval 0.4.13 配置中的零样本选项似然，保留原题目顺序和提示模板。C-Eval 使用公开带标签的验证集，初中、高中和大学化学分别有 20、19、24 题。CMMLU 使用高中化学测试集 132 题。C-Eval 验证集结果与官方隐藏测试榜分开报告。中文题组在预训练语料冻结后加入，另对六份训练快照回溯核对规范化题干，以及题干和选项连接后的连续 32 个字符。相关数据只进入评测目录。[C-Eval 数据发布页](https://huggingface.co/datasets/ceval/ceval-exam/tree/617524a00b307ff6f9933702f724131fe12ca7ce) · [CMMLU 发布页](https://huggingface.co/datasets/haonan-li/cmmlu/tree/efcc940752ea4a1ea94d2727f11f83858d64fc8e) · [中文题组审计](chinese-chemistry-audit.json)
 
 为解释扩展阶段在原始文本面板上的变化，在 A、B 两阶段的主要评测完成后固定了第二组验证文本。它来自扩展、论文、领域和课程四份语料的十个来源分组。每组取来源标识散列排序后的 32 条合格记录，保留开头至多 512 个完整 UTF-8 字节。选入前，在六份训练快照的全文查找经过 NFKC、大小写折叠和词边界规范化的完整片段，并排除原面板片段及组间重复。阶段 A 至 D 使用同一份清单。原始 531 段面板用于预算拐点分析，补充面板用于衡量数据分布变化。[片段清单及校验值](later-corpora-panel.json) · [选样与审计程序](../validation_passages.py)
+
+对原始 531 段面板追加相同的全文回查后，发现一段教材和一段教育文章的规范化节选也出现在训练文档。主结果保留预设面板，同时用其余 529 段、224,163 个 UTF-8 字节重算每个检查点的损失与拐点。两次计算采用相同的分层抽样方法。使用数据环境运行 `python validation_passages.py --audit-primary` 可复核这两条记录。[原始面板重合记录](primary-text-overlap.json)

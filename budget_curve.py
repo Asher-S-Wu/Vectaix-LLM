@@ -46,15 +46,8 @@ def read_model(model):
     return tokens,keys,np.array([r["nll"] for r in rows]),path.as_posix(),weights
 
 
-def analyze(out):
-    names=["Vectaix-tpu2048","Vectaix-A","Vectaix-B","Vectaix-C","Vectaix-Chem-1B"]
-    runs=[read_model(n) for n in names]
-    tokens=np.array([r[0] for r in runs])
-    keys=runs[0][1]
-    if not np.all(np.diff(tokens)>0) or any(r[1]!=keys for r in runs) or len(keys)!=531:
-        raise ValueError("Checkpoints differ in token order or validation passages")
+def summarize(names,runs,tokens,keys,nll):
     sizes=np.array([k[2] for k in keys])
-    nll=np.array([r[2] for r in runs])
     bpb=nll.sum(1)/(np.log(2)*sizes.sum())
     frontier,knee,distance=frontier_knee(tokens,bpb)
     families=np.array([k[0] for k in keys])
@@ -69,9 +62,26 @@ def analyze(out):
     choice=names[knee] if knee is not None else None
     points=[dict(model=n,tokens=int(t),bits_per_byte=float(v),weights_directory=r[3],weights_sha256=r[4])
             for n,t,v,r in zip(names,tokens,bpb,runs)]
-    result=dict(protocol="v1-linear-tokens-vs-heldout-bits-per-byte",points=points,
+    return dict(protocol="v1-linear-tokens-vs-heldout-bits-per-byte",points=points,passages=len(keys),bytes=int(sizes.sum()),
         nondominated=[names[i] for i in frontier],geometric_knee=choice,normalized_gap=distance,
         bootstrap_selection={k:v/2000 for k,v in votes.items()},stable_knee=choice if choice and votes[choice]>=1500 else None)
+
+
+def analyze(out):
+    names=["Vectaix-tpu2048","Vectaix-A","Vectaix-B","Vectaix-C","Vectaix-Chem-1B"]
+    runs=[read_model(n) for n in names]
+    tokens=np.array([r[0] for r in runs])
+    keys=runs[0][1]
+    if not np.all(np.diff(tokens)>0) or any(r[1]!=keys for r in runs) or len(keys)!=531:
+        raise ValueError("Checkpoints differ in token order or validation passages")
+    nll=np.array([r[2] for r in runs])
+    result=summarize(names,runs,tokens,keys,nll)
+    audit=json.loads(Path("research/primary-text-overlap.json").read_bytes())
+    excluded={(r["family"],r["id"]) for r in audit["matches"]}
+    keep=[i for i,k in enumerate(keys) if k[:2] not in excluded]
+    if len(keep)+len(excluded)!=len(keys) or sum(k[2] for k in keys)!=audit["bytes"]:
+        raise ValueError("Training-overlap audit identifies a different validation panel")
+    result["unmatched_text_sensitivity"]=summarize(names,runs,tokens,[keys[i] for i in keep],nll[:,keep])
     out.write_text(json.dumps(result,indent=2),encoding="utf-8")
     print(json.dumps(result,indent=2))
 

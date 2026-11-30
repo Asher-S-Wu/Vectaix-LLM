@@ -1,0 +1,17 @@
+{
+  "panel_sha256": "a329afde3bf10feeca48802c062cf90ed26cd262315999215cf592ba002d4f2c",
+  "passages": 531,
+  "bytes": 225187,
+  "training_records_scanned": 334481,
+  "normalization": "NFKC, casefold, Unicode word normalization; whole excerpt from a word boundary anywhere in the training document, allowing its final word to be partial",
+  "matches": [
+    {
+      "family": "books",
+      "id": "dc890124695439759a2631bc9535cd10616ff12198138e4f8d7bee8e83e0916d"
+    },
+    {
+      "family": "cosmo",
+      "id": "08cdc656302e92d25a84637da4851f621c1962b93750fc029945ca0233039157"
+    }
+  ]
+}

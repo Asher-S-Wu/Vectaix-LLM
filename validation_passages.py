@@ -42,18 +42,16 @@ def passages(later_corpora=False):
     return chosen
 
 
-def freeze_later():
+def training_matches(texts):
     import ahocorasick
     from corpus import norm
 
-    groups = candidates(LATER)
     needles = ahocorasick.Automaton()
-    for rows in groups.values():
-        for _, text in rows:
-            normalized = norm(text)
-            if normalized:
-                # The byte cutoff may leave a partial final word.
-                needles.add_word(" " + normalized, normalized)
+    for text in texts:
+        normalized = norm(text)
+        if normalized:
+            # The byte cutoff may leave a partial final word.
+            needles.add_word(" " + normalized, normalized)
     needles.make_automaton()
     exposed = set()
     train_count = 0
@@ -64,6 +62,14 @@ def freeze_later():
                 if item["split"] == "train":
                     train_count += 1
                     exposed.update(key for _, key in needles.iter(" " + norm(item["text"]) + " "))
+    return exposed, train_count
+
+
+def freeze_later():
+    from corpus import norm
+
+    groups = candidates(LATER)
+    exposed, train_count = training_matches(t for entries in groups.values() for _, t in entries)
     primary = {norm(t) for _, _, t in passages()}
     used = set()
     selected = []
@@ -95,5 +101,22 @@ def freeze_later():
     MANIFEST.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
+def audit_primary():
+    from corpus import norm
+
+    rows = passages()
+    exposed, count = training_matches(t for _, _, t in rows)
+    report = dict(panel_sha256=digest(rows), passages=len(rows), bytes=sum(len(t.encode()) for _, _, t in rows),
+        training_records_scanned=count, normalization="NFKC, casefold, Unicode word normalization; whole excerpt from a word boundary anywhere in the training document, allowing its final word to be partial",
+        matches=[dict(family=g, id=k) for g, k, t in rows if norm(t) in exposed])
+    Path("research/primary-text-overlap.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    freeze_later()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--audit-primary", action="store_true")
+    if parser.parse_args().audit_primary:
+        audit_primary()
+    else:
+        freeze_later()
