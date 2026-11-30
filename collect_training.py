@@ -83,6 +83,14 @@ def single_file(src,dst):
             raise ValueError(f"Drive digest mismatch: {src.name}")
 
 
+def archive_logs(folder,drive):
+    target=drive+"/training-logs/"+folder.name
+    filters=["--max-depth","1","--include","/metrics.jsonl","--include","/first-execution.jsonl",
+             "--include","/export-parity.npz"]
+    run("rclone","copy",folder,target,"--immutable",*filters)
+    run("rclone","check",folder,target,"--one-way",*filters)
+
+
 def final_receipt(stage, event):
     metrics = [json.loads(row) for row in (stage / "metrics.jsonl").read_bytes().splitlines()]
     final = next(row for row in reversed(metrics) if row["event"] == "checkpoint")
@@ -163,10 +171,7 @@ def main(session,drive):
                 transfers.append(workers.submit(archive_final_model,model,target,drive,receipt["step"]))
             else:
                 transfers.append(workers.submit(archive,model,target))
-            transfers.append(workers.submit(single_file,folder/"metrics.jsonl",drive+"/training-logs/"+name+"/metrics.jsonl"))
-            if name!="tpu-main":
-                probe=folder/"export-parity.npz"
-                transfers.append(workers.submit(single_file,probe,drive+"/training-logs/"+name+"/export-parity.npz"))
+            transfers.append(workers.submit(archive_logs,folder,drive))
             if name in ("tpu-main","tpu-final"):
                 native=folder/"native-final.pkl"
                 if not native.exists():
