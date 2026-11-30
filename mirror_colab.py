@@ -68,12 +68,23 @@ def archive(file, dest, digest):
     raise RuntimeError(f"Private Drive verification failed for {file.name}")
 
 
+def training_finished(client, path):
+    try:
+        client.download("/content/vectaix/tpu-final/metrics.jsonl", str(path))
+        rows = [json.loads(line) for line in path.read_bytes().splitlines()]
+    except (FileNotFoundError, requests.RequestException, ValueError):
+        return False
+    target = next((row["steps"] for row in rows if row["event"] == "initialize"), None)
+    return target is not None and any(row["event"] == "checkpoint" and row["step"] == target for row in rows)
+
+
 def watch(name, output, drive):
     output.mkdir(parents=True, exist_ok=True)
     state = State()
     acknowledged = set()
     first_seen = {}
     transfers = []
+    next_completion_check = 0
     with ThreadPoolExecutor(2) as uploads:
         while True:
             session = state.get_session(name, ignore_missing_session=True)
@@ -85,6 +96,10 @@ def watch(name, output, drive):
                 client.download("/content/vectaix/archive-pending.json", str(output / "notice.json"))
                 notice = json.loads((output / "notice.json").read_text())
             except (FileNotFoundError, requests.RequestException, ValueError):
+                if time.monotonic() >= next_completion_check:
+                    if training_finished(client, output / "final-training-metrics.jsonl"):
+                        break
+                    next_completion_check = time.monotonic() + 60
                 time.sleep(12)
                 continue
             artifact = notice["artifact"]
