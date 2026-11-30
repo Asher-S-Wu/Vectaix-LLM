@@ -1,5 +1,7 @@
 # Vectaix-Chem-1B 实验记录
 
+领域阶段累计 228,958,208 个 token。[阶段权重](runs/tpu-domain/hf-step-019410) 在 ChemBench-SC 答对 207/770，在 MMLU 大学、高中化学分别答对 22/100、51/203，在 ARC-Challenge 答对 262/1,172。原始 531 段文本损失为 1.743 bits/byte，后续语料的 320 段补充面板为 1.704 bits/byte。补充面板在 A、B 主要结果出炉后固定，A、B 在该面板分别为 3.231、1.911 bits/byte。[逐题结果](runs/eval/Vectaix-C) · [面板冻结记录](research/later-corpora-panel.json)
+
 扩展阶段累计训练 149,454,848 个 token。[该阶段权重](runs/tpu-extension/hf-step-022050) 在 ChemBench-SC 上答对 187/770，在 MMLU 大学、高中化学上分别答对 20/100、33/203。相同验证文本的损失为 1.806 bits/byte，较基础阶段增加 0.512，其中计算练习和 QM9 分子描述合计贡献 0.482。论文摘要、百科与教育文章的验证损失小幅下降。导出与 TPU 原生 logits 的相关系数为 0.99991。[逐题结果](runs/eval/Vectaix-B)
 
 基础阶段已在恢复实例完成。累计 59,138,048 个 token 的 [Transformers 权重](runs/tpu-main/hf-step-014436) 与原生 FP32 检查点均已保存，底层权重文件 SHA-256 为 `b22b30e17d3b5f7e866ed8da18e41dc13cf1a728a20b6b173a5527c36daa99e6`。同一组验证文本降至 1.294 bits/byte。ChemBench-SC 为 190/770（24.68%），分析化学生成题为 0/78，CMMLU 高中化学为 33/132（25.00%）。在 QM9 的 512 对同分子式异构体上，两种选项顺序的平均正确率为 55.37%，按分子配对重抽样的 95% 区间为 51.17%–59.57%。[逐题结果](runs/eval/Vectaix-A) · [训练重放核验](research/replay-verification.json)
