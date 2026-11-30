@@ -20,8 +20,9 @@ def plot():
     xs=[p["tokens"]/1e6 for p in points]
     ys=[p["bits_per_byte"] for p in points]
     budget.plot(xs,ys,color="#15675e",marker="o",linewidth=2)
+    offsets=[(0,10),(0,-17),(0,10),(-17,-10),(3,-18)]
     for i,(name,x,y) in enumerate(zip(names,xs,ys)):
-        budget.annotate(name,(x,y),xytext=(0,10 if i%2==0 else -17),textcoords="offset points",ha="center")
+        budget.annotate(name,(x,y),xytext=offsets[i],textcoords="offset points",ha="center")
         if points[i]["model"]==curve["stable_knee"]:
             budget.scatter(x,y,s=125,facecolors="none",edgecolors="#c16d13",linewidths=2,zorder=5)
     budget.set(title="训练预算与验证损失",xlabel="累计训练量（百万 token）",ylabel="每字节比特数（越低越好）")
@@ -40,7 +41,7 @@ def plot():
         bench.errorbar(x,y,yerr=[[y-lo],[hi-y]],fmt="D" if model.startswith("CHEMLLM") else "o",color=color,
                        markerfacecolor="white" if model.startswith("CHEMLLM") else color,capsize=3,markersize=7)
         bench.annotate(label,(x,y),xytext=offset,textcoords="offset points",ha="right" if offset[0]<0 else "left",fontsize=9)
-    bench.set(title="参数量与化学单选准确率",xlabel="参数量（十亿）",ylabel="ChemBench-SC 准确率（%）")
+    bench.set(title="参数量与化学单选准确率",xlabel="参数量（十亿）",ylabel="ChemBench-SC 准确率（%，95% Wilson 区间）")
     bench.margins(x=.14,y=.28)
     for ax in (budget,bench):
         ax.grid(axis="y",alpha=.2)

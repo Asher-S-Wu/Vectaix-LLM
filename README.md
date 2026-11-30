@@ -4,7 +4,13 @@
 
 ## 权重和运行记录
 
-主模型的 Transformers 目录为 `models/Vectaix-Chem-1B`。已完成检查点的累计 token 数在 `progress.json` 中，权重与分词器的散列在 `SHA256SUMS` 中。训练过程和按相同协议测得的参照成绩见[实验记录](RESULTS.md)。已上传的权重、语料快照与逐题结果可在[项目私有 Drive](https://drive.google.com/drive/folders/1LvyRUZZA72JmVXY22RtG7hrJAWtW8Wkg) 查找。
+最终检查点累计处理 243,982,336 个训练 token。ChemBench-SC 六主题单选子集得分为 195/770（25.32%），同协议下 Qwen3-0.6B-Base 为 371/770（48.18%）。模型卡提供本地推理示例，验收报告包含标准任务、生成评测和训练预算曲线。[模型卡](models/Vectaix-Chem-1B/README.md) · [验收报告](RESULTS.md)
+
+主模型的 Transformers 目录为 `models/Vectaix-Chem-1B`。累计训练量记录在 `progress.json`，权重与分词器的散列记录在 `SHA256SUMS`。完整 Transformers 归档和包含优化器状态的原生检查点分别以单文件提供，下载需要项目 Drive 权限。[最终 Transformers 归档](https://drive.google.com/file/d/1yCQR1yqXSiW__r-7hYOPIizy9aqDvMOY/view) · [最终原生检查点](https://drive.google.com/file/d/1vCc1g7prKActAvgYsKEwJ-UjbzZ-7pLe/view) · [项目私有 Drive](https://drive.google.com/drive/folders/1LvyRUZZA72JmVXY22RtG7hrJAWtW8Wkg)
+
+四个阶段各保留一份 Transformers 归档和一份原生检查点。归档清单列出八个文件的 Drive ID、大小和 MD5，可独立核验下载结果。[阶段归档清单](research/checkpoint-archives.json)
+
+单独下载最终 Transformers 归档后，执行 `tar -xf tpu-final-003668-hf.tar`，将模型卡示例的 `path` 设为解压得到的 `hf-step-003668`。此目录可直接由 Hugging Face Transformers 加载。
 
 ## 架构
 

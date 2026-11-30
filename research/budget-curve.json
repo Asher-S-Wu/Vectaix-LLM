@@ -1,0 +1,106 @@
+{
+  "protocol": "v1-linear-tokens-vs-heldout-bits-per-byte",
+  "points": [
+    {
+      "model": "Vectaix-tpu2048",
+      "tokens": 8396800,
+      "bits_per_byte": 1.4597138924323405,
+      "weights_directory": "runs/tpu-main/hf-step-002048",
+      "weights_sha256": "64dab865147585363795e6d616c0b260a97290317fca6778d72e32a9087ec7d0"
+    },
+    {
+      "model": "Vectaix-A",
+      "tokens": 59138048,
+      "bits_per_byte": 1.2938483358311705,
+      "weights_directory": "runs/tpu-main/hf-step-014436",
+      "weights_sha256": "b22b30e17d3b5f7e866ed8da18e41dc13cf1a728a20b6b173a5527c36daa99e6"
+    },
+    {
+      "model": "Vectaix-B",
+      "tokens": 149454848,
+      "bits_per_byte": 1.8058695600670633,
+      "weights_directory": "runs/tpu-extension/hf-step-022050",
+      "weights_sha256": "e4c5d3c49986fbd8a1ada852ea7f9dc4a0046f0a8efa4d4a35d50a5196ced4d7"
+    },
+    {
+      "model": "Vectaix-C",
+      "tokens": 228958208,
+      "bits_per_byte": 1.7426279299293113,
+      "weights_directory": "runs/tpu-domain/hf-step-019410",
+      "weights_sha256": "1be8a2f05869d6c5d582e4bdd540ca37620b6a5028aec6a41f369aeba4cdaf13"
+    },
+    {
+      "model": "Vectaix-Chem-1B",
+      "tokens": 243982336,
+      "bits_per_byte": 1.305153585138008,
+      "weights_directory": "models/Vectaix-Chem-1B",
+      "weights_sha256": "f2948908eb77b5129a916693f330409a0f21b316340ebe3a3352906b20a11904"
+    }
+  ],
+  "passages": 531,
+  "bytes": 225187,
+  "nondominated": [
+    "Vectaix-tpu2048",
+    "Vectaix-A"
+  ],
+  "geometric_knee": null,
+  "normalized_gap": 0.0,
+  "bootstrap_selection": {
+    "none": 0.997,
+    "Vectaix-A": 0.003
+  },
+  "stable_knee": null,
+  "unmatched_text_sensitivity": {
+    "protocol": "v1-linear-tokens-vs-heldout-bits-per-byte",
+    "points": [
+      {
+        "model": "Vectaix-tpu2048",
+        "tokens": 8396800,
+        "bits_per_byte": 1.4604222547031531,
+        "weights_directory": "runs/tpu-main/hf-step-002048",
+        "weights_sha256": "64dab865147585363795e6d616c0b260a97290317fca6778d72e32a9087ec7d0"
+      },
+      {
+        "model": "Vectaix-A",
+        "tokens": 59138048,
+        "bits_per_byte": 1.2946059688603346,
+        "weights_directory": "runs/tpu-main/hf-step-014436",
+        "weights_sha256": "b22b30e17d3b5f7e866ed8da18e41dc13cf1a728a20b6b173a5527c36daa99e6"
+      },
+      {
+        "model": "Vectaix-B",
+        "tokens": 149454848,
+        "bits_per_byte": 1.8088141763381254,
+        "weights_directory": "runs/tpu-extension/hf-step-022050",
+        "weights_sha256": "e4c5d3c49986fbd8a1ada852ea7f9dc4a0046f0a8efa4d4a35d50a5196ced4d7"
+      },
+      {
+        "model": "Vectaix-C",
+        "tokens": 228958208,
+        "bits_per_byte": 1.7455724733428954,
+        "weights_directory": "runs/tpu-domain/hf-step-019410",
+        "weights_sha256": "1be8a2f05869d6c5d582e4bdd540ca37620b6a5028aec6a41f369aeba4cdaf13"
+      },
+      {
+        "model": "Vectaix-Chem-1B",
+        "tokens": 243982336,
+        "bits_per_byte": 1.3061071374535789,
+        "weights_directory": "models/Vectaix-Chem-1B",
+        "weights_sha256": "f2948908eb77b5129a916693f330409a0f21b316340ebe3a3352906b20a11904"
+      }
+    ],
+    "passages": 529,
+    "bytes": 224163,
+    "nondominated": [
+      "Vectaix-tpu2048",
+      "Vectaix-A"
+    ],
+    "geometric_knee": null,
+    "normalized_gap": 0.0,
+    "bootstrap_selection": {
+      "none": 0.9975,
+      "Vectaix-A": 0.0025
+    },
+    "stable_knee": null
+  }
+}

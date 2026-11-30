@@ -1,0 +1,61 @@
+{
+  "directory": "gdrive:Vectaix-Chem-1B/recovery-checkpoints",
+  "files": [
+    {
+      "stage": "tpu-main",
+      "artifact": "tpu-main-014436-native.pkl",
+      "bytes": 4034000389,
+      "md5": "8773106fbef2121a604e95e50c6b347e",
+      "drive_file_id": "186SBRMrutVT3SpGUqv8EHqEHwpfBB0rE"
+    },
+    {
+      "stage": "tpu-main",
+      "artifact": "tpu-main-014436-hf.tar",
+      "bytes": 2016481280,
+      "md5": "9e136f34c73184e7578024cbcf89aa0b",
+      "drive_file_id": "1x1hSTWxBLNxvNTrjU8J5M4tZMdkLODHu"
+    },
+    {
+      "stage": "tpu-extension",
+      "artifact": "tpu-extension-022050-native.pkl",
+      "bytes": 4034000414,
+      "md5": "d339156525f17679eaef8ced89ec0510",
+      "drive_file_id": "1XzyxKWW87WOzqujlwVnBvCIKXhttdC5f"
+    },
+    {
+      "stage": "tpu-extension",
+      "artifact": "tpu-extension-022050-hf.tar",
+      "bytes": 2016542720,
+      "md5": "2cd0e4bc4e73a7cf6da91b3a3c0eabda",
+      "drive_file_id": "16AvDqTTjCLNgTx9vZO2MRppUecWeF5BN"
+    },
+    {
+      "stage": "tpu-domain",
+      "artifact": "tpu-domain-019410-native.pkl",
+      "bytes": 4034000416,
+      "md5": "15f30e204d3af5658fc3bddf8914cb5d",
+      "drive_file_id": "1G4msZGKsBR66dJNW1gyxr8jxZ5U3j6m7"
+    },
+    {
+      "stage": "tpu-domain",
+      "artifact": "tpu-domain-019410-hf.tar",
+      "bytes": 2016522240,
+      "md5": "db6cebdd655ef874f50fa6ac82cfb58e",
+      "drive_file_id": "1CZZlSdHkvuYMYB-tFgKyKCnhUFQ9cIjL"
+    },
+    {
+      "stage": "tpu-final",
+      "artifact": "tpu-final-003668-native.pkl",
+      "bytes": 4034000414,
+      "md5": "606a97f9ac006d85445c3428b246d2d4",
+      "drive_file_id": "1vCc1g7prKActAvgYsKEwJ-UjbzZ-7pLe"
+    },
+    {
+      "stage": "tpu-final",
+      "artifact": "tpu-final-003668-hf.tar",
+      "bytes": 2016389120,
+      "md5": "a99511df572a319ab7d96a22487653d8",
+      "drive_file_id": "1yCQR1yqXSiW__r-7hYOPIizy9aqDvMOY"
+    }
+  ]
+}

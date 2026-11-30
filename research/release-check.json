@@ -1,0 +1,120 @@
+{
+  "model": "Vectaix-Chem-1B",
+  "parameters": 1007514368,
+  "vocabulary": 16384,
+  "context": 2048,
+  "tied_embeddings": true,
+  "weights_sha256": "f2948908eb77b5129a916693f330409a0f21b316340ebe3a3352906b20a11904",
+  "verified_hf_manifest": true,
+  "loading_info": {
+    "missing_keys": [],
+    "unexpected_keys": [],
+    "mismatched_keys": [],
+    "error_msgs": []
+  },
+  "cpu_parent_tokens": 8192,
+  "stages": [
+    {
+      "stage": "tpu-main",
+      "steps": 14436,
+      "stage_tokens": 59129856,
+      "lifetime_tokens": 59138048,
+      "trainer_seconds": 4185.515212774277,
+      "final_receipts": [
+        {
+          "artifact": "tpu-main-014436-native.pkl",
+          "storage": "private_drive",
+          "bytes": 4034000389,
+          "md5": "8773106fbef2121a604e95e50c6b347e"
+        },
+        {
+          "artifact": "tpu-main-014436-hf.tar",
+          "storage": "private_drive",
+          "bytes": 2016481280,
+          "md5": "9e136f34c73184e7578024cbcf89aa0b"
+        }
+      ]
+    },
+    {
+      "stage": "tpu-extension",
+      "steps": 22050,
+      "stage_tokens": 90316800,
+      "lifetime_tokens": 149454848,
+      "trainer_seconds": 7544.39227771759,
+      "final_receipts": [
+        {
+          "artifact": "tpu-extension-022050-native.pkl",
+          "storage": "private_drive",
+          "bytes": 4034000414,
+          "md5": "d339156525f17679eaef8ced89ec0510"
+        },
+        {
+          "artifact": "tpu-extension-022050-hf.tar",
+          "storage": "private_drive",
+          "bytes": 2016542720,
+          "md5": "2cd0e4bc4e73a7cf6da91b3a3c0eabda"
+        }
+      ]
+    },
+    {
+      "stage": "tpu-domain",
+      "steps": 19410,
+      "stage_tokens": 79503360,
+      "lifetime_tokens": 228958208,
+      "trainer_seconds": 6519.033125162125,
+      "final_receipts": [
+        {
+          "artifact": "tpu-domain-019410-native.pkl",
+          "storage": "private_drive",
+          "bytes": 4034000416,
+          "md5": "15f30e204d3af5658fc3bddf8914cb5d"
+        },
+        {
+          "artifact": "tpu-domain-019410-hf.tar",
+          "storage": "private_drive",
+          "bytes": 2016522240,
+          "md5": "db6cebdd655ef874f50fa6ac82cfb58e"
+        }
+      ]
+    },
+    {
+      "stage": "tpu-final",
+      "steps": 3668,
+      "stage_tokens": 15024128,
+      "lifetime_tokens": 243982336,
+      "trainer_seconds": 1782.3801922798157,
+      "final_receipts": [
+        {
+          "artifact": "tpu-final-003668-native.pkl",
+          "storage": "private_drive",
+          "bytes": 4034000414,
+          "md5": "606a97f9ac006d85445c3428b246d2d4"
+        },
+        {
+          "artifact": "tpu-final-003668-hf.tar",
+          "storage": "private_drive",
+          "bytes": 2016389120,
+          "md5": "a99511df572a319ab7d96a22487653d8"
+        }
+      ]
+    }
+  ],
+  "lifetime_tokens": 243982336,
+  "generation_samples": [
+    {
+      "prompt": "A catalyst changes the rate of a reaction by",
+      "new_tokens": 12,
+      "continuation": " this reaction. The result is approximately 1.5."
+    },
+    {
+      "prompt": "Two molecules are constitutional isomers when",
+      "new_tokens": 48,
+      "continuation": " of the molecule.\nThe first example of the substituents of the protein is the main of the protein and the protein of the protein is the same as the two amino species. The protein is a function of the amino-helix, which"
+    },
+    {
+      "prompt": "在化学中，催化剂的作用是",
+      "new_tokens": 48,
+      "continuation": "合成，包括，同无色，同无色，同时"
+    }
+  ]
+}

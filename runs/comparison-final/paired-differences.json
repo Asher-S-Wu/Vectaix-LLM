@@ -1,0 +1,242 @@
+[
+  {
+    "reference": "SmolLM2-135M",
+    "task": "MMLU/college_chemistry",
+    "wins": 10,
+    "losses": 16,
+    "ties": 74,
+    "delta_percentage_points": -6.0,
+    "paired_bootstrap95_pp": [
+      -16.0,
+      4.0
+    ]
+  },
+  {
+    "reference": "SmolLM2-135M",
+    "task": "MMLU/high_school_chemistry",
+    "wins": 34,
+    "losses": 33,
+    "ties": 136,
+    "delta_percentage_points": 0.493,
+    "paired_bootstrap95_pp": [
+      -7.389,
+      8.374
+    ]
+  },
+  {
+    "reference": "SmolLM2-135M",
+    "task": "ChemBench-SC/micro",
+    "wins": 117,
+    "losses": 118,
+    "ties": 535,
+    "delta_percentage_points": -0.13,
+    "paired_bootstrap95_pp": [
+      -4.156,
+      3.766
+    ]
+  },
+  {
+    "reference": "SmolLM2-135M",
+    "task": "ARC-Challenge",
+    "wins": 219,
+    "losses": 233,
+    "ties": 720,
+    "delta_percentage_points": -1.195,
+    "paired_bootstrap95_pp": [
+      -4.778,
+      2.304
+    ]
+  },
+  {
+    "reference": "Qwen2.5-0.5B",
+    "task": "MMLU/college_chemistry",
+    "wins": 14,
+    "losses": 31,
+    "ties": 55,
+    "delta_percentage_points": -17.0,
+    "paired_bootstrap95_pp": [
+      -30.0,
+      -4.0
+    ]
+  },
+  {
+    "reference": "Qwen2.5-0.5B",
+    "task": "MMLU/high_school_chemistry",
+    "wins": 37,
+    "losses": 77,
+    "ties": 89,
+    "delta_percentage_points": -19.704,
+    "paired_bootstrap95_pp": [
+      -29.557,
+      -9.852
+    ]
+  },
+  {
+    "reference": "Qwen2.5-0.5B",
+    "task": "ChemBench-SC/micro",
+    "wins": 111,
+    "losses": 250,
+    "ties": 409,
+    "delta_percentage_points": -18.052,
+    "paired_bootstrap95_pp": [
+      -22.727,
+      -13.377
+    ]
+  },
+  {
+    "reference": "Qwen2.5-0.5B",
+    "task": "ARC-Challenge",
+    "wins": 147,
+    "losses": 530,
+    "ties": 495,
+    "delta_percentage_points": -32.679,
+    "paired_bootstrap95_pp": [
+      -36.519,
+      -28.669
+    ]
+  },
+  {
+    "reference": "Qwen3-0.6B-Base",
+    "task": "MMLU/college_chemistry",
+    "wins": 8,
+    "losses": 30,
+    "ties": 62,
+    "delta_percentage_points": -22.0,
+    "paired_bootstrap95_pp": [
+      -33.0,
+      -11.0
+    ]
+  },
+  {
+    "reference": "Qwen3-0.6B-Base",
+    "task": "MMLU/high_school_chemistry",
+    "wins": 32,
+    "losses": 79,
+    "ties": 92,
+    "delta_percentage_points": -23.153,
+    "paired_bootstrap95_pp": [
+      -32.512,
+      -13.3
+    ]
+  },
+  {
+    "reference": "Qwen3-0.6B-Base",
+    "task": "ChemBench-SC/micro",
+    "wins": 99,
+    "losses": 275,
+    "ties": 396,
+    "delta_percentage_points": -22.857,
+    "paired_bootstrap95_pp": [
+      -27.532,
+      -18.182
+    ]
+  },
+  {
+    "reference": "Qwen3-0.6B-Base",
+    "task": "ARC-Challenge",
+    "wins": 115,
+    "losses": 578,
+    "ties": 479,
+    "delta_percentage_points": -39.505,
+    "paired_bootstrap95_pp": [
+      -43.345,
+      -35.751
+    ]
+  },
+  {
+    "reference": "pythia-1b",
+    "task": "MMLU/college_chemistry",
+    "wins": 14,
+    "losses": 15,
+    "ties": 71,
+    "delta_percentage_points": -1.0,
+    "paired_bootstrap95_pp": [
+      -11.0,
+      10.0
+    ]
+  },
+  {
+    "reference": "pythia-1b",
+    "task": "MMLU/high_school_chemistry",
+    "wins": 41,
+    "losses": 24,
+    "ties": 138,
+    "delta_percentage_points": 8.374,
+    "paired_bootstrap95_pp": [
+      0.985,
+      16.256
+    ]
+  },
+  {
+    "reference": "pythia-1b",
+    "task": "ChemBench-SC/micro",
+    "wins": 132,
+    "losses": 135,
+    "ties": 503,
+    "delta_percentage_points": -0.39,
+    "paired_bootstrap95_pp": [
+      -4.416,
+      3.766
+    ]
+  },
+  {
+    "reference": "pythia-1b",
+    "task": "ARC-Challenge",
+    "wins": 190,
+    "losses": 178,
+    "ties": 804,
+    "delta_percentage_points": 1.024,
+    "paired_bootstrap95_pp": [
+      -2.218,
+      4.096
+    ]
+  },
+  {
+    "reference": "galactica-1.3b",
+    "task": "MMLU/college_chemistry",
+    "wins": 13,
+    "losses": 17,
+    "ties": 70,
+    "delta_percentage_points": -4.0,
+    "paired_bootstrap95_pp": [
+      -15.0,
+      7.0
+    ]
+  },
+  {
+    "reference": "galactica-1.3b",
+    "task": "MMLU/high_school_chemistry",
+    "wins": 36,
+    "losses": 29,
+    "ties": 138,
+    "delta_percentage_points": 3.448,
+    "paired_bootstrap95_pp": [
+      -4.433,
+      11.33
+    ]
+  },
+  {
+    "reference": "galactica-1.3b",
+    "task": "ChemBench-SC/micro",
+    "wins": 116,
+    "losses": 143,
+    "ties": 511,
+    "delta_percentage_points": -3.506,
+    "paired_bootstrap95_pp": [
+      -7.532,
+      0.649
+    ]
+  },
+  {
+    "reference": "galactica-1.3b",
+    "task": "ARC-Challenge",
+    "wins": 177,
+    "losses": 220,
+    "ties": 775,
+    "delta_percentage_points": -3.669,
+    "paired_bootstrap95_pp": [
+      -6.911,
+      -0.341
+    ]
+  }
+]

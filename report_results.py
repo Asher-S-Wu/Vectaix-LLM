@@ -60,7 +60,7 @@ def main():
     with Path("runs/comparison-final/comparison.csv").open(encoding="utf-8-sig") as stream:
         comparison=next(row for row in csv.DictReader(stream) if row["run"]==MODEL)
     external=comparison["dominated_on_size_and_ChemBench_SC_by"]
-    size_conclusion=(f"按参数量和 ChemBench-SC 准确率联合比较，{external} 同时达到更低或相等的参数量和更高或相等的准确率。" if external
+    size_conclusion=(f"按实测参数量和 ChemBench-SC 准确率比较，{'、'.join(external.split(', '))} 均以更少参数取得更高分。" if external
                      else "在本次实际测量的基础模型中，该检查点位于参数量与 ChemBench-SC 准确率的非支配前沿。")
     costs=curve["bootstrap_selection"]
     if curve["stable_knee"]:
@@ -80,10 +80,23 @@ def main():
                       f"按相同规则得到的拐点判断为“{stable_clean}”。[片段重合审计](research/primary-text-overlap.json)")
     cpu_events=[json.loads(l) for l in read("runs/cpu-stage/metrics.jsonl").splitlines()]
     cpu_loss=next(e["loss"] for e in cpu_events if e["event"]=="validation" and e["step"]==32)
+    cs=refs[MODEL]["scores"]["ChemBench-SC/micro"]
+    base_references=[n for n in NAMES if n not in (MODEL,"CHEMLLM-2b-1_5")]
+    best_name=max(base_references,key=lambda n:refs[n]["scores"]["ChemBench-SC/micro"]["accuracy"])
+    best=refs[best_name]["scores"]["ChemBench-SC/micro"]
+    analytical=obj(ROOT/MODEL/"chembench-analytical-scores.json")
+    gap=obj(ROOT/MODEL/"qm9-scores.json")
+    gap_lo,gap_hi=gap["bootstrap95"]
     report=["# Vectaix-Chem-1B 验收报告","",
         f"Shuai Wu 负责模型开发，Zhijun Wang 担任化学专家顾问。模型从随机权重起步，实测参数量 {release['parameters']:,}，"
         f"最终检查点累计处理 {release['lifetime_tokens']:,} 个训练 token。去掉规范化全文重复后，各训练池共有 {distinct_docs:,} 篇文档、"
         f"{distinct_tokens:,} 个 token。实际曝光量包含课程中的重复采样，约为每个参数 {release['lifetime_tokens']/release['parameters']:.2f} 个训练 token。","",
+        f"最终检查点在 ChemBench-SC 答对 {cs['correct']}/{cs['total']} 题（{pct(cs['accuracy'])}），均匀猜测期望为 {pct(cs['uniform_chance'])}。"
+        f"同协议最高分来自 {LABELS[best_name]}（{pct(best['accuracy'])}）。本次未达到化学榜单 SOTA。"
+        f"按 ChemBench 官方生成协议，分析化学子集得分 {analytical['correct']}/{analytical['total']}。"
+        f"QM9 同分子式异构体能隙排序为 {pct(gap['accuracy'])}，按分子对重抽样的 95% 区间为 {pct(gap_lo)}–{pct(gap_hi)}。","",
+        "英文催化剂续写样例给出了缺乏依据的数值，中文样例重复颜色词。现阶段可用于研究化学文本预训练与复现实验，生成的解释和数值需要化学专家复核。"
+        " [原始生成样例](research/release-check.json)","",
         "## 训练记录","","| 阶段 | 新增 token | 累计 token | 两份固定验证样本的末次损失 | 稳态吞吐（token/s） | 训练进程时长（分钟） |",
         "|---|---:|---:|---|---:|---:|",f"| CPU 随机初始化至第 32 步 | 8,192 | 8,192 | {cpu_loss:.3f} | — | — |"]
     for s in release["stages"]:
@@ -106,7 +119,6 @@ def main():
     for model,s in refs.items():
         cells=[LABELS[model],f"{s['parameters']/1e9:.3f}",*[pct(s["scores"][t]["accuracy"]) for t in TASKS],f"{s['inference_cost']['median_seconds']:.2f} 秒"]
         report.append("| "+" | ".join(cells)+" |")
-    cs=refs[MODEL]["scores"]["ChemBench-SC/micro"]
     paired=[r for r in obj("runs/comparison-final/paired-differences.json") if r["task"]=="ChemBench-SC/micro"]
     strongest=max(paired,key=lambda r:refs[r["reference"]]["scores"]["ChemBench-SC/micro"]["accuracy"])
     low,high=strongest["paired_bootstrap95_pp"]
@@ -189,12 +201,12 @@ def main():
     report+=["",
              "![训练预算及化学准确率](research/training-and-benchmarks.png)","",
              "## 工件","",f"最终权重 SHA-256 为 `{release['weights_sha256']}`。模型目录含 Transformers 配置、分词器、BF16 Safetensors、训练进度和散列清单。"
-             "原生 FP32 检查点另行归档，保留优化器状态。[模型卡](models/Vectaix-Chem-1B/README.md) · [语料审计](research/staged-audit.json)"]
+             "原生 FP32 检查点另行归档，保留优化器状态。[最终 Transformers 归档](https://drive.google.com/file/d/1yCQR1yqXSiW__r-7hYOPIizy9aqDvMOY/view) · [原生检查点](https://drive.google.com/file/d/1vCc1g7prKActAvgYsKEwJ-UjbzZ-7pLe/view) · [模型卡](models/Vectaix-Chem-1B/README.md) · [语料审计](research/staged-audit.json)"]
     Path("RESULTS.md").write_text("\n".join(report)+"\n",encoding="utf-8")
     card=["---","language:","- en","- zh","library_name: transformers","pipeline_tag: text-generation","tags:","- chemistry","- pretrained","---","",
         "# Vectaix-Chem-1B","",f"面向有机合成方法学、有机金属与催化、理论与计算化学的稠密基础语言模型。"
         f"Shuai Wu 负责模型开发，Zhijun Wang 担任化学专家顾问。模型从随机初始化训练，累计处理 {release['lifetime_tokens']:,} 个 token。"
-        " [Shuai Wu 的 ORCID](https://orcid.org/0009-0007-7657-6208) · [Zhijun Wang 的 ORCID](https://orcid.org/0009-0000-0742-6985)","",
+        " [Shuai Wu 的 ORCID](https://orcid.org/0009-0007-7657-6208) · [Zhijun Wang 的 ORCID](https://orcid.org/0009-0000-0742-6985) · [Shuai Wu 的 ResearchGate](https://www.researchgate.net/profile/Shuai-Wu-42) · [Zhijun Wang 的 ResearchGate](https://www.researchgate.net/profile/Zhijun-Wang-31)","",
         "26 层解码器，隐藏维度 1,792，前馈维度 5,632，14 个查询头、2 个键值头。使用 RoPE、RMSNorm、SwiGLU、共享嵌入及 16,384 词元的字节级 BPE。最长训练上下文 2,048。","",
         "## 本地推理","","~~~python","import torch","from transformers import AutoModelForCausalLM, AutoTokenizer","",
         'path = "models/Vectaix-Chem-1B"','tokenizer = AutoTokenizer.from_pretrained(path, local_files_only=True)',
