@@ -1,37 +1,22 @@
 """Score identical held-out chemistry passages across models using bits per UTF-8 byte."""
 import argparse
-from collections import defaultdict
-import hashlib
 import json
 import math
 from pathlib import Path
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
-from evaluate import evaluation_lock
+from evaluate import evaluation_lock, weight_digests
 from baselines import tokenizer_path
-
-
-def passages():
-    groups=defaultdict(list)
-    for directory in ("stage1","specialist"):
-        with (Path("data")/directory/"documents.jsonl").open(encoding="utf-8") as stream:
-            for line in stream:
-                item=json.loads(line)
-                if item["split"]!="val" or (directory=="specialist" and item["family"] not in ("EuropePMC","calculated")):
-                    continue
-                raw=item["text"].encode("utf-8")[:512].decode("utf-8",errors="ignore")
-                key=hashlib.sha256(item["source"].encode()).hexdigest()
-                groups[item["family"]].append((key,raw))
-    return [(group,key,text) for group in sorted(groups) for key,text in sorted(groups[group])[:100]]
+from validation_passages import digest, passages
 
 
 @torch.inference_mode()
-def measure(path,out,common_with=None):
+def measure(path,out,common_with=None,later_corpora=False):
     tok=AutoTokenizer.from_pretrained(tokenizer_path(path),local_files_only=True)
     model=AutoModelForCausalLM.from_pretrained(path,local_files_only=True,dtype=torch.bfloat16).cuda().eval()
     prefix=tok.bos_token_id if tok.bos_token_id is not None else tok.eos_token_id
-    items=passages()
+    items=passages(later_corpora)
     if common_with:
         excluded={tuple(x) for x in json.loads(common_with.read_text())["mismatches"]}
         items=[(g,k,t) for g,k,t in items if (g,k) not in excluded]
@@ -58,9 +43,12 @@ def measure(path,out,common_with=None):
         n=sum(r["bytes"] for r in rows)
         report[group]=dict(passages=len(rows),bytes=n,bits_per_byte=sum(r["nll"] for r in rows)/(n*math.log(2)))
     out.mkdir(exist_ok=True,parents=True)
-    prefix="text-common" if common_with else "text"
+    prefix="later-corpora" if later_corpora else "text"
+    if common_with:
+        prefix="text-common"
     (out/(prefix+"-passages.jsonl")).write_text("".join(json.dumps(r)+"\n" for r in result),encoding="utf-8")
-    (out/(prefix+"-scores.json")).write_text(json.dumps(report,indent=2),encoding="utf-8")
+    scores=dict(weights=weight_digests(path),panel_sha256=digest(items),groups=report) if later_corpora else report
+    (out/(prefix+"-scores.json")).write_text(json.dumps(scores,indent=2),encoding="utf-8")
     print(path.name,report["all"])
 
 
@@ -68,7 +56,9 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--model",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True)
-    p.add_argument("--common-with",type=Path,help="Score the byte-reversible intersection recorded in a tokenizer audit.")
+    panel=p.add_mutually_exclusive_group()
+    panel.add_argument("--common-with",type=Path,help="Score the byte-reversible intersection recorded in a tokenizer audit.")
+    panel.add_argument("--later-corpora",action="store_true",help="Score the held-out extension, papers, domain, and curriculum sources.")
     a=p.parse_args()
     with evaluation_lock():
-        measure(a.model,a.out,a.common_with)
+        measure(a.model,a.out,a.common_with,a.later_corpora)

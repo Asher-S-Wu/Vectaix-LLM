@@ -91,9 +91,12 @@ python baselines.py
 python evaluate.py --model .cache/baselines/Qwen2.5-0.5B --out runs/eval/Qwen2.5-0.5B
 python evaluate.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
 python text_eval.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
+python text_eval.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B --later-corpora
 python -m pip install "lm_eval[hf]==0.4.13" "datasets==3.6.0"
 python harness_eval.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
 ~~~
+
+补充文本面板从扩展、论文、领域和课程语料的留出文档取样。可在数据环境运行 `python validation_passages.py` 复核入选来源及其在六份训练快照中的重合检查。[样本清单](research/later-corpora-panel.json)
 
 单卡耗时取决于卡型、序列长度、有效批量和优化器。以 10 亿参数、约 200 亿 token 的经典算力最优估算为量级参考，首阶段语料的一遍约占其 0.25%。验收依据是已处理 token、实测化学准确率和推理成本。[Hoffmann 等人的缩放研究](https://arxiv.org/abs/2203.15556)
 

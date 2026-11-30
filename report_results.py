@@ -168,6 +168,18 @@ def main():
     change=b["all"]["bits_per_byte"]-a["all"]["bits_per_byte"]
     component=sum((b[k]["bits_per_byte"]-a[k]["bits_per_byte"])*a[k]["bytes"]/a["all"]["bytes"] for k in ("calculated","qm9"))
     report+=["",f"从基础到扩展阶段，总体损失变化为 {change:+.3f} bits/byte，其中计算练习和 QM9 分子描述的按字节加权贡献合计为 {component:+.3f} bits/byte。","",
+             "补充面板覆盖后续语料中的十个分组，每组 32 段。它在观察 A、B 的主要成绩后固定，用于检查来源变化。"
+             "各列为每字节比特数，整体按字节数加权。[固定样本和去重审计](research/later-corpora-panel.json)","",
+             "| 阶段 | 补充面板整体 | 论文正文 | 电离常数 | SciQ 练习 | 领域中文百科 |","|---|---:|---:|---:|---:|---:|"]
+    late_panel=obj("research/later-corpora-panel.json")
+    for point in [p for p in curve["points"] if p["model"]!="Vectaix-tpu2048"]:
+        later=obj(ROOT/point["model"]/"later-corpora-scores.json")
+        if later["weights"]!=[["model.safetensors",point["weights_sha256"]]] or later["panel_sha256"]!=late_panel["panel_sha256"]:
+            raise ValueError("Later-course evaluation differs from the frozen model or text panel")
+        cols=("all","papers/paper_sections","curriculum/IUPAC-pKa","curriculum/SciQ","domain/wiki-zh")
+        row=[point["model"],*(f"{later['groups'][k]['bits_per_byte']:.3f}" for k in cols)]
+        report.append("| "+" | ".join(row)+" |")
+    report+=["",
              "![训练预算及化学准确率](research/training-and-benchmarks.png)","",
              "## 工件","",f"最终权重 SHA-256 为 `{release['weights_sha256']}`。模型目录含 Transformers 配置、分词器、BF16 Safetensors、训练进度和散列清单。"
              "原生 FP32 检查点另行归档，保留优化器状态。[模型卡](models/Vectaix-Chem-1B/README.md) · [语料审计](research/staged-audit.json)"]
