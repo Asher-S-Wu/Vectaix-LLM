@@ -12,11 +12,17 @@ from validation_passages import digest, passages
 
 
 @torch.inference_mode()
-def measure(path,out,common_with=None,later_corpora=False):
+def measure(path,out,common_with=None,later_corpora=False,primary_panel=None):
+    if primary_panel:
+        items = json.loads(primary_panel.read_bytes())
+        audit = json.loads(Path("research/primary-text-overlap.json").read_bytes())
+        if len(items) != audit["passages"] or digest(items) != audit["panel_sha256"]:
+            raise ValueError("Primary evaluation passages differ from the frozen panel")
+    else:
+        items=passages(later_corpora)
     tok=AutoTokenizer.from_pretrained(tokenizer_path(path),local_files_only=True)
     model=AutoModelForCausalLM.from_pretrained(path,local_files_only=True,dtype=torch.bfloat16).cuda().eval()
     prefix=tok.bos_token_id if tok.bos_token_id is not None else tok.eos_token_id
-    items=passages(later_corpora)
     if common_with:
         excluded={tuple(x) for x in json.loads(common_with.read_text())["mismatches"]}
         items=[(g,k,t) for g,k,t in items if (g,k) not in excluded]
@@ -47,7 +53,7 @@ def measure(path,out,common_with=None,later_corpora=False):
     if common_with:
         prefix="text-common"
     (out/(prefix+"-passages.jsonl")).write_text("".join(json.dumps(r)+"\n" for r in result),encoding="utf-8")
-    scores=dict(weights=weight_digests(path),panel_sha256=digest(items),groups=report) if later_corpora else report
+    scores=dict(weights=weight_digests(path),panel_sha256=digest(items),groups=report) if later_corpora or primary_panel else report
     (out/(prefix+"-scores.json")).write_text(json.dumps(scores,indent=2),encoding="utf-8")
     print(path.name,report["all"])
 
@@ -59,6 +65,7 @@ if __name__=="__main__":
     panel=p.add_mutually_exclusive_group()
     panel.add_argument("--common-with",type=Path,help="Score the byte-reversible intersection recorded in a tokenizer audit.")
     panel.add_argument("--later-corpora",action="store_true",help="Score the held-out extension, papers, domain, and curriculum sources.")
+    panel.add_argument("--primary-panel",type=Path,help="Read the frozen primary passages directly on an evaluation worker.")
     a=p.parse_args()
     with evaluation_lock():
-        measure(a.model,a.out,a.common_with,a.later_corpora)
+        measure(a.model,a.out,a.common_with,a.later_corpora,a.primary_panel)

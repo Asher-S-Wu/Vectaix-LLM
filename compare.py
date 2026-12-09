@@ -30,9 +30,14 @@ def read(path):
     return result, keys, outcomes
 
 
-def compare(candidate, out):
+def compare(candidate, out, references=None):
     out.mkdir(parents=True, exist_ok=True)
-    paths = [candidate, *(Path("runs/eval") / n for n in ("SmolLM2-135M", "Qwen2.5-0.5B", "Qwen3-0.6B-Base", "pythia-1b", "galactica-1.3b"))]
+    if references is None:
+        names = ("SmolLM2-135M", "Qwen2.5-0.5B", "Qwen3-0.6B-Base", "pythia-1b", "galactica-1.3b")
+        references = [Path("runs/eval") / name for name in names]
+    paths = [candidate, *references]
+    if len({p.name for p in paths}) != len(paths):
+        raise ValueError("Each run needs a distinct name in the comparison table")
     runs = [read(p) for p in paths]
     first, keys, measured = runs[0]
     rng = np.random.default_rng(3407)
@@ -43,6 +48,7 @@ def compare(candidate, out):
         row = {"run": path.name, "parameters":result["parameters"]}
         row.update({k:round(100*v.mean(), 3) for k,v in outcomes.items()})
         row["batch1_seconds_128_to_160"] = result["inference_cost"]["median_seconds"]
+        row["inference_device"] = result["inference_cost"]["gpu"]
         rows.append(row)
         if path == candidate:
             continue
@@ -72,5 +78,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--references", nargs="+", type=Path, help="Full reference runs to compare with the candidate")
     args = parser.parse_args()
-    compare(args.candidate,args.out)
+    compare(args.candidate,args.out,args.references)

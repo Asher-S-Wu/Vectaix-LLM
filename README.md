@@ -1,128 +1,125 @@
-# Vectaix-Chem-1B
+# Vectaix C1: Compact Bilingual Chemistry Reasoning, Calibrated Verification, and Budget-Optimal Multi-Model Fusion
 
-面向化学的 1,007,514,368 参数稠密因果语言模型。Shuai Wu 负责模型开发，Zhijun Wang 担任化学专家顾问。预训练入口直接从配置构造随机权重，训练数据和分词器均独立准备。[研究方向与作者书目](research/chemistry.md)
+<p align="center">
+  <a href="paper/main.pdf"><strong>Technical Report (PDF)</strong></a> ·
+  <a href="https://huggingface.co/Asher-Wu"><strong>Hugging Face Checkpoints</strong></a> ·
+  <a href="RESULTS.md"><strong>Full Evaluation Log</strong></a> ·
+  <a href="VECTAIX_C1_OVERVIEW.md"><strong>中文技术白皮书</strong></a>
+</p>
 
-## 权重和运行记录
+**Vectaix C1** is an open-weight family of compact English and Chinese chemistry reasoning models and calibrated verifiers spanning **0.75B to 8.95B** parameters, designed for on-premise chemical research, quantitative derivation auditing, and budget-optimal multi-model Fusion on a single workstation GPU.
 
-最终检查点累计处理 243,982,336 个训练 token。ChemBench-SC 六主题单选子集得分为 195/770（25.32%），同协议下 Qwen3-0.6B-Base 为 371/770（48.18%）。模型卡提供本地推理示例，验收报告包含标准任务、生成评测和训练预算曲线。[模型卡](models/Vectaix-Chem-1B/README.md) · [验收报告](RESULTS.md)
+- **Authors:** Shuai Wu\* (University of Colorado Boulder, `shuai.wu@colorado.edu`) and Zhijun Wang (University of North Dakota, `zhijun.wang@und.edu`)
+- **Code & Reproducibility Artifacts:** [github.com/Asher-S-Wu/Vectaix-LLM](https://github.com/Asher-S-Wu/Vectaix-LLM)
+- **Model Checkpoints (SHA-256 Verified BF16):** [huggingface.co/Asher-Wu](https://huggingface.co/Asher-Wu)
 
-主模型的 Transformers 目录为 `models/Vectaix-Chem-1B`。累计训练量记录在 `progress.json`，权重与分词器的散列记录在 `SHA256SUMS`。完整 Transformers 归档和包含优化器状态的原生检查点分别以单文件提供，下载需要项目 Drive 权限。[最终 Transformers 归档](https://drive.google.com/file/d/1yCQR1yqXSiW__r-7hYOPIizy9aqDvMOY/view) · [最终原生检查点](https://drive.google.com/file/d/1vCc1g7prKActAvgYsKEwJ-UjbzZ-7pLe/view) · [项目私有 Drive](https://drive.google.com/drive/folders/1LvyRUZZA72JmVXY22RtG7hrJAWtW8Wkg)
+<p align="center">
+  <img src="paper/figures/fig1_architecture_overview.png" width="95%" alt="Vectaix C1 Ecosystem Overview"/>
+</p>
 
-四个阶段各保留一份 Transformers 归档和一份原生检查点。归档清单列出八个文件的 Drive ID、大小和 MD5，可独立核验下载结果。[阶段归档清单](research/checkpoint-archives.json)
+---
 
-单独下载最终 Transformers 归档后，执行 `tar -xf tpu-final-003668-hf.tar`，将模型卡示例的 `path` 设为解压得到的 `hf-step-003668`。此目录可直接由 Hugging Face Transformers 加载。
+## Model Family
 
-## 架构
+All five final BF16 `safetensors` checkpoints are verified end-to-end across **202 / 202 shards (0 mismatches)** and hosted on Hugging Face under [`Asher-Wu`](https://huggingface.co/Asher-Wu):
 
-| 项目 | 设置 |
-|---|---|
-| 解码器 | 26 层，隐藏维度 1,792，前馈维度 5,632 |
-| 注意力 | 14 个查询头，2 个键值头，每头 128 维，因果 SDPA |
-| 其余组件 | RoPE、RMSNorm、SwiGLU、共享输入嵌入与输出权重 |
-| 分词 | 字节级 BPE，16,384 个 token |
-| 位置配置 | 2,048。每次训练使用的实际序列长度见运行日志 |
+| Model | Hugging Face Repo | Parameters | Lineage | SHA-256 Audit | Role |
+| :--- | :--- | :---: | :--- | :---: | :--- |
+| **Vectaix C1 Pro** | [`Asher-Wu/vectaix-c1-pro`](https://huggingface.co/Asher-Wu/vectaix-c1-pro) | **8.95B** | `Qwen3.5-9B-Base`, 4-stage | 73/73 OK | Flagship bilingual solver & Fusion Adjudicator |
+| **Vectaix C1** | [`Asher-Wu/vectaix-c1`](https://huggingface.co/Asher-Wu/vectaix-c1) | **4.21B** | `Qwen3.5-4B-Base`, 4-stage | 41/41 OK | High-throughput solver & heterogeneous panel core |
+| **Vectaix C1 Lite** | [`Asher-Wu/vectaix-c1-lite`](https://huggingface.co/Asher-Wu/vectaix-c1-lite) | **0.75B** | `Qwen3.5-0.8B-Base`, 4-stage | 14/14 OK | Edge solver & scaling anchor |
+| **Vectaix C1 Decision** | [`Asher-Wu/vectaix-c1-decision`](https://huggingface.co/Asher-Wu/vectaix-c1-decision) | **4.21B** | Vectaix C1 + Temp. Calib. | 41/41 OK | Calibrated verifier (`T* = 3.4327`, `ECE = 0.0251`, `AUROC = 0.9531`) |
+| **Vectaix C1 Exp** | [`Asher-Wu/vectaix-c1-exp`](https://huggingface.co/Asher-Wu/vectaix-c1-exp) | **1.01B** | From-scratch Dense Llama (5.24B tok) | 33/33 OK | Paradigm control baseline |
 
-## 数据和复现
+---
 
-数据构建和模型训练使用独立的 Python 环境。首阶段原始文档、训练数组、验证数组、分词器和清单位于 data/stage1。专题阶段位于 data/specialist。首阶段语料与专题语料有重叠，计算唯一数据量时应按来源去重。[语料说明和评测协议](research/data.md) · [完整性复核](research/corpus-audit.json)
+## Key Empirical Highlights
 
-在数据环境中运行以下命令。归档中提供的 tokenizer.json 和 manifest.json 是本次训练的精确版本。
+### 1. Official Full `inspect-chembench` (2,785 items, 1,536-tok budget, 0 failures)
 
-~~~bash
-python -m pip install -r requirements-data.txt
-python sources.py eval
-python sources.py forum
-python sources.py qm9
-python sources.py wiki --shards 3
-python sources.py cosmo --shards 3
-python textbooks.py
-python corpus.py --out data/stage1
-python specialize.py
-~~~
+| Model / Recipe | Accuracy | Solved / 2,785 | 95% Bootstrap CI | Paired McNemar Comparison |
+| :--- | :---: | :---: | :---: | :--- |
+| **Vectaix C1 Fusion Adjudicator** | **0.5867** | **1,634** | `[0.5688, 0.6047]` | **+10.88 pp** vs `Qwen3.5-9B nothink` ($p=1.79\times 10^{-28}$); **69.14%** open-numeric (+13.99 pp, $p=2.04\times 10^{-6}$) |
+| **Vectaix C1 Fusion Vote** (3x Pro + 2x C1) | **0.5846** | **1,628** | `[0.5666, 0.6025]` | **+10.66 pp** vs `Qwen3.5-9B nothink` ($p=6.80\times 10^{-29}$); +3.34 pp vs Pro Solo |
+| **Vectaix C1 Pro Solo** (8.95B) | **0.5512** | **1,535** | `[0.5325, 0.5698]` | **+7.32 pp** vs `Qwen3.5-9B nothink` ($p=2.84\times 10^{-14}$); +45.24 pp vs `ChemDFM-v1.5-8B` |
+| **Vectaix C1 Solo** (4.21B) | **0.5454** | **1,519** | `[0.5268, 0.5634]` | **+6.39 pp** vs `Qwen3.5-4B nothink` ($p=1.57\times 10^{-10}$) |
+| `Qwen3.5-4B nothink` | 0.4815 | 1,341 | `[0.4628, 0.4998]` | Unmodified 4B base control |
+| `Qwen3.5-9B nothink` | 0.4779 | 1,331 | `[0.4596, 0.4966]` | Unmodified 9B base control |
+| `Qwen3.5-9B think` (1,536 tok) | 0.1817 | 506 | `[0.1677, 0.1964]` | Severe truncation under 1,536-token budget |
+| `ChemDFM-v1.5-8B` | 0.0987 | 275 | `[0.0880, 0.1102]` | Domain baseline |
+| *Panel Oracle (all 7 Vectaix recipes)* | *0.7350* | *2,047* | — | Exceeds public `Claude Opus 4.7` (0.709) |
 
-本次 CPU 初始化与训练使用 Colab 随附的 PyTorch 2.14.1+cpu 和 Transformers 5.22.1，独立显卡评测使用 PyTorch 2.8.0+cu128 和 Transformers 4.57.6。本地评测环境可按 requirements-model.txt 安装。以下命令给出首个 CPU 阶段的超参数，默认随机种子为 3407。[实际环境版本](research/environment.json)
+### 2. External Out-of-Distribution `MMLU-Pro Chemistry` (1,132 ten-option items, 0 failures)
 
-~~~bash
-python train.py --data data/stage1 --out runs/cpu-stage \
-  --device cpu --optimizer adamw --threads 4 --length 128 \
-  --micro 2 --accum 1 --val-blocks 12 --steps 256 \
-  --save-every 32 --lr 0.00015
-~~~
+| Model / Recipe | Accuracy | Solved / 1,132 | Mean Tokens | Truncation | Paired McNemar Comparison |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Vectaix C1 Fusion Vote** | **0.7420** | **840** | 1,688 (total panel) | — | **+8.30 pp** vs `Qwen3.5-9B nothink` ($p=6.00\times 10^{-10}$); **+7.07 pp** vs Pro Solo ($p=1.66\times 10^{-13}$) |
+| **Vectaix C1 Fusion Decision-WVote** | **0.7332** | **830** | 1,688 + verifier | — | +6.18 pp vs Pro Solo ($p=4.81\times 10^{-7}$) |
+| **Vectaix C1 Pro Solo** (8.95B) | **0.6714** | **760** | **352.1** | **0.35%** | **3.3x shorter** than `Qwen3.5-9B nothink` |
+| **Vectaix C1 Solo** (4.21B) | **0.6502** | **736** | **324.1** | **0.09%** | **3.5x shorter** than `Qwen3.5-4B nothink` |
+| `Qwen3.5-9B nothink` | 0.6590 | 746 | 1,151.2 | 36.40% | Base control |
+| `ChemDFM-v1.5-8B` | 0.1926 | 218 | 190.4 | 1.15% | −54.95 pp vs Fusion Vote |
+| `Qwen3.5-9B think` (1,536 tok) | 0.1899 | 215 | 1,528.8 | 98.41% | −55.21 pp vs Fusion Vote |
+| *5-Member Panel Oracle* | *0.8772* | *993* | — | — | +13.52 pp headroom for future routing |
 
-脚本写出 metrics.jsonl、含优化器状态的 latest.pt 和 Transformers 可读的 hf-step 目录。相同阶段中断后，在同一条命令末尾加入 --resume。跨阶段继续预训练时，使用新的输出路径、独立采样种子、与父阶段相同的分词器，并以 --parent 指定本项目上一阶段的 latest.pt。推理导出采用 BF16，训练检查点保留全精度参数。
+### 3. Gurobi 14.0.0 Exact MILP Routing & Cross-Benchmark Agreement Law
 
-Colab 文件传输使用现有 CLI 的已认证连接。上传在项目根目录执行，例如 python colab_io.py 会话名 push data/stage1。模型目录可用 model 子命令取回，程序逐文件核对 SHA-256。数据与结果保存在私有 Drive 的 Vectaix-Chem-1B 目录。
+- **Cross-Benchmark Agreement Law:** Whenever `Vectaix C1` (4.21B) and `Vectaix C1 Pro` (8.95B) agree on Stage-1 greedy passes (55.8% of `inspect-chembench`, 61.7% of OOD `MMLU-Pro Chemistry`), accuracy reaches **70.64%** and **88.40%** respectively, allowing a training-free early exit that cuts OOD compute by **−38.7%** while retaining **73.94%** accuracy.
+- **Exact MILP Pareto Frontier (5-fold OOF):** Up to **2.9x compute speedup** on `inspect-chembench` (reaching 0.5835 at 3.82x cost vs full 11.1x Adjudicator).
+- **Selective Prediction with Calibrated Abstention:** Reduces OOD `AURC` from `0.2580` to **`0.0874`**, reaching **94.88% accuracy at 50% coverage** (`ABSTAIN` F1 = `1.0000`).
 
-### TPU 主训练
+---
 
-V5e 运行入口是 train_tpu.py。它从本项目 CPU 第 32 步的 BF16 权重继续训练，读取其累计 8,192 个 token。TPU 阶段把完整权重转为 FP32 主参数，矩阵乘法使用 BF16，新建因子化 Adafactor 优化器。每批 8 条序列、每条 512 个 token。基础与专题样本按块混洗一遍后进行验证。训练报告同时给出两份语料各自的验证损失。
+## Quickstart
 
-在本机用 parity.py 从 CPU 导出权重生成 parity.npz。将 parent 目录（含 SHA256SUMS）、parity.npz、基础语料 data、专题语料 specialist 和 train_tpu.py 放入同一个 TPU 工作目录。运行时先核对父检查点，再比较两个实现对同一验证片段的下一词元 logits。TPU 原生检查点 latest.pkl 含优化器状态，HF 目录用于通用推理。
+### Single-Model Inference (`transformers`)
 
-~~~bash
-python parity.py --model runs/cpu-stage/hf-step-000032 --data data/stage1 --out parity.npz
-# 在 Colab TPU 工作目录执行
-python train_tpu.py --out tpu-main
-~~~
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
-### 后续训练课程
+model_id = "Asher-Wu/vectaix-c1-pro"
+tokenizer = AutoTokenizer.from_pretrained(model_id)
+model = AutoModelForCausalLM.from_pretrained(
+    model_id,
+    torch_dtype=torch.bfloat16,
+    device_map="auto",
+)
 
-完成第一遍混合语料后，各阶段直接读取上一阶段的 FP32 原生参数。各阶段重新建立 Adafactor 学习率曲线。下表列出在读取 TPU 检查点的考试成绩前确定的训练安排，实际完成步数以训练日志为准。Colab 使用 JAX 0.11.2 与 Optax 0.2.8。
+messages = [
+    {"role": "user", "content": "Calculate the pH of a buffer containing 0.20 M acetic acid (Ka = 1.8e-5) and 0.15 M sodium acetate. Put the final numerical answer in \\boxed{}."}
+]
+prompt = tokenizer.apply_chat_template(
+    messages, tokenize=False, add_generation_prompt=True, enable_thinking=True
+)
+inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
+output = model.generate(**inputs, max_new_tokens=1536, do_sample=False)
+print(tokenizer.decode(output[0][inputs.input_ids.shape[1]:], skip_special_tokens=True))
+```
 
-| 阶段 | 第一份语料 | 第二份语料及采样次数 | 序列长度 × 批大小 | 学习率峰值 |
-|---|---|---|---:|---:|
-| 基础 | 首阶段 | 专题 × 1 | 512 × 8 | 0.0007 |
-| 扩展 | 中英文扩展文章 | 论文引言与结论 × 2 | 1,024 × 4 | 0.0004 |
-| 领域 | 新增分片中的化学与分子科学文章 | 化学课程 × 3 | 1,024 × 4 | 0.00025 |
-| 收尾 | 专题 | 化学课程 × 2 | 2,048 × 2 | 0.00012 |
+### Local Heterogeneous Fusion (OpenMined ScreamingFace) & Gurobi MILP Routing
 
-固定分词器、语料拆分和具体采样种子保存在代码与运行清单。执行下列命令生成课程材料，随后按阶段向 Colab 放入各自独立的数据目录。首阶段只取最初三个分片，扩展阶段和领域阶段使用后续分片。[课程控制脚本](run_curriculum.py) · [语料与许可](research/data.md)
+- **Four-stage training pipeline:** [`c1/train_cpt.py`](c1/train_cpt.py), [`c1/train_thinking_sft.py`](c1/train_thinking_sft.py), [`c1/train_grpo.py`](c1/train_grpo.py), [`c1/train_decision.py`](c1/train_decision.py)
+- **21 deterministic bilingual quantitative chemistry generators:** [`c1/hard_generators.py`](c1/hard_generators.py)
+- **Local ScreamingFace server & virtual route alias Fusion runner:** [`c1/sf_local_server.py`](c1/sf_local_server.py), [`c1/run_sf_chembench.py`](c1/run_sf_chembench.py)
+- **OOD MMLU-Pro Chemistry evaluation & statistical analysis:** [`c1/eval_mmlu_pro_chem.py`](c1/eval_mmlu_pro_chem.py), [`c1/analyze_sci_suite.py`](c1/analyze_sci_suite.py)
+- **Gurobi 14.0.0 MILP causal cascade optimizer & figure scripts:** [`c1/optimize_gurobi_routing.py`](c1/optimize_gurobi_routing.py), [`c1/plot_sci_figures.py`](c1/plot_sci_figures.py)
+- **Frozen empirical results:** [`evaluation_sci_suite.json`](evaluation_sci_suite.json), [`evaluation_gurobi_routing.json`](evaluation_gurobi_routing.json)
 
-~~~bash
-python sources.py wiki --shards 18
-python sources.py cosmo --shards 18
-python sources.py wiki-zh --shards 6
-python extend.py
-python papers.py
-python curriculum.py
-python extend.py --out data/domain --previous data/stage1 data/specialist data/extension data/curriculum --first 9 --end 18 --zh-first 3 --zh-end 6 --domain-only
-~~~
+---
 
-## 评测
+## Acknowledgments
 
-实测参照包括 SmolLM2-135M、Qwen2.5-0.5B、Qwen3-0.6B-Base、Pythia-1B、Galactica-1.3B 五个基础模型，以及单独标注的 ChemLLM-2B 化学对话模型。每次评测使用两个 MMLU 化学科目、ARC-Challenge 和 ChemBench 单选子集。各任务的逐题预测及置信区间保存在运行输出中。固定版本与实测对照结果可独立检查。[对照模型版本](baselines.py) · [对照模型实测](research/reference-scores.json)
+We thank **Irina Bejan**, **Osam Kyemenu-Sarsah**, and **OpenMined** for developing the ScreamingFace multi-model Fusion runtime and supporting reproducible local evaluation on `inspect-chembench`. We also thank **StepFun** for research and ecosystem support. Compute resources were provided by **University of Colorado Boulder Research Computing (CURC Alpine HPC)** and **Google Colab**. Exact mixed-integer linear programming experiments were supported by **Gurobi Optimization, LLC** under an Academic License.
 
-~~~bash
-python baselines.py
-python evaluate.py --model .cache/baselines/Qwen2.5-0.5B --out runs/eval/Qwen2.5-0.5B
-python evaluate.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
-python text_eval.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
-python text_eval.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B --later-corpora
-python -m pip install "lm_eval[hf]==0.4.13" "datasets==3.6.0"
-python harness_eval.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
-~~~
+## Citation
 
-补充文本面板从扩展、论文、领域和课程语料的留出文档取样。可在数据环境运行 `python validation_passages.py` 复核入选来源及其在六份训练快照中的重合检查。[样本清单](research/later-corpora-panel.json)
-
-单卡耗时取决于卡型、序列长度、有效批量和优化器。以 10 亿参数、约 200 亿 token 的经典算力最优估算为量级参考，首阶段语料的一遍约占其 0.25%。验收依据是已处理 token、实测化学准确率和推理成本。[Hoffmann 等人的缩放研究](https://arxiv.org/abs/2203.15556)
-
-### ChemBench 生成评测
-
-分析化学面板使用 ChemBench 0.3.0 的 CompletionPrompter，对核磁谱峰数、分子结构与晶体学三个完整题组生成答案。每个模型的逐题答案、解析结果与总分写入其评测目录。[协议与固定题组](research/data.md)
-
-~~~bash
-python -m pip install chembench==0.3.0 litellm==1.65.8
-python chembench_eval.py --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
-~~~
-
-### 私有检查点归档
-
-原生检查点包含 FP32 权重、Adafactor 状态、采样设置和父阶段训练量。训练程序将归档回执写入 `metrics.jsonl`，标明文件名、字节数、MD5 和实际存放处。阶段收尾时两份工件分别保存为原生检查点和 Transformers 归档。恢复阶段使用同一数据清单和采样种子，并从已验证的步数继续。第 2,048 步的两次独立导出具有相同的权重 SHA-256。[恢复核验](research/replay-verification.json) · [归档程序](checkpoint_drive.py)
-
-### 中文化学测评
-
-~~~bash
-python chinese_chemistry_eval.py prepare
-python chinese_chemistry_eval.py audit
-python chinese_chemistry_eval.py score --model models/Vectaix-Chem-1B --out runs/eval/Vectaix-Chem-1B
-~~~
+```bibtex
+@article{wu2026vectaixc1,
+  title   = {Vectaix C1: Compact Bilingual Chemistry Reasoning, Calibrated Verification, and Budget-Optimal Multi-Model Fusion},
+  author  = {Wu, Shuai and Wang, Zhijun},
+  journal = {arXiv preprint},
+  year    = {2026},
+  url     = {https://github.com/Asher-S-Wu/Vectaix-LLM}
+}
+```

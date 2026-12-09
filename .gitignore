@@ -5,3 +5,11 @@ models/
 __pycache__/
 .venv/
 *.log
+*.aux
+*.bbl
+*.blg
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
