@@ -1,0 +1,164 @@
+% =============================================================================
+% vectaix_report.sty -- Classic Monochrome arXiv Preprint Style for Vectaix C1
+% Compatible with Tectonic (XeTeX) and arXiv pdfLaTeX
+% =============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{vectaix_report}[2026/12/09 Vectaix C1 Classic arXiv Preprint Style]
+
+% ---- Math Packages (Load before newtxmath to avoid symbol clashes) ----------
+\RequirePackage{amsmath,amsthm,mathtools}
+
+% ---- Engine Detection & Classic Times Serif Typography ----------------------
+\RequirePackage{iftex}
+\ifPDFTeX
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage[utf8]{inputenc}
+  \RequirePackage{newtxtext,newtxmath}
+  \RequirePackage[scaled=0.88]{inconsolata}
+\else
+  \RequirePackage{newtxmath}
+  \RequirePackage[quiet]{fontspec}
+  \setmainfont{TeXGyreTermesX-Regular.otf}[
+    BoldFont = TeXGyreTermesX-Bold.otf,
+    ItalicFont = TeXGyreTermesX-Italic.otf,
+    BoldItalicFont = TeXGyreTermesX-BoldItalic.otf,
+    SlantedFont = TeXGyreTermesX-Slanted.otf,
+    BoldSlantedFont = TeXGyreTermesX-BoldSlanted.otf
+  ]
+  \setmonofont{lmmono10-regular.otf}[
+    Scale = 0.88,
+    BoldFont = lmmonolt10-bold.otf,
+    ItalicFont = lmmono10-italic.otf,
+    BoldItalicFont = lmmonolt10-boldoblique.otf,
+    SlantedFont = lmmonoslant10-regular.otf,
+    BoldSlantedFont = lmmonolt10-boldoblique.otf
+  ]
+\fi
+\RequirePackage[protrusion=true]{microtype}
+\linespread{1.05}
+
+% ---- Page Geometry (Classic 1.0in Margin arXiv Layout) ----------------------
+\RequirePackage[
+  letterpaper,
+  margin=1.0in,
+  headheight=15pt,
+  headsep=14pt,
+  footskip=24pt
+]{geometry}
+
+% ---- Color Palette (Strict Monochrome + Classic Academic Link Blue) ---------
+\RequirePackage{xcolor}
+\definecolor{linkblue}{RGB}{0,51,153}
+
+% Backward-compatible monochrome aliases for any legacy section references
+\colorlet{vectaixnavy}{black}
+\colorlet{vectaixteal}{black}
+\colorlet{vectaixslate}{black}
+\colorlet{vectaixmuted}{black}
+\colorlet{vectaixcrimson}{black}
+
+% ---- Tables, Figures, Lists, URLs -------------------------------------------
+\RequirePackage{graphicx}
+\RequirePackage{subcaption}
+\RequirePackage{booktabs}
+\RequirePackage{multirow}
+\RequirePackage{makecell}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\RequirePackage{adjustbox}
+\RequirePackage{float}
+\RequirePackage{enumitem}
+\RequirePackage[hyphens]{url}
+\def\UrlBreaks{\do\/\do-\do\_\do\.\do\=}
+
+% Clean compact list spacing
+\setlist[itemize]{topsep=4pt, itemsep=2pt, parsep=0pt, leftmargin=1.5em}
+\setlist[enumerate]{topsep=4pt, itemsep=2pt, parsep=0pt, leftmargin=1.6em}
+
+% ---- Captions (Plain Roman "Figure 1:" / "Table 1:") ------------------------
+\RequirePackage[
+  font=small,
+  labelfont=rm,
+  labelsep=colon,
+  skip=6pt
+]{caption}
+
+% ---- Bibliography (Numeric Preprint Standard) -------------------------------
+\RequirePackage[numbers,square,sort&compress]{natbib}
+\setlength{\bibsep}{3pt plus 1pt minus 1pt}
+
+% ---- Section Headings (Pure Black Classic Bold Serif) -----------------------
+\RequirePackage[nobottomtitles*]{titlesec}
+\renewcommand{\bottomtitlespace}{0.10\textheight}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries}
+  {\thesection}{0.75em}{}
+\titlespacing*{\section}{0pt}{15pt plus 3pt minus 2pt}{7pt plus 1.5pt}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{11pt plus 2pt minus 1pt}{4.5pt plus 1pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsubsection}{0.65em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt plus 2pt minus 1pt}{3pt plus 1pt}
+
+\titleformat{\paragraph}[runin]
+  {\normalfont\normalsize\bfseries}
+  {}{0pt}{}[.]
+\titlespacing*{\paragraph}{0pt}{6pt plus 1pt minus 1pt}{0.55em}
+
+% ---- Running Header & Footer (Page 2+ Small-Caps Header; Page 1 Plain) ------
+\RequirePackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textsc{Vectaix C1: Compact Bilingual Chemistry Reasoning and Multi-Model Fusion}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% ---- Monochrome Fallback Environment (No Colored tcolorbox) -----------------
+\newenvironment{keyfinding}[1][Key Finding]{%
+  \par\medskip\noindent\textbf{#1.}\;\ignorespaces
+}{%
+  \par\medskip
+}
+
+% ---- Hyperref & Cleveref (Load Last) ----------------------------------------
+\RequirePackage[
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue,
+  pdfborder={0 0 0},
+  bookmarksnumbered=true,
+  breaklinks=true
+]{hyperref}
+\RequirePackage[nameinlink,noabbrev]{cleveref}
+
+% ---- Backward-Compatible Monochrome Table & Text Macros ---------------------
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\gain}[1]{#1}
+\newcommand{\drop}[1]{#1}
+\newcommand{\highlightrow}{}
+\newcommand{\subtleRow}{}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\thinktag}{\texttt{<think>}}
+\newcommand{\closethinktag}{\texttt{</think>}}
+\newcommand{\answertag}{\texttt{[ANSWER]}}
+\newcommand{\orcidlink}[1]{\href{https://orcid.org/#1}{#1}}
+
+% ---- Standard Academic Indented Paragraphs ----------------------------------
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0pt}
+\emergencystretch=2em

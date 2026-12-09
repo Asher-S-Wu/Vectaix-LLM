@@ -1,0 +1,74 @@
+\section{Open-Source Release, Limitations, and Future Outlook}
+\label{sec:opensource_conclusion}
+
+\subsection{Open-Source Release and Verification Artifacts}
+\label{subsec:opensource}
+
+To make every training stage, statistical claim, and deployment recipe independently reproducible and directly usable by the chemistry and machine learning communities, we release the complete Vectaix C1 software stack, evaluation artifacts, and all five BF16 model checkpoints under open repositories:
+\begin{itemize}
+    \item \textbf{Code, training pipeline, ScreamingFace server, Gurobi router, and evaluation suite:} hosted at \url{https://github.com/Asher-S-Wu/Vectaix-LLM}. The repository contains the four-stage training scripts \path{c1/train_cpt.py}, \path{c1/train_thinking_sft.py}, \path{c1/train_grpo.py}, and \path{c1/train_decision.py}; 21 deterministic bilingual quantitative chemistry generators in \path{c1/hard_generators.py}; the bilingual Aho--Corasick contamination auditor~\cite{aho1975efficient}; the local OpenMined ScreamingFace server and virtual-alias Fusion runner in \path{c1/sf_local_server.py} and \path{c1/run_sf_chembench.py}; the Gurobi 14.0.0 MILP causal cascade optimizer in \path{c1/optimize_gurobi_routing.py}; matched baseline and OOD \texttt{MMLU-Pro Chemistry} evaluation scripts; and frozen statistical JSON summaries \path{evaluation_sci_suite.json} and \path{evaluation_gurobi_routing.json}.
+    \item \textbf{SHA-256-verified BF16 model checkpoints:} hosted at \url{https://huggingface.co/Asher-Wu}. All five final sharded BF16 \texttt{safetensors} releases listed in Table~\ref{tab:release_artifacts} have been verified end-to-end via \texttt{SHA-256} checksum auditing, with 202 of 202 shards verified, 0 missing, and 0 mismatches.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Publicly released Vectaix C1 BF16 model checkpoints hosted at \url{https://huggingface.co/Asher-Wu}, reporting exact parameter counts, specialization lineage, and verified SHA-256 shard integrity across all 202 shards with 0 mismatches.}
+\label{tab:release_artifacts}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llllrl@{}}
+\toprule
+\textbf{Model Name} & \textbf{Model ID} & \textbf{Params} & \textbf{Base / Lineage} & \textbf{SHA-256} & \textbf{Intended Role} \\
+\midrule
+\textbf{Vectaix C1 Pro} & \texttt{vectaix-c1-pro} & 8.95B & \texttt{Qwen3.5-9B-Base}, 4-stage & 73/73 OK & Flagship solver \& Adjudicator \\
+Vectaix C1 & \texttt{vectaix-c1} & 4.21B & \texttt{Qwen3.5-4B-Base}, 4-stage & 41/41 OK & High-throughput solver \& panel core \\
+Vectaix C1 Lite & \texttt{vectaix-c1-lite} & 0.75B & \texttt{Qwen3.5-0.8B-Base}, 4-stage & 14/14 OK & Edge solver \& scaling anchor \\
+\textbf{Vectaix C1 Decision} & \texttt{vectaix-c1-decision} & 4.21B & Vectaix C1 + Temp.\ Calib. & 41/41 OK & Calibrated verifier, $T^*=3.4327$ \\
+Vectaix C1 Exp & \texttt{vectaix-c1-exp} & 1.01B & From-Scratch Dense Llama, 5.24B tok & 33/33 OK & Paradigm control baseline \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+% =============================================================================
+\subsection{Limitations and Responsible Scientific Use}
+\label{subsec:limitations}
+
+An honest assessment of current boundaries clarifies where Vectaix C1 should and should not be deployed:
+\begin{enumerate}
+    \item \textbf{Unclaimed Oracle headroom and verifier domain shift.} While heterogeneous Fusion yields large, statistically significant gains, a $+14.83$\,pp gap remains on \texttt{inspect-chembench} between 0.5867 and the 0.7350 Oracle, alongside a $+13.52$\,pp gap on OOD \texttt{MMLU-Pro Chemistry} between 0.7420 and the 0.8772 Oracle. Because Vectaix C1 Decision was trained primarily on quantitative and structured MCQ trajectories, it excels on open-numeric problems at 69.14\% with Adjudicator yet exhibits mild score miscalibration on broad free-form conceptual questions outside its training distribution.
+    \item \textbf{Text-only modality scope.} Vectaix C1 operates purely over text, SMILES, and tabular representations. It does not natively ingest 3D atomic coordinates, density functional theory wavefunctions, molecular dynamics trajectories, or raw instrument spectra. As reflected in our frozen suite, exact numerical $^1$H-NMR shift prediction and post-SFT bare-likelihood calibration on transition-metal complex rankings in \texttt{tmQMg} remain open problems.
+    \item \textbf{Fixed-budget scope and sub-1B format lock-in.} Our controlled comparisons evaluate all models under a practical 1,536-token ceiling. Unmodified thinking models such as \texttt{Qwen3.5-4B think} and \texttt{Qwen3.5-9B think} achieve 97\%--100\% accuracy on the small fraction of items that finish within budget and recover substantially when granted 4K--8K or more tokens at proportionally higher latency and compute cost. Separately, the 0.75B Vectaix C1 Lite exhibits 92.1\% \verb|\boxed{}| format lock-in under unseen 2-shot \answertag{} prompts, indicating that sub-1B RLVR deployments require randomized output-wrapper training.
+    \item \textbf{Responsible scientific and wet-lab use.} Even at 94.88\% selective accuracy or 100\% benchmarked \texttt{quant\_130} performance, language models can still produce subtle physical or stoichiometric errors on novel reaction systems. Vectaix C1 is released as a decision-support and calculation-audit assistant---never an autonomous authority for hazardous synthesis, toxicity assessment, regulatory compliance, or wet-lab execution without independent experimental verification and safety data sheet review.
+\end{enumerate}
+
+% =============================================================================
+\subsection{Conclusion and Vectaix C2 Roadmap}
+\label{subsec:conclusion}
+
+We presented Vectaix C1, an open-weight family of compact 0.75B--8.95B bilingual chemistry reasoning models, calibrated verifiers, and budget-optimal test-time orchestration tools. By pairing contamination-audited four-stage full-parameter specialization---spanning CPT, Hybrid-Thinking SFT, hard-mined verifiable GRPO, and post-hoc temperature-calibrated verification---with local OpenMined ScreamingFace heterogeneous Fusion and exact Gurobi 14.0.0 MILP causal routing, Vectaix C1 shows that concise domain reasoning turns compact single-GPU weights into high-reliability scientific inference systems. Across matched benchmarks, the system reaches 0.5867 on the full 2,785-item \texttt{inspect-chembench} suite, beating matched \texttt{Qwen3.5-9B nothink} by $+10.88$\,pp and reaching 69.14\% on open-ended numeric problems; achieves 0.7420 on external OOD \texttt{MMLU-Pro Chemistry}, $+8.30$\,pp above \texttt{Qwen3.5-9B nothink}; solves 30.8\% of ChemBench Analytical Generation, $3\times$--$8\times$ the rate of public $\le 10$B peers; realizes up to $2.9\times$ compute savings under exact MILP routing; and attains 94.88\% selective accuracy at 50\% OOD coverage.
+
+Our ongoing Vectaix C2 roadmap targets four concrete advances: first, scaling verifiable chemistry RLVR to 14B--32B architectures on HPC accelerators with multi-template output randomization; second, training multi-domain, step-level process verifiers across organic synthesis, spectroscopy, and conceptual chemistry to close the 13.5--14.8\,pp Oracle gap; third, coupling LLM reasoning directly with neuro-symbolic cheminformatics and mathematical optimization solvers including RDKit stoichiometry and valence checks, reaction-network MILP, and DFT surrogates; and fourth, extending the model family to multimodal spectral and 3D molecular representations.
+
+% =============================================================================
+\section*{Acknowledgments}
+
+We thank Irina Bejan, Osam Kyemenu-Sarsah, and OpenMined for developing the ScreamingFace multi-model Fusion runtime and supporting reproducible local evaluation on \texttt{inspect-chembench}. We also thank StepFun for research and ecosystem support. Compute resources for matched baseline evaluations, out-of-distribution benchmarking, and model training were provided by University of Colorado Boulder Research Computing on the CURC Alpine HPC cluster and by Google Colab. Exact mixed-integer linear programming experiments were supported by Gurobi Optimization, LLC under an Academic License.
+
+% =============================================================================
+\section*{Declarations}
+
+\noindent\textbf{Funding.} This research received no external grant funding. Compute resources were supported by University of Colorado Boulder Research Computing on the CURC Alpine HPC cluster, Google Colab Pro+, and an academic license from Gurobi Optimization, LLC.
+
+\medskip
+\noindent\textbf{Competing interests.} The authors have no relevant financial or non-financial interests to disclose.
+
+\medskip
+\noindent\textbf{Author contributions.} Shuai Wu: conceptualization, methodology, model training, software, Fusion and routing optimization, formal analysis, data curation, and writing--original draft. Zhijun Wang: chemistry domain validation, benchmark audit, and writing--review and editing. Both authors reviewed and approved the final manuscript.
+
+\medskip
+\noindent\textbf{Data availability.} All five SHA-256-verified BF16 model checkpoints are publicly hosted at \url{https://huggingface.co/Asher-Wu}. Frozen evaluation summaries, per-item JSONL scoring records, and Gurobi 5-fold out-of-fold routing tables are archived at \url{https://github.com/Asher-S-Wu/Vectaix-LLM}.
+
+\medskip
+\noindent\textbf{Code availability.} The complete four-stage training pipeline, 21 bilingual quantitative chemistry generators, Aho--Corasick contamination auditor, local OpenMined ScreamingFace server, Gurobi 14.0.0 MILP causal cascade optimizer, and benchmark evaluation scripts are openly released at \url{https://github.com/Asher-S-Wu/Vectaix-LLM}.

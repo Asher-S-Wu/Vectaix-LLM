@@ -1,0 +1,196 @@
+\section{Comprehensive Empirical Evaluation}
+\label{sec:experiments}
+
+We evaluate the Vectaix C1 family across three complementary tiers of evidence: first, the full 2,785-item official OpenMined ScreamingFace \texttt{inspect-chembench} benchmark under matched decoding and token budgets against five public $\le 10$B baselines in Section~\ref{subsec:exp_chembench}; second, the external out-of-distribution \texttt{TIGER-Lab/MMLU-Pro} Chemistry benchmark of 1,132 ten-option problems in Section~\ref{subsec:exp_mmlupro}; and third, a frozen bilingual chemistry, molecular-property, and anti-forgetting suite comparing Vectaix C1 Pro against leading $\le 10$B open-weight peers and tracing scaling from 0.75B to 8.95B alongside our 1.01B from-scratch control in Section~\ref{subsec:exp_frozen}.
+
+\subsection{Compute Infrastructure and Reproducible Evaluation Protocols}
+\label{subsec:protocols}
+
+\paragraph{Compute provenance}
+All training and evaluation runs were executed on academic and consumer-accessible accelerators without proprietary cluster infrastructure. Compute resources comprised Google Colab Pro+ using NVIDIA RTX PRO 6000 Blackwell 95\,GB, A100-40GB, L4-24GB, and H100 80\,GB HBM3 GPUs for the from-scratch Vectaix C1 Exp pretraining baseline, together with the University of Colorado Boulder Research Computing CURC Alpine HPC cluster on \texttt{artxpro6000} NVIDIA RTX PRO 6000 Blackwell nodes. Exact mixed-integer linear programming cascade optimization and statistical analysis ran locally using Gurobi Optimizer 14.0.0~\cite{gurobi2024} under an academic license.
+
+\paragraph{Frozen evaluation contracts}
+Every comparison enforces identical prompts, tokenization paths, token budgets, and deterministic scoring code across three frozen suites:
+\begin{enumerate}
+    \item \textbf{Official \texttt{inspect-chembench} across $N=2{,}785$ items.} All runs execute via \path{screamingface[runtime]==0.1.19}~\cite{openmined2025screamingface} against pinned revision \texttt{a36d91b7eb601253} of the Inspect AI ChemBench suite~\cite{aisi2024inspect,mirza2024chembench}, using its deterministic \answertag\texttt{...[/ANSWER]} regex scorer, a unified 2-shot format prompt, and a strict 1,536-token generation cap. All 12 models and recipes completed with 0 execution failures across $33{,}420$ total item evaluations, comprising $19{,}495$ for the 7 Vectaix recipes and $13{,}925$ for the 5 public baselines.
+    \item \textbf{External out-of-distribution \texttt{MMLU-Pro Chemistry} across $N=1{,}132$ items.} We evaluate the complete 10-option chemistry split of \texttt{TIGER-Lab/MMLU-Pro}~\cite{wang2024mmlupro}, which was strictly excluded from all training corpora, using batched BF16 inference via \path{eval_mmlu_pro_chem.py}, an identical 1,536-token budget, deterministic greedy solo decoding at $T=0.0$, and stochastic panel members at $T=0.6$ and $p=0.95$.
+    \item \textbf{Frozen $\le 10$B bilingual chemistry and anti-forgetting suite.} All public peers were evaluated on the same RTX PRO 6000 Blackwell hardware using frozen code across 531 held-out chemistry passages measured in \texttt{bits/byte}, ChemBench-SC with 770 zero-shot MCQs, ChemBench Analytical Generation across 78 items spanning 50 $^1$H-NMR, 17 molecular structure, and 11 XRD crystallography tasks, MMLU College and High-School Chemistry~\cite{hendrycks2021mmlu}, C-Eval Chemistry~\cite{huang2023ceval}, CMMLU High-School Chemistry~\cite{li2024cmmlu}, ARC-Challenge~\cite{clark2018arc}, QM9 isomer gap ranking over 512 pairs~\cite{ramakrishnan2014qm9}, tmQMg transition-metal complex gap ranking over 256 pairs~\cite{kneiding2023tmqmg}, and the held-out 130-item bilingual quantitative set \texttt{quant\_130}. To avoid penalizing public baselines on thinking-mode tasks, each peer uses its native \texttt{chat\_template}, reports both strict \verb|\boxed{}| and relaxed extraction accuracy, and receives the higher score across 640- and 2,048-token budgets. Two older chemistry checkpoints could not be loaded in the unified runtime and are disclosed rather than silently omitted: \path{OpenDFM/ChemDFM-13B-v1.0} failed due to SentencePiece incompatibility under \texttt{protobuf 6.33}, and \path{AI4Chem/ChemLLM-7B-Chat-1_5-DPO} failed due to a missing \path{rope_parameters['factor']} field under \texttt{transformers v5}. The newer and stronger \texttt{ChemDFM-v1.5-8B}~\cite{zhao2024chemdfm} is fully evaluated across all suites.
+\end{enumerate}
+
+\paragraph{Statistical rigor}
+Every headline accuracy is accompanied by a 10,000-resample percentile bootstrap 95\% confidence interval, and every paired model comparison reports an exact two-sided McNemar test~\cite{mcnemar1947note} with $p$-values and paired win and loss counts.
+
+% =============================================================================
+\subsection{Full 2,785-Item Official \texttt{inspect-chembench} Benchmark}
+\label{subsec:exp_chembench}
+
+Table~\ref{tab:chembench_2785} and Figure~\ref{fig:baselines_main} present the complete 12-system matrix across all 2,785 items of \path{inspect-chembench}. Three empirical findings stand out:
+
+\begin{enumerate}
+    \item \textbf{Four-stage specialization yields large, highly significant single-model gains.} Under identical 1,536-token budgets, the 8.95B Vectaix C1 Pro Solo reaches 0.5512 across 1,535 solved items with 99.82\% \answertag{} compliance, outperforming unmodified \texttt{Qwen3.5-9B nothink} at 0.4779 by $+7.32$\,pp across 463 wins and 259 losses, $p = 2.84 \times 10^{-14}$, and outperforming \texttt{Qwen3.5-9B think} at 0.1817 by $+36.95$\,pp, $p = 5.46 \times 10^{-259}$. At 4.21B parameters, Vectaix C1 Solo reaches 0.5454 across 1,519 solved items, surpassing \texttt{Qwen3.5-4B nothink} at 0.4815 by $+6.39$\,pp across 475 wins and 297 losses, $p = 1.57 \times 10^{-10}$, and surpassing \texttt{Qwen3.5-4B think} at 0.1907 by $+35.48$\,pp, $p = 1.39 \times 10^{-239}$. Crucially, the 4.21B Vectaix C1 Solo exceeds even the unmodified 9B base model by $+6.75$\,pp while using less than half as many parameters.
+    \item \textbf{Heterogeneous Fusion compounds solo gains to 0.5867.} All four ScreamingFace Fusion recipes over the cached 5-member panel of $3\times\text{Pro} + 2\times\text{C1}$ beat both solo models. Equal-weight majority voting, denoted Fusion Vote, achieves 0.5846 across 1,628 solved items with 100.00\% compliance, improving over Pro Solo by $+3.34$\,pp, $p = 1.13 \times 10^{-6}$. Pure verifier reranking in Decision-BoN at 0.5619 and verifier-weighted voting in Decision-WVote at 0.5698 both improve over Pro Solo by $+1.08$\,pp and $+1.87$\,pp, $p = 0.032$ for Decision-WVote, yet trail unweighted voting because Vectaix C1 Decision was trained on \verb|\boxed{}| quantitative and MCQ trajectories rather than the full 2,785-item \answertag{} ontology. Combining Decision Top-3 filtering with Pro first-principles synthesis in Fusion Adjudicator overcomes this domain shift and reaches the highest overall score of 0.5867 across 1,634 solved items with a 95\% confidence interval of $[0.5688, 0.6047]$. This represents gains of $+3.55$\,pp or $+99$ items over Pro Solo at $p = 3.47 \times 10^{-5}$, $+10.88$\,pp over \texttt{Qwen3.5-9B nothink} across 534 wins and 231 losses at $p = 1.79 \times 10^{-28}$, and $+48.80$\,pp over \texttt{ChemDFM-v1.5-8B} at 0.0987 across 1,399 wins and 40 losses at $p < 10^{-300}$.
+    \item \textbf{Substantial cross-scale complementarity and Oracle headroom.} Despite similar overall scores of 0.5512 versus 0.5454 at $p = 0.575$, Pro Solo uniquely solves 365 items and C1 Solo uniquely solves 349 items, yielding a two-model union Oracle of 0.6765 across 1,884 solved items. Across all 7 Vectaix recipes, the Oracle upper bound reaches 0.7350 across 2,047 solved items, exceeding the public commercial anchor \texttt{Claude Opus 4.7} at 0.709 and live ScreamingFace multi-API leaderboard Rank~2 at 0.7257 while approaching Rank~1 at 0.7537, which aggregates frontier proprietary APIs. Compact 4.21B and 8.95B local weights therefore already encode over 73.5\% of ChemBench solutions, leaving $+14.83$\,pp of headroom for future verification and routing advances.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Matched full 2,785-case official \texttt{inspect-chembench} evaluation at revision \texttt{a36d91b7eb601253} under a 1,536-token budget and deterministic \answertag{} scoring. All 12 models and recipes completed with 0 execution failures across 33,420 item evaluations. Confidence intervals use 10,000 bootstrap resamples, and $p$-values are exact two-sided McNemar tests. Public closed-API anchors on the same 2,785-case suite are \texttt{Claude Opus 4.7} at 0.709, ScreamingFace live Rank~2 at 0.7257, and Rank~1 at 0.7537.}
+\label{tab:chembench_2785}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\textbf{Model / Recipe} & \textbf{Score $\uparrow$} & \textbf{Solved} & \textbf{95\% CI} & \textbf{\answertag{}} & \textbf{Paired McNemar Comparison / Notes} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Panel A: Vectaix C1 local models and heterogeneous Fusion recipes}} \\
+\midrule
+\textbf{Vectaix C1 Fusion Adjudicator} & \textbf{0.5867} & \textbf{1,634} & $[0.5688, 0.6047]$ & 99.57\% & $+10.88$\,pp vs.\ 9B-nt, $p=1.79{\times}10^{-28}$; $+3.55$\,pp vs.\ Pro \\
+\textbf{Vectaix C1 Fusion Vote} & \textbf{0.5846} & \textbf{1,628} & $[0.5666, 0.6025]$ & \textbf{100.00\%} & $+10.66$\,pp vs.\ 9B-nt, $p=6.80{\times}10^{-29}$; $+3.34$\,pp vs.\ Pro \\
+Vectaix C1 Fusion Decision-WVote & 0.5698 & 1,587 & $[0.5515, 0.5878]$ & \textbf{100.00\%} & $+1.87$\,pp vs.\ Pro Solo, $p=3.20{\times}10^{-2}$ \\
+Vectaix C1 Fusion Decision-BoN & 0.5619 & 1,565 & $[0.5436, 0.5799]$ & 98.78\% & $+1.08$\,pp vs.\ Pro Solo, $p=0.253$ \\
+\textbf{Vectaix C1 Pro Solo}, 8.95B & \textbf{0.5512} & \textbf{1,535} & $[0.5325, 0.5698]$ & 99.82\% & $+7.32$\,pp vs.\ 9B-nt, $p=2.84{\times}10^{-14}$; $+45.24$\,pp vs.\ ChemDFM \\
+\textbf{Vectaix C1 Solo}, 4.21B & \textbf{0.5454} & \textbf{1,519} & $[0.5268, 0.5634]$ & 96.77\% & $+6.39$\,pp vs.\ 4B-nt, $p=1.57{\times}10^{-10}$; $-0.57$\,pp vs.\ Pro \\
+Vectaix C1 Lite Solo, 0.75B & 0.0144 & 40 & $[0.0101, 0.0187]$ & 3.55\% & 92.1\% \texttt{\textbackslash boxed\{\}} lock-in; see Section~\ref{subsec:qtype_sub1b} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Panel B: Matched public $\le 10$B baselines}} \\
+\midrule
+\texttt{Qwen3.5-4B nothink}~\cite{qwen2026qwen35} & 0.4815 & 1,341 & $[0.4628, 0.4998]$ & 71.60\% & Unmodified 4B base control \\
+\texttt{Qwen3.5-9B nothink}~\cite{qwen2026qwen35} & 0.4779 & 1,331 & $[0.4596, 0.4966]$ & 68.11\% & Unmodified 9B base control \\
+\texttt{Qwen3.5-4B think}, 1,536 tok & 0.1907 & 531 & $[0.1763, 0.2054]$ & 24.20\% & $-35.48$\,pp vs.\ C1 Solo, $p=1.39{\times}10^{-239}$; truncation \\
+\texttt{Qwen3.5-9B think}, 1,536 tok & 0.1817 & 506 & $[0.1677, 0.1964]$ & 29.05\% & $-36.95$\,pp vs.\ Pro Solo, $p=5.46{\times}10^{-259}$; truncation \\
+\texttt{ChemDFM-v1.5-8B}~\cite{zhao2024chemdfm} & 0.0987 & 275 & $[0.0880, 0.1102]$ & 97.77\% & Bare-letter guesses; 2,288 items lack CoT derivation \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Panel C: Oracle upper bounds}} \\
+\midrule
+\textit{Oracle, Pro $\cup$ C1 Solo} & \textit{0.6765} & \textit{1,884} & --- & --- & \textit{365 Pro-unique and 349 C1-unique solved items} \\
+\textit{Oracle, all 7 Vectaix recipes} & \textit{0.7350} & \textit{2,047} & --- & --- & \textit{Exceeds public \texttt{Claude Opus 4.7} at 0.709} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig2_chembench_mmlupro_baselines.pdf}
+    \caption{Head-to-head evaluation against matched $\le 10$B public baselines under an identical 1,536-token budget. Panel~A reports the full 2,785-item official \texttt{inspect-chembench} suite at revision \texttt{a36d91b7eb601253} with 0 failures, where Vectaix C1 Fusion Adjudicator reaches 0.5867, improving by $+10.88$\,pp over \texttt{Qwen3.5-9B nothink} at $p=1.79\times 10^{-28}$, alongside a 7-recipe Oracle of 0.7350. Panel~B reports the external out-of-distribution \texttt{TIGER-Lab/MMLU-Pro Chemistry} suite across 1,132 ten-option problems, where Vectaix C1 Fusion Vote reaches 0.7420, beating Pro Solo by $+7.07$\,pp at $p=1.66\times 10^{-13}$ and \texttt{Qwen3.5-9B nothink} by $+8.30$\,pp at $p=6.00\times 10^{-10}$, with a 5-member panel Oracle of 0.8772. Error bars indicate 10,000-resample bootstrap 95\% confidence intervals.}
+    \label{fig:baselines_main}
+\end{figure}
+
+% =============================================================================
+\subsection{External Out-of-Distribution Evaluation on \texttt{MMLU-Pro Chemistry}}
+\label{subsec:exp_mmlupro}
+
+To test whether Vectaix C1's reasoning compression and heterogeneous Fusion generalize outside ChemBench's prompt distribution, we evaluate all 10 models and recipes on the full 1,132-item \path{TIGER-Lab/MMLU-Pro} Chemistry benchmark~\cite{wang2024mmlupro}. This suite expands multiple-choice problems to 10 distractors requiring multi-step physical, organic, and analytical derivations, with complete results reported in Table~\ref{tab:mmlupro_1132} and Figure~\ref{fig:baselines_main}.
+
+\begin{table}[t]
+\centering
+\caption{External out-of-distribution \texttt{TIGER-Lab/MMLU-Pro Chemistry} evaluation across $N=1{,}132$ ten-option problems under a matched 1,536-token budget in BF16 inference. Mean token counts for Fusion recipes sum all 5 panel trajectories to $1{,}687.7 \approx 1{,}688$ tokens, or $1.47\times$ a single \texttt{Qwen3.5-9B nothink} call; ``+V'' denotes an additional single-forward verifier pass.}
+\label{tab:mmlupro_1132}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+\textbf{Model / Recipe} & \textbf{Acc $\uparrow$} & \textbf{Solved} & \textbf{95\% CI} & \textbf{Tok} & \textbf{Trunc.} & \textbf{Exact Two-Sided McNemar / Notes} \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel A: Vectaix C1 local models and heterogeneous Fusion recipes}} \\
+\midrule
+\textbf{Vectaix C1 Fusion Vote} & \textbf{0.7420} & \textbf{840} & $[0.7155, 0.7668]$ & 1,688 & 0.11\% & $+7.07$\,pp vs.\ Pro, $p=1.66{\times}10^{-13}$; $+8.30$\,pp vs.\ 9B-nt \\
+\textbf{Vectaix C1 Decision-WVote} & \textbf{0.7332} & \textbf{830} & $[0.7076, 0.7588]$ & 1,688+V & 0.11\% & $+6.18$\,pp vs.\ Pro Solo, $p=4.81{\times}10^{-7}$ \\
+Vectaix C1 Decision-BoN & 0.6996 & 792 & $[0.6731, 0.7261]$ & 1,688+V & 0.11\% & $+2.83$\,pp vs.\ Pro Solo \\
+\textbf{Vectaix C1 Pro Solo}, 8.95B & 0.6714 & 760 & $[0.6449, 0.6979]$ & \textbf{352.1} & \textbf{0.35\%} & $+1.24$\,pp vs.\ 9B-nt, $p=0.431$; $3.3\times$ fewer tok \\
+\textbf{Vectaix C1 Solo}, 4.21B & 0.6502 & 736 & $[0.6219, 0.6767]$ & \textbf{324.1} & \textbf{0.09\%} & $-2.12$\,pp vs.\ 4B-nt, $p=0.169$; $3.5\times$ fewer tok \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel B: Matched public $\le 10$B baselines}} \\
+\midrule
+\texttt{Qwen3.5-4B nothink} & 0.6714 & 760 & $[0.6440, 0.6988]$ & 1,124.9 & 34.19\% & Base 4B: 95.0\% untruncated, 13.4\% truncated \\
+\texttt{Qwen3.5-9B nothink} & 0.6590 & 746 & $[0.6316, 0.6864]$ & 1,151.2 & 36.40\% & Base 9B: 96.1\% untruncated, 13.1\% truncated \\
+\texttt{Qwen3.5-4B think} & 0.2058 & 233 & $[0.1829, 0.2297]$ & 1,526.4 & 96.82\% & $-44.43$\,pp vs.\ C1 Solo, $p=2.18{\times}10^{-110}$ \\
+\texttt{ChemDFM-v1.5-8B} & 0.1926 & 218 & $[0.1696, 0.2155]$ & 15.7 & 0.09\% & $-54.95$\,pp vs.\ Vote, $p=6.13{\times}10^{-147}$ \\
+\texttt{Qwen3.5-9B think} & 0.1899 & 215 & $[0.1670, 0.2138]$ & 1,530.6 & 98.41\% & $-55.21$\,pp vs.\ Vote, $p=8.28{\times}10^{-156}$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel C: Panel oracle upper bound}} \\
+\midrule
+\textit{5-Member Panel Oracle} & \textit{0.8772} & \textit{993} & $[0.8578, 0.8958]$ & --- & --- & \textit{High-density OOD chemical reasoning capacity} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Vectaix C1 Fusion Vote reaches 0.7420 across 840 solved items with a 95\% bootstrap interval of $[0.7155, 0.7668]$, exceeding Pro Solo at 0.6714 by $+7.07$\,pp across 102 wins and 22 losses, $p = 1.66 \times 10^{-13}$. It likewise surpasses \texttt{Qwen3.5-9B nothink} at 0.6590 by $+8.30$\,pp across 163 wins and 69 losses, $p = 6.00 \times 10^{-10}$, \path{ChemDFM-v1.5-8B} by $+54.95$\,pp at $p = 6.13 \times 10^{-147}$, and \texttt{Qwen3.5-9B think} by $+55.21$\,pp at $p = 8.28 \times 10^{-156}$. Fusion Decision-WVote follows closely at 0.7332, gaining $+6.18$\,pp over Pro Solo at $p = 4.81 \times 10^{-7}$, while the 5-member Panel Oracle reaches 0.8772 across 993 solved items.
+
+In the spirit of transparent empirical reporting, Table~\ref{tab:mmlupro_1132} also surfaces a clear nuance in single-pass OOD accuracy. The 4.21B Vectaix C1 Solo at 0.6502 trails \texttt{Qwen3.5-4B nothink} at 0.6714 by a statistically non-significant $-2.12$\,pp, $p = 0.169$, whereas the 8.95B Vectaix C1 Pro Solo at 0.6714 leads \texttt{Qwen3.5-9B nothink} at 0.6590 by a non-significant $+1.24$\,pp, $p = 0.431$. However, Vectaix C1 achieves these single-pass scores using $3.3\times$ to $3.5\times$ fewer tokens, averaging 324.1 to 352.1 tokens versus 1,124.9 to 1,151.2 for the base controls, with near-zero truncation of 0.09\% to 0.35\% versus 34.19\% to 36.40\%. This token compression enables the full 5-member heterogeneous Fusion panel to operate at $1.47\times$ the token footprint of a single base 9B call while delivering a decisive $+8.30$\,pp OOD advantage, analyzed mechanistically in Section~\ref{subsec:token_budget}.
+
+% =============================================================================
+\subsection{Frozen \texorpdfstring{$\le 10$B}{<=10B} Bilingual Chemistry, Anti-Forgetting, and Cross-Scale Suite}
+\label{subsec:exp_frozen}
+
+Table~\ref{tab:frozen_rivals} benchmarks Vectaix C1 Pro and Vectaix C1 Pro paired with Vectaix C1 Decision against four representative open-weight $\le 10$B models---\path{ChemDFM-v1.5-8B}~\cite{zhao2024chemdfm}, \path{DeepSeek-R1-Distill-Qwen-7B}~\cite{deepseek2025r1}, \path{Qwen3-8B}~\cite{qwen2025qwen3}, and \path{Qwen3.5-9B}~\cite{qwen2026qwen35}---on our frozen bilingual chemistry and anti-forgetting suite. Table~\ref{tab:scaling_control} complements this head-to-head comparison with the three-scale specialization ladder from Lite at 0.75B through C1 at 4.21B to Pro at 8.95B, contrasted against our 100\% from-scratch 1.01B Vectaix C1 Exp control.
+
+\begin{table}[t]
+\centering
+\caption{Frozen $\le 10$B bilingual chemistry and anti-forgetting head-to-head suite on identical RTX PRO 6000 Blackwell hardware and frozen evaluation code. For thinking benchmarks in Panel~B, public peers report strict \texttt{\textbackslash boxed\{\}} / relaxed extraction accuracy using the higher score across 640- and 2,048-token budgets, whereas Pro + Decision reports 8-sample weighted voting. Superscripts denote additional audited checkpoints and breakdowns: $^*$Stage-1 CPT achieves 0.5597 \texttt{bits/byte}, 76.49\% ChemBench-SC, and 66.8\% tmQMg gap ranking; $^\dagger$ChemBench Analytical includes 9/11 on XRD crystallography and 11/17 on molecular structure, representing $3\times$--$8\times$ all public $\le 10$B peers; $^\ddagger$Stage-2 SFT and \texttt{evaluate\_decision} greedy batching reach 69.0\% on MMLU College CoT and 90.5\% on C-Eval CoT; $^\mathsection$with Vectaix C1 Decision selective gating, Pro reaches 83.3\% at 60\% coverage on MMLU College CoT, 100\% at 70\% and 80\% coverage on C-Eval High-School and College Chemistry, and 90.8\% at 60\% coverage across all 163 MCQs, a $+13.5$\,pp gain over 77.3\% full coverage.}
+\label{tab:frozen_rivals}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Benchmark / Metric} & \makecell[r]{\texttt{ChemDFM}\\\texttt{v1.5-8B}} & \makecell[r]{\texttt{DeepSeek-R1}\\\texttt{Distill-7B}} & \makecell[r]{\texttt{Qwen3}\\\texttt{8B}} & \makecell[r]{\texttt{Qwen3.5}\\\texttt{9B}} & \makecell[r]{\textbf{Vectaix C1}\\\textbf{Pro}, 8.95B} & \makecell[r]{\textbf{Pro +}\\\textbf{Decision}} \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel A: Chemistry language modeling, zero-shot benchmarks, and anti-forgetting}} \\
+\midrule
+531-Passage Chem \texttt{bits/byte} $\downarrow$ & 1.1818 & 1.0905 & 0.9128 & 0.7763 & \textbf{0.6233}\,$^*$ & --- \\
+ChemBench-SC 0-shot, 770 items $\uparrow$ & 60.91\% & 48.96\% & 66.62\% & \textbf{76.62\%} & 75.06\%\,$^*$ & --- \\
+\textbf{ChemBench Analytical}, 78 items $\uparrow$ & 10.3\% & 0.0\% & 7.7\% & 3.8\% & \textbf{30.8\%}\,$^\dagger$ & --- \\
+MMLU College / HS Chem 0-shot $\uparrow$ & 44.0 / 56.7\% & 45.0 / 54.7\% & 55.0 / 73.9\% & 59.0 / 76.4\% & \textbf{60.0 / 78.3\%} & --- \\
+CMMLU HS Chem 0-shot, 132 items $\uparrow$ & 65.91\% & 45.45\% & 75.00\% & \textbf{86.36\%} & 84.85\% & --- \\
+ARC-Challenge 0-shot, anti-forget $\uparrow$ & 85.15\% & 69.03\% & 91.30\% & \textbf{95.14\%} & 94.45\% & --- \\
+QM9 / tmQMg Gap Ranking $\uparrow$ & 53.8 / 50.0\% & 39.6 / 42.2\% & 44.9 / 56.3\% & 49.2 / 54.1\% & 52.4 / 48.8\%\,$^*$ & --- \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel B: Thinking-mode quantitative and bilingual CoT reasoning}} \\
+\midrule
+\textbf{Thinking \texttt{quant\_130}}, str / rel $\uparrow$ & 8.5 / 17.7\% & 46.2 / 55.4\% & 15.4 / 30.0\% & 14.6 / 46.9\% & \textbf{98.5\%} & \textbf{100.0\%} \\
+\textbf{Thinking MMLU Col.\ CoT}, 100 items $\uparrow$ & 19 / 37\% & 41 / 48\% & 42 / 49\% & 32 / 46\% & \textbf{66.0\%}\,$^\ddagger$ & \textbf{69.0\%}\,$^\mathsection$ \\
+\textbf{Thinking C-Eval Chem CoT}, 63 items $\uparrow$ & 17.5 / 44.4\% & 44.4 / 47.6\% & 44.4 / 46.0\% & 63.5 / 68.3\% & \textbf{87.3\%} & \textbf{90.5\%}\,$^\mathsection$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Cross-scale specialization ladder from 0.75B to 4.21B and 8.95B versus the 100\% from-scratch 1.01B Vectaix C1 Exp control on identical frozen benchmarks. All four checkpoints are BF16 final releases. On ChemBench Analytical, solved counts are 2, 4, 17, and 24 out of 78; on \texttt{quant\_130}, strict counts are 0, 117, 128, and 128 out of 130; on C-Eval Chem CoT, solved counts are 12, 34, 52, and 55 out of 63; and Vectaix C1 Pro reaches 69.0\% on MMLU College CoT at Stage-2 SFT.}
+\label{tab:scaling_control}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Frozen Benchmark} & \makecell[r]{\textbf{C1 Exp}, 1.01B\\\textit{From-Scratch}} & \makecell[r]{\textbf{C1 Lite}, 0.75B\\\textit{Base-Spec.}} & \makecell[r]{\textbf{C1}, 4.21B\\\textit{Base-Spec.}} & \makecell[r]{\textbf{C1 Pro}, 8.95B\\\textit{Base-Spec.}} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Panel A: Language modeling, zero-shot MCQ, and molecular gap ranking}} \\
+\midrule
+531-Passage Chem \texttt{bits/byte}, CPT / Final $\downarrow$ & 1.0710 / 1.4232 & 0.6041 / 0.7304 & \textbf{0.5385} / 0.6437 & 0.5597 / \textbf{0.6233} \\
+ChemBench-SC 0-shot, 770 items $\uparrow$ & 25.45\% & 54.42\% & 71.82\% & \textbf{75.06\%} \\
+MMLU College / HS Chem 0-shot $\uparrow$ & 20.0 / 27.6\% & 45.0 / 54.7\% & 60.0 / 76.4\% & \textbf{60.0 / 78.3\%} \\
+ARC-Challenge 0-shot, anti-forget $\uparrow$ & 24.15\% & 70.48\% & 92.15\% & \textbf{94.45\%} \\
+QM9 / tmQMg Peak Ranking $\uparrow$ & 60.64 / 51.76\% & 43.75 / 48.44\% & \textbf{65.92} / 52.93\% & 59.38 / \textbf{66.80\%} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Panel B: Analytical generation and thinking-mode reasoning}} \\
+\midrule
+ChemBench Analytical Gen., 78 items $\uparrow$ & 2.6\% & 5.1\% & 21.8\% & \textbf{30.8\%} \\
+Thinking \texttt{quant\_130}, strict $\uparrow$ & 0.0\% & 90.0\% & \textbf{98.5\%} & \textbf{98.5\%} \\
+Thinking MMLU College CoT, 100 items $\uparrow$ & 15.0\% & 46.0\% & \textbf{70.0\%} & 66.0\% \\
+Thinking C-Eval Chem CoT, 63 items $\uparrow$ & 19.0\% & 54.0\% & 82.5\% & \textbf{87.3\%} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{Key takeaways from the frozen suite}
+First, Vectaix C1 Pro lowers held-out chemistry modeling loss to 0.6233\,\texttt{bits/byte}, reaching 0.5597 after Stage-1 CPT and outperforming \texttt{Qwen3.5-9B} at 0.7763, \texttt{Qwen3-8B} at 0.9128, \texttt{DeepSeek-R1-Distill-Qwen-7B} at 1.0905, and \texttt{ChemDFM-v1.5-8B} at 1.1818. At the same time, it preserves 94.45\% zero-shot accuracy on ARC-Challenge, within 0.69\,pp of the unmodified 9B backbone, indicating near-zero catastrophic forgetting. Second, on generative reasoning and analytical synthesis, the margins are decisive: Vectaix C1 Pro solves 24 of 78 items, or 30.8\%, on ChemBench Analytical Generation---$3\times$ to $8\times$ the rate of every public $\le 10$B baseline, which range from 0.0\% to 10.3\% across 0 to 8 solved items---driven by 9 of 11 on XRD crystallography and 11 of 17 on molecular structure elucidation. It further achieves 98.5\% strict accuracy on \texttt{quant\_130}, rising to 100.0\% or 130 of 130 with Vectaix C1 Decision, alongside 66.0\% to 69.0\% on MMLU College Chemistry CoT and 87.3\% to 90.5\% on C-Eval Chemistry CoT. Third, we explicitly report two non-monotonic metrics: zero-shot log-likelihood accuracy on ChemBench-SC dips slightly from 76.49\% after CPT to 75.06\% after final GRPO versus 76.62\% for \texttt{Qwen3.5-9B}, and bare-likelihood tmQMg ranking peaks at 66.80\% after CPT before retreating to 48.8\% after chat-template SFT and GRPO. Both shifts reflect an expected redistribution of probability mass from raw continuation likelihood onto structured \thinktag{} reasoning.
+
+\paragraph{From-scratch paradigm control}
+Table~\ref{tab:scaling_control} quantifies the data-efficiency boundary between training from random weights and specializing a modern open backbone. Trained from scratch on 5.244B tokens, roughly 5.2 tokens per parameter, and followed by identical Hybrid-Thinking SFT and GRPO, the 1.01B Vectaix C1 Exp achieves strong domain compression at 1.0710\,\texttt{bits/byte} for its base checkpoint versus 1.6396 for \texttt{Pythia-1B}, together with 60.64\% peak QM9 isomer ranking. Subsequent GRPO lifts its MMLU College CoT from 7.0\% to 15.0\% and unlocks Chinese C-Eval CoT from 0\% to 19.0\%. Nevertheless, under identical chemistry data, the smaller 0.75B Vectaix C1 Lite beats 1.01B from-scratch pretraining by $+28.97$\,pp on ChemBench-SC at 54.42\% versus 25.45\%, by $+31.0$\,pp on MMLU College CoT at 46.0\% versus 15.0\%, and by $+90.0$\,pp on \texttt{quant\_130} at 90.0\% versus 0.0\%. Full-parameter specialization of a strong general backbone is therefore orders of magnitude more compute-efficient than from-scratch pretraining at sub-10B scales.

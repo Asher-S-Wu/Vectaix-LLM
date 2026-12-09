@@ -1,0 +1,119 @@
+\section{Mechanistic Ablations, Token-Budget Law, and Gurobi MILP Cascade}
+\label{sec:ablations}
+
+Having established the headline benchmark gains in Section~\ref{sec:experiments}, we isolate the four underlying mechanisms that drive Vectaix C1's performance. Section~\ref{subsec:token_budget} analyzes the token-budget truncation collapse of unmodified reasoning models and shows how four-stage specialization turns concise thinking into a test-time compute multiplier. Section~\ref{subsec:agreement_milp} establishes the cross-benchmark Agreement Law and exact 5-fold out-of-fold Gurobi 14.0.0 MILP Pareto frontiers. Section~\ref{subsec:qtype_sub1b} resolves open-numeric versus MCQ verifier behavior and documents the sub-1B format-migration boundary. Finally, Section~\ref{subsec:selective} evaluates full-scale cross-benchmark selective prediction.
+
+% =============================================================================
+\subsection{Token-Budget Truncation Collapse and Test-Time Compute Multiplication}
+\label{subsec:token_budget}
+
+A central question raised by Tables~\ref{tab:chembench_2785} and~\ref{tab:mmlupro_1132} is why unmodified \texttt{Qwen3.5-4B think} and \texttt{Qwen3.5-9B think} models collapse to 0.18--0.21 accuracy on both \texttt{inspect-chembench} and \texttt{MMLU-Pro Chemistry} under a 1,536-token cap, whereas Vectaix C1 models running in thinking mode remain at 0.55--0.67 solo and 0.59--0.74 under Fusion. Per-item token diagnostics across all 1,132 items of \texttt{MMLU-Pro Chemistry}, plotted in Figure~\ref{fig:token_budget}, uncover three distinct regimes:
+
+\begin{enumerate}
+    \item \textbf{Catastrophic verbosity-induced truncation in base thinking models.} Unmodified \texttt{Qwen3.5-4B think} and \texttt{Qwen3.5-9B think} average 1,526.4 and 1,530.6 generated tokens with medians of 1,536.0, hitting the budget wall on 96.82\% or 1,096 of 1,132 items and 98.41\% or 1,114 of 1,132 items before closing \closethinktag{}. Tellingly, on the small untruncated subsets of 36 and 18 items, their accuracy is 97.22\% and 100.0\%, plummeting to 18.07\% and 17.68\% once truncated. The collapse therefore reflects runaway chain-of-thought verbosity rather than a deficit of chemical knowledge. Even in \texttt{nothink} mode, base \texttt{Qwen3.5-4B} and \texttt{Qwen3.5-9B} average 1,124.9 and 1,151.2 tokens and truncate on 34.19\% or 387 items and 36.40\% or 412 items, where accuracy plunges from 95.03\% and 96.11\% when untruncated to 13.44\% and 13.11\% when truncated.
+    \item \textbf{Under-thinking collapse in bare-guess specialists.} At the opposite extreme, \path{ChemDFM-v1.5-8B}~\cite{zhao2024chemdfm} averages only 15.7 tokens with a median of 9.0, 0.09\% truncation, and 99.56\% strict \answertag{} compliance on \path{MMLU-Pro Chemistry}, emitting immediate single-letter guesses without intermediate equations for 0.1926 accuracy. Our \path{inspect-chembench} audit uncovers the same failure mode: 2,288 of 2,785 outputs place a bare letter inside \answertag{} without derivation, yielding 0.0987 accuracy.
+    \item \textbf{Concise chemistry reasoning as a test-time compute multiplier.} Four-stage chemistry specialization combining CPT, Hybrid-Thinking SFT, and verifiable GRPO under tight KL regularization teaches the 4.21B Vectaix C1 and 8.95B Vectaix C1 Pro to complete full multi-step stoichiometric, thermodynamic, and mechanistic derivations in 324.1 and 352.1 mean tokens, with medians of 314.0 and 340.0. This delivers $4.3\times$ to $4.7\times$ compression relative to base thinking models and $3.3\times$ to $3.5\times$ compression relative to base \texttt{nothink} models, cutting truncation to 0.09\% or 1 of 1,132 items for C1 and 0.35\% or 4 of 1,132 items for Pro. Consequently, the entire 5-member heterogeneous Fusion panel---comprising \texttt{pro-greedy} at 352.1, \texttt{pro-s1} at 341.0, \texttt{pro-s2} at 340.8, \texttt{c1-greedy} at 324.1, and \texttt{c1-s1} at 329.7---sums to just 1,687.7 tokens. That combined budget is only $1.47\times$ the token output of a single verbose \texttt{Qwen3.5-9B nothink} pass at 1,151.2 tokens, yet outperforms it by $+8.30$\,pp at $p = 6.00 \times 10^{-10}$ on OOD \texttt{MMLU-Pro Chemistry} and by $+10.66$\,pp at $p = 6.80 \times 10^{-29}$ on \texttt{inspect-chembench}.
+\end{enumerate}
+
+Taken together, these measurements establish a token-budget law of test-time compute: under fixed latency or token ceilings, compressing domain reasoning traces through four-stage specialization converts wasted single-pass verbosity into parallel multi-model exploration~\cite{snell2024testtime,wang2023selfconsistency}. Running five concise, heterogeneous 4B and 9B trajectories within 1,688 combined tokens strictly dominates a single verbose 9B base pass of 1,151 tokens on both in-domain ChemBench and external OOD \texttt{MMLU-Pro Chemistry}.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig3_token_budget_ood_cascade.pdf}
+    \caption{Mechanistic evidence of token-budget truncation collapse and OOD cascade generalization on \texttt{MMLU-Pro Chemistry} across $N=1{,}132$ items. Panel~A plots mean generated tokens against accuracy and the 1,536-token truncation rate: base thinking models truncate 96.8\%--98.4\% of items and collapse to roughly 0.19--0.21, whereas Vectaix C1 averages 324--352 tokens with under 0.4\% truncation, allowing a 5-member Fusion panel at 1,688 combined tokens to fit within $1.47\times$ a single \texttt{Qwen3.5-9B nothink} call. Panel~B plots the 5-fold OOF Gurobi 14.0.0 MILP Pareto frontier alongside the zero-training Agreement Exit at $5.15\times$ cost, achieving a $-38.7\%$ compute reduction at 0.7394 accuracy.}
+    \label{fig:token_budget}
+\end{figure}
+
+% =============================================================================
+\subsection{Cross-Benchmark Agreement Law and Gurobi 14.0 MILP Pareto Frontier}
+\label{subsec:agreement_milp}
+
+Stratifying every query by whether the fast 4.21B C1 Solo and flagship 8.95B Pro Solo greedy passes produce the same normalized answer reveals a consistent cross-benchmark regularity that we term the Cross-Benchmark Agreement Law, summarized in Panel~A of Table~\ref{tab:gurobi_pareto}:
+
+\begin{itemize}
+    \item On the 2,785-item \texttt{inspect-chembench} suite, C1-4B and Pro-9B agree on 55.76\% or 1,553 of 2,785 problems, where accuracy is already 70.64\% and escalating to full Adjudicator yields 69.99\%, offering zero benefit to additional compute. On the remaining 44.24\% or 1,232 disagreement problems, Pro Solo drops to 35.55\% and C1 Solo to 34.25\%, whereas Fusion Vote jumps to 43.02\% and Fusion Adjudicator surges by $+8.85$\,pp to 44.40\%.
+    \item On external OOD \texttt{MMLU-Pro Chemistry} across 1,132 items, the regularity sharpens further: C1-4B and Pro-9B agree on 61.66\% or 698 of 1,132 items at 88.40\% accuracy, compared with 88.83\% for full 5-member Vote. On the 38.34\% or 434 disagreement items, Pro Solo falls to 32.95\% and C1 Solo to 27.42\%, whereas 5-member Fusion Vote rises by $+17.74$\,pp to 50.69\% across 99 wins and 22 losses, exact McNemar $p = 7.41 \times 10^{-13}$. A zero-training disagreement-exit rule---returning immediately when $\hat{a}_{\text{C1}} = \hat{a}_{\text{Pro}}$ and escalating to 5-member Vote only upon disagreement---therefore cuts inference compute by $-38.7\%$, from $8.39\times$ down to $5.15\times$ C1-equivalent passes, while retaining 0.7394 accuracy within 0.27\,pp of full unconstrained Fusion at 0.7420.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Cross-Benchmark Agreement Law and strict 5-fold OOF Gurobi 14.0.0 MILP causal cascade Pareto frontier across \texttt{inspect-chembench} with $N=2{,}785$ items and external OOD \texttt{MMLU-Pro Chemistry} with $N=1{,}132$ items. Relative cost is normalized to one greedy 4.21B Vectaix C1 pass at $1.00\times$; standalone Pro-9B costs $2.13\times$, full Adjudicator costs $11.01\times$, and full OOD 5-member Vote costs $8.39\times$.}
+\label{tab:gurobi_pareto}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textit{Panel A: Cross-Benchmark Agreement Law partitioning C1-4B and Pro-9B greedy outputs}} \\
+\midrule
+\textbf{Benchmark} & \textbf{Partition} & \textbf{Share / $n$} & \textbf{C1-4B} & \textbf{Pro-9B} & \textbf{Best Fusion} & \textbf{Disagreement Gain / Effect} \\
+\midrule
+\texttt{inspect-chembench} & Agree, $\hat{a}_{\text{C1}}=\hat{a}_{\text{Pro}}$ & 55.76\% / 1,553 & 70.64\% & 70.64\% & 69.99\%, Adj & Early exit: zero loss \\
+$N=2{,}785$ & Disagree, $\hat{a}_{\text{C1}}\neq\hat{a}_{\text{Pro}}$ & 44.24\% / 1,232 & 34.25\% & 35.55\% & \textbf{44.40\%}, Adj & $+8.85$\,pp vs.\ Pro \\
+\texttt{MMLU-Pro Chem} & Agree, $\hat{a}_{\text{C1}}=\hat{a}_{\text{Pro}}$ & 61.66\% / 698 & 88.40\% & 88.40\% & 88.83\%, Vote & Early exit: $-38.7\%$ cost \\
+$N=1{,}132$, OOD & Disagree, $\hat{a}_{\text{C1}}\neq\hat{a}_{\text{Pro}}$ & 38.34\% / 434 & 27.42\% & 32.95\% & \textbf{50.69\%}, Vote & $+17.74$\,pp, $p=7.41{\times}10^{-13}$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel B: Gurobi 14.0.0 MILP 5-fold OOF causal cascade versus heuristic and matched-cost random routing}} \\
+\midrule
+\textbf{Benchmark} & \textbf{Operating Point} & \textbf{Real.\ Cost} & \textbf{Gurobi OOF} & \textbf{Heuristic} & \textbf{Random} & \textbf{Compute Saving / Gain} \\
+\midrule
+\texttt{inspect-chembench} & Budget $B=1.2\times$ & $1.17\times$ & \textbf{0.5609} & 0.5461 & 0.5463 & $+1.48$\,pp vs.\ Heur; $-89\%$ vs.\ Adj \\
+2-Stage Causal & \textbf{Budget $B=2.0\times$} & \textbf{$1.97\times$} & \textbf{0.5752} & 0.5601 & 0.5504 & $+2.40$\,pp vs.\ Pro at $2.13\times$, $-7.5\%$ cost \\
+$N=2{,}785$ & Budget $B=3.0\times$ & $2.96\times$ & \textbf{0.5813} & 0.5655 & 0.5553 & $+1.58$\,pp vs.\ Heur; $3.7\times$ faster \\
+ & \textbf{Budget $B=4.0\times$} & \textbf{$3.82\times$} & \textbf{0.5835} & 0.5724 & 0.5595 & $2.9\times$ cheaper than $11.01\times$ Adj \\
+ & Budget $B=7.5\times$ & $6.92\times$ & \textbf{0.5864} & 0.5817 & 0.5749 & $-37.1\%$ cost vs.\ full Adj \\
+ & Budget $B=9.0\times$ & $8.65\times$ & \textbf{0.5867} & 0.5853 & 0.5834 & Matches full Adj at $-21.4\%$ cost \\
+\midrule
+\texttt{MMLU-Pro Chem} & Budget $B=4.0\times$ & $3.99\times$ & \textbf{0.7164} & 0.7102 & 0.6828 & $-52.4\%$ cost; $+3.36$\,pp vs.\ Rand \\
+OOD Cascade & Zero-ML Agree Exit & $5.15\times$ & \textbf{0.7394} & --- & --- & $-38.7\%$ cost, $-0.27$\,pp vs.\ full \\
+$N=1{,}132$ & Budget $B=6.0\times$ & $5.99\times$ & \textbf{0.7403} & 0.7403 & 0.7096 & $-28.6\%$ cost, $-0.17$\,pp vs.\ full \\
+ & Full 5-Member Vote & $8.39\times$ & \textbf{0.7420} & 0.7420 & 0.7420 & Full reference ceiling \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{Gurobi 14.0.0 two-stage causal MILP dominance}
+Panel~B of Table~\ref{tab:gurobi_pareto} and Figure~\ref{fig:pareto_selective} present the full 5-fold OOF accuracy--compute Pareto frontier of the linearized 2-stage causal MILP defined in Equations~\eqref{eq:milp_obj}--\eqref{eq:milp_binary}. On \texttt{inspect-chembench}, at a realized average cost of $1.97\times$ C1---7.5\% cheaper than running standalone Pro-9B at $2.13\times$---the Gurobi router attains 0.5752 across 1,602 solved items with a 95\% confidence interval of $[0.5569, 0.5935]$. It beats standalone Pro Solo by $+2.40$\,pp, single-threshold confidence routing at 0.5601 by $+1.51$\,pp, and matched-cost random escalation at 0.5504 by $+2.48$\,pp. At $3.82\times$, Gurobi reaches 0.5835 across 1,625 solved items with a confidence interval of $[0.5652, 0.6014]$, delivering $2.9\times$ compute savings relative to full Adjudicator at $11.01\times$ and 0.5867. At $8.65\times$, it matches full Adjudicator at 0.5867 while trimming 21.4\% of compute. On OOD \texttt{MMLU-Pro Chemistry}, shown in Figure~\ref{fig:token_budget}, Gurobi reaches 0.7164 at $3.99\times$, saving 52.4\% compute and beating random escalation by $+3.36$\,pp, and reaches 0.7403 at $5.99\times$, saving 28.6\% compute while remaining within 0.17\,pp of full Vote.
+
+\paragraph{Transparent null result for unconstrained full-budget meta-fusion}
+We also tested an unconstrained full-budget Gurobi meta-selector, Experiment~C1, trained via 5-fold OOF cross-validation to select among C1 Solo, Pro Solo, Fusion Vote, and Fusion Adjudicator using all observable consensus and Decision features once all five members have already executed. Although this selector reaches 0.5889 across 1,640 solved items with a 95\% confidence interval of $[0.5709, 0.6068]$ and beats Pro Solo by $+3.77$\,pp at $p = 4.46 \times 10^{-6}$, its $+0.22$\,pp edge over static Fusion Adjudicator at 0.5867 is not statistically significant across 58 wins and 52 losses, McNemar $p = 0.634$. We report this null gain explicitly: Gurobi's rigorous contribution lies in budget-constrained causal cascade allocation in Section~\ref{subsec:agreement_milp} and risk-controlled selective abstention in Section~\ref{subsec:selective}, rather than unconstrained post-hoc reranking.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig4_pareto_selective_2785.pdf}
+    \caption{Exact Gurobi 14.0.0 MILP causal Pareto frontier and cross-benchmark selective prediction. Panel~A plots the strict 5-fold OOF accuracy--compute frontier on \texttt{inspect-chembench} across $N=2{,}785$ items: the Gurobi 2-stage causal MILP outperforms confidence-threshold heuristics and matched-cost random escalation at every budget, reaching 0.5752 at $1.97\times$ C1, cheaper than standalone Pro-9B, and 0.5835 at $3.82\times$, which is $2.9\times$ cheaper than full Adjudicator. Panel~B shows full-scale selective prediction risk--coverage curves across \texttt{inspect-chembench}, lowering AURC from 0.2790 to 0.2313 with 76.58\% accuracy at 50\% coverage, and external OOD \texttt{MMLU-Pro Chemistry}, lowering AURC from 0.2580 to 0.0874 with 94.88\% accuracy at 50\% coverage.}
+    \label{fig:pareto_selective}
+\end{figure}
+
+% =============================================================================
+\subsection{Question-Type Stratification and the Sub-1B Format-Migration Boundary}
+\label{subsec:qtype_sub1b}
+
+\paragraph{Resolving the verifier paradox on open-numeric problems}
+In Table~\ref{tab:chembench_2785}, Decision-BoN at 0.5619 and Decision-WVote at 0.5698 trailed unweighted Fusion Vote at 0.5846 on the full 2,785-item aggregate. Stratifying \texttt{inspect-chembench} by prompt structure into 2,542 multiple-choice items, or 91.3\%, versus 243 open-ended numeric items, or 8.7\%, exposes the exact mechanism in Figure~\ref{fig:scaling_qtype}:
+\begin{itemize}
+    \item On the 2,542 multiple-choice items, answers collapse cleanly onto discrete option sets, making unweighted consensus ideal: Pro Solo reaches 55.11\% and C1 Solo 54.09\%, followed by Decision-BoN at 55.27\%, Decision-WVote at 56.25\%, Fusion Adjudicator at 57.67\%---up $+2.56$\,pp over Pro Solo at $p = 4.59 \times 10^{-3}$---and Fusion Vote leading at 58.06\% against a 73.05\% Oracle.
+    \item On the 243 open-ended numeric items, where rounding, unit conversions, and multi-step arithmetic fragment naive string voting, the ordering completely reverses: Pro Solo stands at 55.14\% and C1 Solo at 59.26\%, rising to 62.55\% for Fusion Vote, 64.61\% for Decision-WVote, 65.84\% for Decision-BoN---ahead of Vote by $+3.29$\,pp---and peaking at 69.14\% for Fusion Adjudicator. This represents a $+13.99$\,pp leap over Pro Solo at exact McNemar $p = 2.04 \times 10^{-6}$, approaching the 78.19\% Oracle. Because Vectaix C1 Decision was trained on on-policy quantitative trajectories containing subtle sign, unit-order, and arithmetic perturbations, it excels precisely where numeric precision matters most, and passing its Top-3 verified candidates to Pro for first-principles adjudication adds another $+3.30$\,pp.
+\end{itemize}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig5_scaling_and_qtype.pdf}
+    \caption{Question-type mechanistic stratification and cross-scale specialization. Panel~A breaks down \texttt{inspect-chembench} accuracy by prompt type: Fusion Vote leads on 2,542 discrete MCQs at 58.06\%, whereas on 243 open-ended numeric problems Decision-BoN at 65.84\% surpasses Vote at 62.55\% and Fusion Adjudicator reaches 69.14\%, gaining $+13.99$\,pp over Pro Solo at $p = 2.04 \times 10^{-6}$. Panel~B traces cross-scale progression from 0.75B C1 Lite to 4.21B C1 and 8.95B C1 Pro against the 1.01B from-scratch C1 Exp control across \texttt{quant\_130}, C-Eval and MMLU CoT, ChemBench Analytical out of 78 items, and 531-passage chemistry \texttt{bits/byte}.}
+    \label{fig:scaling_qtype}
+\end{figure}
+
+\paragraph{Sub-1B format-migration boundary}
+Table~\ref{tab:chembench_2785} also documents a sharp capability boundary at sub-billion scale: the 0.75B Vectaix C1 Lite scores only 0.0144 across 40 solved items on \path{inspect-chembench} despite solving 90.0\% of \texttt{quant\_130} and 54.42\% of zero-shot ChemBench-SC, as shown in Figure~\ref{fig:scaling_qtype}. Auditing all 2,785 raw completions shows that 2,564 of 2,785 outputs, or 92.1\%, retain the Stage-3 GRPO \verb|\boxed{...}| wrapper and only 3.55\% obey the 2-shot \answertag{} instruction, causing the deterministic regex scorer to assign zero regardless of chemical correctness. By contrast, 4.21B Vectaix C1 and 8.95B Vectaix C1 Pro migrate cleanly to the unseen \answertag{} format on 96.77\% and 99.82\% of items. This identifies a concrete format-override capacity boundary between 0.75B and 4.21B parameters after format-strict RLVR, indicating that sub-1B models require multi-template wrapper randomization during RL when arbitrary downstream output schemas are expected.
+
+% =============================================================================
+\subsection{Full-Scale Cross-Benchmark Selective Prediction}
+\label{subsec:selective}
+
+High-stakes chemical workflows often prefer selective abstention over silent hallucination~\cite{geifman2017selective}. Panel~B of Figure~\ref{fig:pareto_selective} evaluates risk--coverage behavior and Area Under the Risk--Coverage Curve, denoted AURC where lower is better, across all three evaluation suites:
+\begin{enumerate}
+    \item \textbf{\texttt{inspect-chembench} across $N=2{,}785$ items.} Scoring Pro Solo with single-forward C1 Decision confidence yields $\text{AURC} = 0.2790$, lifting accuracy from 55.12\% at full coverage to 60.75\% at 70\% coverage and 66.74\% at 50\% coverage. Switching to Fusion Adjudicator with consensus-only confidence lowers AURC to 0.2428 and reaches 75.79\% at 50\% coverage. Combining panel consensus with calibrated C1 Decision probabilities via 5-fold OOF logistic calibration achieves the lowest risk of $\text{AURC} = 0.2313$, a $-17.1\%$ risk reduction relative to Pro Solo, raising selective accuracy monotonically to 63.21\% at 90\% coverage, 66.97\% at 80\%, 70.34\% at 70\%, 73.61\% at 60\%, and 76.58\% at 50\% coverage.
+    \item \textbf{External OOD \texttt{MMLU-Pro Chemistry} across $N=1{,}132$ items.} Relative to the full-coverage baseline risk of $1 - 0.7420 = 0.2580$, Decision-only gating lowers AURC to 0.1487 with 84.81\% accuracy at 50\% coverage, joint calibrated OOF gating achieves $\text{AURC} = 0.0955$ with 89.27\% at 70\% and 94.35\% at 50\% coverage, and panel vote-margin gating reaches the best $\text{AURC} = 0.0874$, cutting risk by $-66.1\%$ relative to full coverage. At 80\%, 70\%, 60\%, and 50\% coverage, vote-margin gating delivers 84.88\%, 88.89\%, 92.34\%, and 94.88\% selective accuracy. Notably, while joint verifier and consensus calibration wins on mixed MCQ and numeric \texttt{inspect-chembench} at 0.2313 versus 0.2428, pure vote margin is marginally sharper on homogeneous 10-option OOD MCQ at 0.0874 versus 0.0955, confirming that cross-scale panel consensus is itself a strong OOD uncertainty signal.
+    \item \textbf{Bilingual MMLU and C-Eval MCQ suite across $N=163$ items.} On unseen bilingual exam items, single-forward Vectaix C1 Decision gating raises Vectaix C1 Pro accuracy from 77.3\% at full coverage to 85.4\% at 80\%, 89.5\% at 70\%, and 90.8\% at 60\% coverage, a $+13.5$\,pp gain. On 4.21B Vectaix C1, it raises accuracy from 71.2\% to 78.5\% at 80\% and 87.8\% at 60\% coverage, a $+16.6$\,pp gain.
+\end{enumerate}

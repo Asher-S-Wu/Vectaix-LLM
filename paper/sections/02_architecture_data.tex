@@ -1,0 +1,93 @@
+\section{Model Family Architecture and Zero-Leakage Bilingual Data Governance}
+\label{sec:arch_data}
+
+\subsection{The Vectaix C1 Five-Model Family}
+\label{subsec:model_family}
+
+The Vectaix C1 release comprises five standalone, full-parameter BF16 models designed to cover edge inference, balanced single-GPU reasoning, flagship chemistry problem solving, calibrated verification, and controlled from-scratch scaling analysis. Table~\ref{tab:model_family} summarizes the exact parameter counts, backbone architectures, functional roles, and cryptographic artifact verification across the family.
+
+\begin{table}[t]
+\centering
+\caption{Complete specification of the Vectaix C1 five-model family. Parameter counts reflect exact loaded text-model tensors, spanning 0.75B to 8.95B parameters. The four Qwen3.5-derived models share the hybrid Gated DeltaNet--Attention architecture, whereas \textsc{Vectaix C1 Exp} is a randomly initialized Dense Llama control pretrained from scratch on 5.244B tokens with a 16K bilingual BPE tokenizer. All five final releases are exported as BF16 sharded \texttt{safetensors} archives and verified file-by-file via SHA-256 with 202/202 verified files, zero missing files, and zero checksum mismatches.}
+\label{tab:model_family}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrllr@{}}
+\toprule
+\textbf{Model Name} & \textbf{Model ID} & \textbf{Exact Params} & \textbf{BF16} & \textbf{Backbone} & \textbf{Primary Role} & \textbf{SHA-256} \\
+\midrule
+\textbf{Vectaix C1 Pro} & \texttt{vectaix-c1-pro} & 8,953,803,264 & 18.2\,GB & \texttt{Qwen3.5-9B-Base} & Flagship solver \& Adjudicator & 73/73 \\
+\textbf{Vectaix C1} & \texttt{vectaix-c1} & 4,205,751,296 & 8.6\,GB & \texttt{Qwen3.5-4B-Base} & Balanced solver \& Stage-1 anchor & 41/41 \\
+\textbf{Vectaix C1 Lite} & \texttt{vectaix-c1-lite} & 752,393,024 & 1.6\,GB & \texttt{Qwen3.5-0.8B-Base} & Edge solver \& sub-1B boundary & 14/14 \\
+\textbf{Vectaix C1 Decision} & \texttt{vectaix-c1-decision} & 4,205,751,296 & 8.6\,GB & \texttt{Vectaix C1} & Calibrated verifier, $T^*=3.4327$ & 41/41 \\
+\textbf{Vectaix C1 Exp} & \texttt{vectaix-c1-exp} & 1,007,514,368 & 2.1\,GB & Dense Llama, 16K BPE & From-scratch paradigm control & 33/33 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Hybrid Gated DeltaNet--Attention Backbone vs.\ Dense Control}
+The four production models---\textsc{Vectaix C1 Lite} at 0.75B, \textsc{Vectaix C1} at 4.21B, \textsc{Vectaix C1 Pro} at 8.95B, and \textsc{Vectaix C1 Decision} at 4.21B---are specialized via full-parameter updates from the Apache~2.0 \texttt{Qwen3.5} base text backbones using the \texttt{Qwen3\_5ForCausalLM} architecture~\cite{qwen2026qwen35}. These checkpoints interleave linear-time Gated DeltaNet recurrent layers~\cite{yang2024gateddeltanet} with full soft-attention layers over a 248K-token bilingual byte-level BPE vocabulary with \texttt{eos\_token\_id} $= 248044$ and native ChatML control tokens \texttt{<|im\_start|>}, \texttt{<|im\_end|>}, \texttt{<think>}, and \texttt{</think>}. For chemistry reasoning and multi-sample test-time fusion, this hybrid recurrence offers a low KV-cache footprint during parallel batch rollouts while retaining exact token-to-token attention for stoichiometric bookkeeping, SMILES parsing, and multi-equation algebraic derivations. Crucially, the entire four-model production suite of Pro, C1, Lite, and Decision occupies only $\sim 37.0$\,GB in native BF16, fitting simultaneously on a single 48--96\,GB workstation GPU.
+
+In parallel, the 1,007,514,368-parameter \textsc{Vectaix C1 Exp} model is a 100\% randomly initialized Dense Llama architecture~\cite{grattafiori2024llama3} paired with a custom 16K bilingual BPE tokenizer, pretrained from scratch on 5.244B tokens before receiving the same supervised fine-tuning and verifiable GRPO stages. Retaining \textsc{C1 Exp} inside the family enables a direct, apples-to-apples empirical test of modern foundation transfer versus from-scratch domain pretraining at matched $\sim 1$B scale.
+
+\paragraph{Cryptographic Release Integrity}
+Every exported checkpoint directory is written atomically via \texttt{export\_\allowbreak verified\_\allowbreak c1\_hf} into 250\,MB BF16 \texttt{safetensors} shards alongside its tokenizer, \texttt{chat\_\allowbreak template.jinja}, training metadata in \texttt{progress.json}, and a \texttt{SHA256SUMS} manifest. All five final archives passed zero-egress remote hash auditing with \texttt{202/202 OK}, \texttt{MISSING=0}, and \texttt{MISMATCH=0}.
+
+\subsection{Zero-Leakage Bilingual Data Governance}
+\label{subsec:data_governance}
+
+Scientific benchmarks are unusually vulnerable to inadvertent n-gram leakage because canonical textbooks, problem sets, and competition questions recur across web crawls and curated corpora. We enforce a mandatory bilingual contamination firewall across \emph{every} corpus stage---continued pretraining, supervised fine-tuning, reinforcement learning prompt pools, and verifier trajectories---prior to tokenization.
+
+\paragraph{Exact EN/ZH Aho-Corasick Contamination Guard}
+Before any document or question-answer pair enters training, we compile two deterministic multi-pattern Aho-Corasick automata~\cite{aho1975efficient} covering the full evaluation stems of ChemBench~\cite{mirza2024chembench}, MMLU~\cite{hendrycks2021mmlu}, C-Eval~\cite{huang2023ceval}, CMMLU~\cite{li2024cmmlu}, and ARC-Challenge~\cite{clark2018arc}. The English automaton operates over lowercased, punctuation-normalized, whitespace-padded strings under the \texttt{norm} key, and the Chinese automaton operates over Unicode NFKC-normalized, whitespace-stripped CJK strings under the \texttt{zh\_norm} key. Every candidate record is additionally SHA-256 deduplicated after normalization, and any record triggering an English or Chinese automaton hit is discarded outright.
+
+\begin{table}[t]
+\centering
+\caption{Composition of the zero-leakage \texttt{c1-chem-cpt-v1} corpus packed under the 248K Qwen3.5 vocabulary as \texttt{uint32} memory-mapped shards, totaling 337.98M training tokens and 5.42M validation tokens. Pure chemistry pools account for 88\% of sampling weight, anchored by 12\% bilingual STEM replay to prevent catastrophic forgetting. The textbook pool retains 7,863 chapters after removing 18 English n-gram overlaps.}
+\label{tab:cpt_corpora}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\textbf{Corpus Pool} & \textbf{Domain \& Provenance} & \textbf{Train Tokens} & \textbf{Sample Weight} \\
+\midrule
+\texttt{bilingual\_textbooks} & Curated bilingual chemistry textbooks, 7,863 audited chapters & 23.76M & 22\% \\
+\texttt{chemistry-extension-v2} & Extended chemistry education, reaction guides \& exercises & 80.41M & 20\% \\
+\texttt{arxiv-computational-chemistry-v1} & Computational, quantum \& physical chemistry arXiv preprints & 36.02M & 12\% \\
+\texttt{specialist} & Advanced inorganic, organic, analytical \& materials treatises & 9.45M & 10\% \\
+\texttt{domain} & Curated chemistry encyclopedic \& laboratory literature & 58.88M & 8\% \\
+\texttt{papers} & Peer-reviewed chemistry abstracts \& methods prose & 5.62M & 8\% \\
+\texttt{curriculum} & Structured undergraduate and graduate chemistry problem sets & 2.81M & 5\% \\
+\texttt{tmqmg-property-reading-v1} & Transition-metal complex HOMO--LUMO \& structure texts~\cite{kneiding2023tmqmg} & 2.72M & 3\% \\
+\midrule
+\textit{Pure chemistry subtotal, 8 pools} & \textit{Aho-Corasick English and Chinese guarded chemistry mixture} & \textit{219.67M} & \textit{88\%} \\
+\texttt{bilingual\_replay} & Decontaminated English and Chinese STEM replay from \texttt{h100-scale-v2} & 118.31M & 12\% \\
+\midrule
+\textbf{Total,} \texttt{c1-chem-cpt-v1} & \textbf{Nine-panel training corpus with 5.42M validation tokens} & \textbf{337.98M} & \textbf{100\%} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Stage 1 Chemistry Continued Pretraining Corpus}
+We pack nine contamination-audited token pools into little-endian \texttt{uint32} memory-mapped shards as \texttt{c1-chem-cpt-v1}, totaling \textbf{337,977,472 training tokens} and \textbf{5,421,848 validation tokens}, as detailed in Table~\ref{tab:cpt_corpora}. Eight chemistry-dedicated pools comprising 219.67M tokens and 88\% of sampling weight span structured bilingual textbooks---starting from 7,881 authored chapters and retaining 7,863 chapters or 23.76M tokens after removing 18 English n-gram overlaps, zero Chinese overlaps, and zero duplicates---alongside computational chemistry arXiv papers, extended educational texts, specialist monographs, curriculum exercises, and transition-metal complex property narratives derived from tmQMg~\cite{kneiding2023tmqmg}. The remaining 12\% sampling weight draws from a 118.31M-token bilingual STEM replay pool named \texttt{bilingual\_replay} to preserve general reasoning and language fluency.
+
+\paragraph{Stage 2 Hybrid-Thinking SFT Corpora}
+To teach concise, disciplined reasoning without sacrificing direct-answer usability, we combine two contamination-audited bilingual chemistry reasoning datasets:
+\begin{itemize}
+    \item \texttt{c1-chem-thinking-sft-v1}: Starting from 12,009 bilingual chemistry question-answer pairs audited by our English and Chinese Aho-Corasick guard, removing 3 evaluation overlaps and zero duplicates yields \textbf{12,006 examples}. These are partitioned into \textbf{8,410 thinking-mode} derivations representing 70.0\% with concise \texttt{<think>} chains and \textbf{3,596 direct-mode} concise answers representing 30.0\%, split into 11,646 training and 360 validation items.
+    \item \texttt{c1-chem-hard-v2}: \textbf{6,002} graduate- and olympiad-level bilingual problems covering physical chemistry thermodynamics and kinetics, organic reaction mechanisms, coordination and crystal-field inorganic chemistry, and spectroscopic or crystallographic elucidation across NMR, IR, XRD, and MS.
+\end{itemize}
+For \textsc{Vectaix C1 Pro}, combining both corpora and enforcing our English and Chinese Aho-Corasick firewall, which removes 3 overlaps, together with a 2,048-token sequence cap produces a final clean split of \textbf{14,007 training} and \textbf{433 validation} examples.
+
+\paragraph{Stage 4 On-Policy Verifier Corpus}
+To train a calibrated verifier free of train-to-test stem memorization, we assemble \texttt{c1-decision-trajectories-v2} by sampling real on-policy stochastic rollouts at $T=0.8$ and $p=0.95$ from \textsc{Vectaix C1} and \textsc{Vectaix C1 Pro} across our 21 deterministic quantitative chemistry generators and contamination-audited multiple-choice pools. Each rollout is deterministically graded into \texttt{ACCEPT} when it yields the correct answer with valid \texttt{</think>} and \texttt{\textbackslash boxed\{\}} formatting, or \texttt{REJECT} otherwise. Because real rollouts from strong models under-represent subtle calculation bugs, we augment accepted trajectories with programmatic chemistry hard negatives:
+\begin{enumerate}
+    \item \emph{Sign inversions} in thermodynamic quantities such as $\Delta G^\circ$ and $\Delta H^\circ$ as well as electrochemical potentials $E_{\text{cell}}$;
+    \item \emph{Order-of-magnitude unit drift} by factors of $\times 10$, $\times 0.1$, or $\times 1000$, emulating $\text{J}\leftrightarrow\text{kJ}$ or $\text{mL}\leftrightarrow\text{L}$ conversion slips;
+    \item \emph{Arithmetic drift} via $\pm 18\%$ or $\pm 28\%$ perturbations outside physical tolerance, premature reasoning truncation, and final-option contradictions on multiple-choice items.
+\end{enumerate}
+Finally, to prevent overconfident hallucination on underspecified laboratory queries, we generate bilingual \texttt{ABSTAIN} pairs across 12 realistic ill-posed templates---such as Gibbs $\Delta G^\circ$ without temperature $T$, buffer pH without $\text{p}K_a$, ideal-gas pressure without volume $V$, Bragg angle without X-ray wavelength $\lambda$, Nernst potential without electron count $n$, Beer--Lambert absorbance without $\varepsilon$, and unmeasured proprietary \textsuperscript{1}H-NMR shifts---paired with plausible yet unjustified guesses. Grouping strictly by normalized question stem across \textbf{4,404 unique bilingual stems} yields a zero-stem-leakage split of \textbf{13,829 training} and \textbf{1,169 validation} trajectories.

@@ -150,8 +150,10 @@
     "source": "https://doi.org/10.1039/d4qo00558a",
     "materials_examined": [
       "publisher_abstract",
-      "author_supporting_information"
-    ]
+      "author_supporting_information",
+      "first_author_thesis_chapter_3"
+    ],
+    "first_author_thesis": "https://lwtj.shzu.edu.cn/openfile?dbid=72&lwsing=8f39da729006ba34a1d9a7cc9a97381a&objid=54_49_54_52_52"
   },
   {
     "doi": "10.1002/anie.202303709",

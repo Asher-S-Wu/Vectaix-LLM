@@ -1,0 +1,62 @@
+\section{Real-World Chemistry Workflows and Practical Deployment}
+\label{sec:applications}
+
+Compact specialized models earn practical adoption in chemistry only when they solve concrete operational bottlenecks---intellectual property protection, hardware budgets, analytical characterization speed, and pre-experiment error prevention---rather than serving as isolated benchmark artifacts. Below we detail four concrete deployment workflows grounded directly in Vectaix C1's measured memory footprints, ScreamingFace virtual-alias serving, and Gurobi MILP routing profiles.
+
+% =============================================================================
+\subsection{Privacy-Preserving On-Premise Pharma and Materials R\&D Deployment}
+\label{subsec:onprem_deployment}
+
+Pharmaceutical discovery teams, battery electrolyte laboratories, and heterogeneous-catalysis groups routinely prohibit transmitting proprietary SMILES strings, pre-patent scaffolds, formulation ratios, or synthetic route notes to external cloud APIs. Vectaix C1 eliminates external data egress and per-token API billing by running its entire heterogeneous inference stack inside a single air-gapped workstation or departmental server:
+
+\begin{itemize}
+    \item \textbf{Single-GPU memory footprint.} In BF16, Vectaix C1 Pro requires 18.2\,GB, Vectaix C1 8.6\,GB, Vectaix C1 Decision 8.6\,GB, and Vectaix C1 Lite 1.6\,GB, totaling 37.0\,GB for all four operational models. On a single 48--95\,GB workstation or datacenter GPU such as an NVIDIA RTX 6000 Ada, RTX PRO 6000 Blackwell, or A100/H100 80\,GB, all models remain simultaneously GPU-resident alongside KV-cache headroom. On a single 24\,GB GPU such as an RTX 4090 or L4, \path{c1/sf_local_server.py} pins weights in host RAM and swaps active checkpoints over PCIe via its LRU \texttt{ModelResidencyManager}, with optional NF4 4-bit quantization below 20\,GB.
+    \item \textbf{Zero-extra-VRAM 5-member committees.} Through virtual \texttt{ROUTE\_ALIASES} described in Section~\ref{subsec:sf_fusion}, a full 5-member heterogeneous Fusion committee of $3\times\text{Pro} + 2\times\text{C1}$ shares the same two weight copies in VRAM while preserving deterministic SQLite WAL caching across repeated project queries.
+    \item \textbf{SLA-configurable Gurobi MILP budget tiers.} Rather than locking an R\&D platform into a single latency--accuracy operating point, laboratory IT administrators can expose five verified SLA tiers tuned directly from our Gurobi 14.0.0 MILP frontier in Table~\ref{tab:deployment_tiers}, dynamically routing routine queries through $1.10\times$--$1.97\times$ fast paths while reserving $8.65\times$--$11.01\times$ Adjudicator synthesis for high-disagreement or numeric synthesis queries.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Operational on-premise deployment SLA profiles for Vectaix C1, mapping hardware requirements and Gurobi or ScreamingFace routing tiers directly to measured empirical reliability.}
+\label{tab:deployment_tiers}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Deployment Tier} & \textbf{Routing Policy} & \textbf{Min.\ GPU} & \textbf{Rel.\ Cost} & \textbf{Verified Empirical Performance} & \textbf{Primary R\&D Workload} \\
+\midrule
+Fast Triage & Gurobi MILP, $B=2.0\times$ & 24--48\,GB & $1.97\times$ & \texttt{ChemBench} 0.5752, $+2.40$\,pp vs.\ Pro & High-throughput literature \& ELN triage \\
+Balanced Lab & Gurobi MILP, $B=4.0\times$ & 48\,GB & $3.82\times$ & \texttt{ChemBench} 0.5835, $2.9\times$ vs.\ Adj & Daily synthesis \& property Q\&A \\
+Zero-ML Cascade & Agree Exit, $\hat{a}_{\text{C1}}=\hat{a}_{\text{Pro}}$ & 48\,GB & $5.15\times$ & \texttt{MMLU-Pro} 0.7394, $-38.7\%$ cost & Out-of-domain multi-hypothesis screening \\
+High-Assurance & Fusion-Adjudicator & 48--95\,GB & $11.01\times$ & Open-Num.\ \textbf{69.14\%}; \texttt{ChemBench} \textbf{0.5867} & Pre-bench quantitative \& protocol sign-off \\
+Risk-Gated Audit & Fusion + Selective Gate & 48--95\,GB & $5.15\times$+ & \textbf{94.88\%} at 50\% OOD; \textbf{90.8\%} at 60\% MCQ & Safety-critical ELN \& calculation audits \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+% =============================================================================
+\subsection{Analytical Chemistry and Spectral Characterization Copilot}
+\label{subsec:analytical_copilot}
+
+Characterizing synthesized compounds and solid-state materials is frequently bottlenecked by manual cross-checking of crystallographic and spectroscopic outputs. On ChemBench Analytical Generation across 78 items, Vectaix C1 Pro solves 24 of 78 problems, or 30.8\%, representing $3\times$ to $8\times$ the rate of public $\le 10$B peers at 0.0\%--10.3\% in Table~\ref{tab:frozen_rivals}. Reliability is especially strong on powder X-ray diffraction crystallography at 9 of 11 items---covering cubic lattice parameter $a$, Miller indices, and Bragg $2\theta$ relations reinforced during Stage-3 GRPO---and on molecular structure elucidation at 11 of 17 items. Deployed locally next to departmental XRD or analytical workstations, Vectaix C1 Pro serves as an interactive first-pass copilot for indexing diffraction peaks, checking degrees of unsaturation, diagnosing conflicting IR and MS fragmentation hypotheses, and flagging analytical inconsistencies. At the same time, our evaluation shows that exact numerical $^1$H-NMR chemical-shift prediction remains difficult for text-only LLMs, so in production workflows Vectaix C1 should complement rather than replace dedicated spectral simulation and peak-picking software.
+
+% =============================================================================
+\subsection{Safety-Gated Wet-Lab Quantitative and ELN Calculation Audits}
+\label{subsec:wetlab_audit}
+
+Routine arithmetic, sign, or unit-order mistakes in electronic lab notebooks---such as confusing $\text{J}\cdot\text{mol}^{-1}$ with $\text{kJ}\cdot\text{mol}^{-1}$, dropping a minus sign in $\Delta G^\circ = \Delta H^\circ - T\Delta S^\circ$, or miscalculating buffer Henderson--Hasselbalch ratios---can waste expensive reagents or trigger unsafe exotherms. Across 21 quantitative chemistry classes spanning stoichiometry, buffer pH, Nernst and Faraday electrochemistry, Arrhenius kinetics, Clausius--Clapeyron and van't Hoff equilibria, crystal field stabilization energy, osmotic pressure, and Beer--Lambert calibration, Vectaix C1 Pro achieves 98.5\% strict accuracy on \texttt{quant\_130}, rising to 100.0\% or 130 of 130 when paired with Vectaix C1 Decision.
+
+More importantly for laboratory risk governance, Vectaix C1 Decision functions as a dedicated pre-bench verification gate rather than a passive generator:
+\begin{itemize}
+    \item \textbf{Ill-posed and missing-parameter detection.} On unseen trajectories, Vectaix C1 Decision achieves 1.0000 ABSTAIN F1 in Table~\ref{tab:verifier_val}, reliably refusing to endorse calculations that omit required physical parameters such as temperature $T$ in Gibbs free energy or $pK_a$ in buffer preparation rather than fabricating default constants.
+    \item \textbf{Bilingual error localization.} In Critique-Then-Decide mode, Vectaix C1 Decision passed all 6 of 6 English and Chinese diagnostic audits, including catching a subtle Chinese sign-inversion error in \texttt{zh\_reject\_sign\_error} with calibrated $P(\texttt{REJECT}) = 0.8632$ and flagging a $1000\times$ unit-magnitude error of $59{,}915\text{ kJ/mol}$ with human-readable explanations.
+    \item \textbf{Calibrated escalation to human chemists.} Because post-calibration Expected Calibration Error is low at $\text{ECE} = 0.0251$ with $\text{AUROC} = 0.9531$, and selective prediction reaches 94.88\% at 50\% coverage on OOD \texttt{MMLU-Pro Chemistry} and 90.8\% at 60\% coverage on bilingual MCQs, an ELN integration can auto-approve routine stoichiometric checks above a calibrated threshold while routing uncertain, high-disagreement, or \texttt{ABSTAIN}-flagged derivations to a supervising chemist before reagent weighing.
+\end{itemize}
+
+% =============================================================================
+\subsection{Bilingual Chemistry Research and Graduate Pedagogy}
+\label{subsec:pedagogy}
+
+Modern chemical research and graduate training are inherently multilingual, with major experimental and computational literature spanning both English and Chinese. Because unmodified reasoning models generate meandering chains exceeding 1,500 tokens that frequently truncate mid-derivation, their traces are poorly suited for interactive teaching or rapid cross-language literature review. Vectaix C1's four-stage bilingual specialization produces compact, auditable \thinktag{}\texttt{...}\closethinktag{} derivations averaging 324--352 tokens---long enough to show balanced half-reactions, rate-law algebra, and unit cancellations explicitly, yet concise enough for a student or researcher to inspect in seconds. Combined with strong bilingual reasoning performance of 87.3\%--90.5\% on C-Eval Chemistry CoT and 66.0\%--69.0\% on MMLU College Chemistry CoT, alongside bilingual Critique-Then-Decide feedback from Vectaix C1 Decision, universities and olympiad training programs can deploy local, zero-API-cost tutoring systems that grade student derivations step by step and explain sign, stoichiometry, or conceptual errors in either English or Chinese.
