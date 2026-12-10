@@ -1,23 +1,24 @@
 \section{Model Family Architecture and Zero-Leakage Bilingual Data Governance}
 \label{sec:arch_data}
 
-\subsection{The Vectaix C1 Five-Model Family}
+\subsection{The Vectaix C1 Six-Model Family}
 \label{subsec:model_family}
 
-The Vectaix C1 release comprises five standalone, full-parameter BF16 models designed to cover edge inference, balanced single-GPU reasoning, flagship chemistry problem solving, calibrated verification, and controlled from-scratch scaling analysis. Table~\ref{tab:model_family} summarizes the exact parameter counts, backbone architectures, functional roles, and cryptographic artifact verification across the family.
+The Vectaix C1 release comprises six standalone BF16 models designed to cover edge inference, balanced single-GPU reasoning, compact flagship problem solving, calibrated verification, controlled from-scratch scaling analysis, and frontier multimodal Hybrid-MoE chemistry. Table~\ref{tab:model_family} summarizes the exact parameter counts, backbone architectures, functional roles, and cryptographic artifact verification across the family.
 
 \begin{table}[t]
 \centering
-\caption{Complete specification of the Vectaix C1 five-model family. Parameter counts reflect exact loaded text-model tensors, spanning 0.75B to 8.95B parameters. The four Qwen3.5-derived models share the hybrid Gated DeltaNet--Attention architecture, whereas \textsc{Vectaix C1 Exp} is a randomly initialized Dense Llama control pretrained from scratch on 5.244B tokens with a 16K bilingual BPE tokenizer. All five final releases are exported as BF16 sharded \texttt{safetensors} archives and verified file-by-file via SHA-256 with 202/202 verified files, zero missing files, and zero checksum mismatches.}
+\caption{Complete specification of the Vectaix C1 six-model family. Compact dense models span 0.75B to 8.95B parameters, while \textsc{Vectaix C1 Ultra} scales to a 35B-A3B multimodal Hybrid-MoE architecture with 3.0B active parameters per token and 56.8B total parameters including its CPU-pinned 20.5B N-gram table. All six final releases are exported as BF16 sharded \texttt{safetensors} archives and verified file-by-file via SHA-256 with 224/224 verified files, zero missing files, and zero checksum mismatches.}
 \label{tab:model_family}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llrrllr@{}}
 \toprule
-\textbf{Model Name} & \textbf{Model ID} & \textbf{Exact Params} & \textbf{BF16} & \textbf{Backbone} & \textbf{Primary Role} & \textbf{SHA-256} \\
+\textbf{Model Name} & \textbf{Model ID} & \textbf{Exact / Active Params} & \textbf{BF16} & \textbf{Backbone} & \textbf{Primary Role} & \textbf{SHA-256} \\
 \midrule
-\textbf{Vectaix C1 Pro} & \texttt{vectaix-c1-pro} & 8,953,803,264 & 18.2\,GB & \texttt{Qwen3.5-9B-Base} & Flagship solver \& Adjudicator & 73/73 \\
+\textbf{Vectaix C1 Ultra} & \texttt{vectaix-c1-ultra} & 56.8B total / 3.0B act. & 105.0\,GB & \texttt{Qwen4-35B-A3B} & Multimodal flagship \& cross-scale apex & 22/22 \\
+\textbf{Vectaix C1 Pro} & \texttt{vectaix-c1-pro} & 8,953,803,264 & 18.2\,GB & \texttt{Qwen3.5-9B-Base} & Compact flagship solver \& Adjudicator & 73/73 \\
 \textbf{Vectaix C1} & \texttt{vectaix-c1} & 4,205,751,296 & 8.6\,GB & \texttt{Qwen3.5-4B-Base} & Balanced solver \& Stage-1 anchor & 41/41 \\
 \textbf{Vectaix C1 Lite} & \texttt{vectaix-c1-lite} & 752,393,024 & 1.6\,GB & \texttt{Qwen3.5-0.8B-Base} & Edge solver \& sub-1B boundary & 14/14 \\
 \textbf{Vectaix C1 Decision} & \texttt{vectaix-c1-decision} & 4,205,751,296 & 8.6\,GB & \texttt{Vectaix C1} & Calibrated verifier, $T^*=3.4327$ & 41/41 \\
@@ -33,7 +34,7 @@ The four production models---\textsc{Vectaix C1 Lite} at 0.75B, \textsc{Vectaix 
 In parallel, the 1,007,514,368-parameter \textsc{Vectaix C1 Exp} model is a 100\% randomly initialized Dense Llama architecture~\cite{grattafiori2024llama3} paired with a custom 16K bilingual BPE tokenizer, pretrained from scratch on 5.244B tokens before receiving the same supervised fine-tuning and verifiable GRPO stages. Retaining \textsc{C1 Exp} inside the family enables a direct, apples-to-apples empirical test of modern foundation transfer versus from-scratch domain pretraining at matched $\sim 1$B scale.
 
 \paragraph{Cryptographic Release Integrity}
-Every exported checkpoint directory is written atomically via \texttt{export\_\allowbreak verified\_\allowbreak c1\_hf} into 250\,MB BF16 \texttt{safetensors} shards alongside its tokenizer, \texttt{chat\_\allowbreak template.jinja}, training metadata in \texttt{progress.json}, and a \texttt{SHA256SUMS} manifest. All five final archives passed zero-egress remote hash auditing with \texttt{202/202 OK}, \texttt{MISSING=0}, and \texttt{MISMATCH=0}.
+Every exported checkpoint directory is written atomically into BF16 \texttt{safetensors} shards alongside its tokenizer, chat template, metadata, and a \texttt{SHA256SUMS} manifest. All six final archives---202 compact shards plus 22 lossless BF16 shards for \textsc{Vectaix C1 Ultra}---passed remote hash auditing with \texttt{224/224 OK}, \texttt{MISSING=0}, and \texttt{MISMATCH=0}.
 
 \subsection{Zero-Leakage Bilingual Data Governance}
 \label{subsec:data_governance}

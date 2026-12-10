@@ -12,7 +12,8 @@ Pharmaceutical discovery teams, battery electrolyte laboratories, and heterogene
 \begin{itemize}
     \item \textbf{Single-GPU memory footprint.} In BF16, Vectaix C1 Pro requires 18.2\,GB, Vectaix C1 8.6\,GB, Vectaix C1 Decision 8.6\,GB, and Vectaix C1 Lite 1.6\,GB, totaling 37.0\,GB for all four operational models. On a single 48--95\,GB workstation or datacenter GPU such as an NVIDIA RTX 6000 Ada, RTX PRO 6000 Blackwell, or A100/H100 80\,GB, all models remain simultaneously GPU-resident alongside KV-cache headroom. On a single 24\,GB GPU such as an RTX 4090 or L4, \path{CHM/c1/sf_local_server.py} pins weights in host RAM and swaps active checkpoints over PCIe via its LRU \texttt{ModelResidencyManager}, with optional NF4 4-bit quantization below 20\,GB.
     \item \textbf{Zero-extra-VRAM 5-member committees.} Through virtual \texttt{ROUTE\_ALIASES} described in Section~\ref{subsec:sf_fusion}, a full 5-member heterogeneous Fusion committee of $3\times\text{Pro} + 2\times\text{C1}$ shares the same two weight copies in VRAM while preserving deterministic SQLite WAL caching across repeated project queries.
-    \item \textbf{SLA-configurable Gurobi MILP budget tiers.} Rather than locking an R\&D platform into a single latency--accuracy operating point, laboratory IT administrators can expose five verified SLA tiers tuned directly from our Gurobi 14.0.0 MILP frontier in Table~\ref{tab:deployment_tiers}, dynamically routing routine queries through $1.10\times$--$1.97\times$ fast paths while reserving $8.65\times$--$11.01\times$ Adjudicator synthesis for high-disagreement or numeric synthesis queries.
+    \item \textbf{Single-GPU Ultra multimodal serving.} On a single 96\,GB NVIDIA RTX PRO 6000 Blackwell or 141\,GB H200 GPU, \textsc{Vectaix C1 Ultra} serves full BF16 weights with NVFP4 KV-cache quantization, FP8 attention indexer KV cache, native CPU-pinned $20.5$B N-gram embeddings, and \texttt{TORCH\_SDPA} vision attention via \texttt{vllm-openai:qwen4}, occupying $72.7$\,GB VRAM with $23.9$\,GB KV-cache headroom and sustaining $\sim 992$\,tok/s aggregate throughput at 24-way concurrency.
+    \item \textbf{SLA-configurable Gurobi MILP budget tiers.} Rather than locking an R\&D platform into a single latency--accuracy operating point, laboratory IT administrators can expose seven verified SLA tiers tuned directly from our Gurobi 14.0.0 MILP frontiers in Table~\ref{tab:deployment_tiers}, routing routine queries through compact $1.97\times$--$3.82\times$ paths while escalating visual stereochemistry or high-disagreement problems to \textsc{Vectaix C1 Ultra} and Cross-Scale SF Fusion.
 \end{itemize}
 
 \begin{table}[t]
@@ -31,6 +32,8 @@ Balanced Lab & Gurobi MILP, $B=4.0\times$ & 48\,GB & $3.82\times$ & \texttt{Chem
 Zero-ML Cascade & Agree Exit, $\hat{a}_{\text{C1}}=\hat{a}_{\text{Pro}}$ & 48\,GB & $5.15\times$ & \texttt{MMLU-Pro} 0.7394, $-38.7\%$ cost & Out-of-domain multi-hypothesis screening \\
 High-Assurance & Fusion-Adjudicator & 48--95\,GB & $11.01\times$ & Open-Num.\ \textbf{69.14\%}; \texttt{ChemBench} \textbf{0.5867} & Pre-bench quantitative \& protocol sign-off \\
 Risk-Gated Audit & Fusion + Selective Gate & 48--95\,GB & $5.15\times$+ & \textbf{94.88\%} at 50\% OOD; \textbf{90.8\%} at 60\% MCQ & Safety-critical ELN \& calculation audits \\
+Multimodal Lab & Ultra Solo / SF Adj. & 96\,GB & 2.65 act.-FLOP & \texttt{ChemVision} \textbf{0.9583}; \texttt{mol2d} \textbf{0.9595} & 2D structures, $R$/$S$ chirality, spectra \& plots \\
+Cross-Scale Apex & Gurobi 4-Tier / Cross-SF & 96\,GB+ & 81.6--100\% & \texttt{MMLU-Pro} \textbf{0.8781--0.8825}, $p=3.55\times 10^{-4}$ & Frontier hypothesis review \& synthesis audit \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}

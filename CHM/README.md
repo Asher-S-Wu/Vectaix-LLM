@@ -1,13 +1,14 @@
-# Vectaix C1: Compact Bilingual Chemistry Reasoning, Calibrated Verification, and Budget-Optimal Multi-Model Fusion
+# Vectaix C1: Bilingual and Multimodal Chemistry Reasoning, Calibrated Verification, and Budget-Optimal Multi-Model Fusion
 
 <p align="center">
   <a href="paper/main.pdf"><strong>Technical Report (PDF)</strong></a> ·
-  <a href="https://huggingface.co/Asher-Wu"><strong>Hugging Face Checkpoints</strong></a> ·
+  <a href="https://huggingface.co/Asher-Wu"><strong>Hugging Face Checkpoints (6 Models)</strong></a> ·
+  <a href="https://huggingface.co/Asher-Wu/vectaix-c1-ultra"><strong>Vectaix C1 Ultra (35B-A3B Multimodal)</strong></a> ·
   <a href="RESULTS.md"><strong>Full Evaluation Log</strong></a> ·
   <a href="VECTAIX_C1_OVERVIEW.md"><strong>中文技术白皮书</strong></a>
 </p>
 
-**Vectaix C1** is an open-weight family of compact English and Chinese chemistry reasoning models and calibrated verifiers spanning **0.75B to 8.95B** parameters, designed for on-premise chemical research, quantitative derivation auditing, and budget-optimal multi-model Fusion on a single workstation GPU.
+**Vectaix C1** is an open-weight family of six English and Chinese chemistry reasoning models, calibrated verifiers, and multimodal Hybrid-MoE specialists spanning **0.75B dense weights to 35B-A3B multimodal (3.0B active)**, designed for on-premise chemical research, 2D stereochemical & spectral perception, quantitative derivation auditing, and budget-optimal multi-model Fusion on a single workstation or datacenter GPU.
 
 - **Authors:** Shuai Wu\* (University of Colorado Boulder, `shuai.wu@colorado.edu`) and Zhijun Wang (University of North Dakota, `zhijun.wang@und.edu`)
 - **Code & Reproducibility Artifacts:** [github.com/Asher-S-Wu/Vectaix-LLM](https://github.com/Asher-S-Wu/Vectaix-LLM)
@@ -21,11 +22,12 @@
 
 ## Model Family
 
-All five final BF16 `safetensors` checkpoints are verified end-to-end across **202 / 202 shards (0 mismatches)** and hosted on Hugging Face under [`Asher-Wu`](https://huggingface.co/Asher-Wu):
+All six final BF16 `safetensors` checkpoints are verified end-to-end across **224 / 224 shards (0 mismatches)** and hosted on Hugging Face under [`Asher-Wu`](https://huggingface.co/Asher-Wu):
 
 | Model | Hugging Face Repo | Parameters | Lineage | SHA-256 Audit | Role |
 | :--- | :--- | :---: | :--- | :---: | :--- |
-| **Vectaix C1 Pro** | [`Asher-Wu/vectaix-c1-pro`](https://huggingface.co/Asher-Wu/vectaix-c1-pro) | **8.95B** | `Qwen3.5-9B-Base`, 4-stage | 73/73 OK | Flagship bilingual solver & Fusion Adjudicator |
+| **Vectaix C1 Ultra** | [`Asher-Wu/vectaix-c1-ultra`](https://huggingface.co/Asher-Wu/vectaix-c1-ultra) | **56.8B / 3.0B act.** | `Qwen4-35B-A3B`, Gurobi MILP + WiSE-FT | 22/22 OK | Multimodal flagship (2D mols, spectra, plots) & cross-scale apex |
+| **Vectaix C1 Pro** | [`Asher-Wu/vectaix-c1-pro`](https://huggingface.co/Asher-Wu/vectaix-c1-pro) | **8.95B** | `Qwen3.5-9B-Base`, 4-stage | 73/73 OK | Compact flagship bilingual solver & Fusion Adjudicator |
 | **Vectaix C1** | [`Asher-Wu/vectaix-c1`](https://huggingface.co/Asher-Wu/vectaix-c1) | **4.21B** | `Qwen3.5-4B-Base`, 4-stage | 41/41 OK | High-throughput solver & heterogeneous panel core |
 | **Vectaix C1 Lite** | [`Asher-Wu/vectaix-c1-lite`](https://huggingface.co/Asher-Wu/vectaix-c1-lite) | **0.75B** | `Qwen3.5-0.8B-Base`, 4-stage | 14/14 OK | Edge solver & scaling anchor |
 | **Vectaix C1 Decision** | [`Asher-Wu/vectaix-c1-decision`](https://huggingface.co/Asher-Wu/vectaix-c1-decision) | **4.21B** | Vectaix C1 + Temp. Calib. | 41/41 OK | Calibrated verifier (`T* = 3.4327`, `ECE = 0.0251`, `AUROC = 0.9531`) |
@@ -62,10 +64,27 @@ All five final BF16 `safetensors` checkpoints are verified end-to-end across **2
 | `Qwen3.5-9B think` (1,536 tok) | 0.1899 | 215 | 1,528.8 | 98.41% | −55.21 pp vs Fusion Vote |
 | *5-Member Panel Oracle* | *0.8772* | *993* | — | — | +13.52 pp headroom for future routing |
 
-### 3. Gurobi 14.0.0 Exact MILP Routing & Cross-Benchmark Agreement Law
+### 3. Multimodal Flagship: `Vectaix C1 Ultra` (35B-A3B Hybrid-MoE) & Cross-Scale Fusion
+
+<p align="center">
+  <img src="paper/figures/fig6_ultra_multimodal_frontier.png" width="95%" alt="Vectaix C1 Ultra Multimodal & Four-Tier Frontier"/>
+</p>
+
+Trained on a single 96 GB NVIDIA RTX PRO 6000 Blackwell GPU via CPU-pinned 20.5B N-gram tables, **Gurobi 14.0.0 MILP sequence packing (94.0% efficiency)**, **Gurobi heterogeneous LoRA knapsack (99.93% parameter-budget utilization)**, native `reasoning_content` supervision (+11.05 pp ablation recovery), targeted multimodal GRPO, and **Modality-Decoupled WiSE-FT** ($\lambda_{\text{lang}}=0.35, \lambda_{\text{vis}}=0.0$):
+
+| Model / Fusion Recipe | `ChemVision-120` | `mol2d` (n=74) | `MMLU-Pro Chem` (n=1,132) | Mean Tok. | McNemar vs Stock |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| Stock `Qwen4-35B-A3B` (baseline) | 0.9500 (114/120) | 0.9189 (68/74) | 0.8587 (972/1,132) | 902.8 | — |
+| **Vectaix C1 Ultra Solo** (WiSE-FT) | **0.9583** (115/120) | 0.9324 (69/74) | **0.8657** (980/1,132) | **884.1** | Shorter & faster than Stock on both |
+| **Ultra SF Multimodal Adjudicator** | **0.9583** (115/120) | **0.9595** (71/74) | 0.8648 (979/1,132) | 2,958.0 | **+4.06 pp** on 2D stereochemistry (`mol2d`) |
+| **Ultra SF Vote** (3-member) | — | — | **0.8763** (992/1,132) | 2,958.0 | **+1.76 pp**, $p = 5.52 \times 10^{-3}$ |
+| **Cross-Scale SF Fusion** (3x Ultra + Pro + C1) | — | — | **0.8825** (999/1,132) | — | **+2.38 pp**, $p = 3.55 \times 10^{-4}$ |
+| *Ultra / Family Panel Oracle* | *1.0000* (120/120) | *1.0000* (74/74) | *0.9002 / 0.9408* | — | — |
+
+### 4. Gurobi 14.0.0 Exact MILP Routing & Cross-Benchmark Agreement Law
 
 - **Cross-Benchmark Agreement Law:** Whenever `Vectaix C1` (4.21B) and `Vectaix C1 Pro` (8.95B) agree on Stage-1 greedy passes (55.8% of `inspect-chembench`, 61.7% of OOD `MMLU-Pro Chemistry`), accuracy reaches **70.64%** and **88.40%** respectively, allowing a training-free early exit that cuts OOD compute by **−38.7%** while retaining **73.94%** accuracy.
-- **Exact MILP Pareto Frontier (5-fold OOF):** Up to **2.9x compute speedup** on `inspect-chembench` (reaching 0.5835 at 3.82x cost vs full 11.1x Adjudicator).
+- **Exact MILP Pareto Frontiers (5-fold OOF):** Up to **2.9x compute speedup** on `inspect-chembench` (reaching 0.5835 at 3.82x cost vs full 11.1x Adjudicator), and a **4-tier cross-scale cascade** (`C1 → Pro → Decision → Ultra`) reaching **0.8781** on MMLU-Pro Chemistry at **81.6%** of full cross-scale active-FLOP cost ($p=5.35\times 10^{-3}$ vs Stock) and **0.8816** at 94.8% cost ($p=5.35\times 10^{-4}$).
 - **Selective Prediction with Calibrated Abstention:** Reduces OOD `AURC` from `0.2580` to **`0.0874`**, reaching **94.88% accuracy at 50% coverage** (`ABSTAIN` F1 = `1.0000`).
 
 ---
@@ -97,14 +116,30 @@ output = model.generate(**inputs, max_new_tokens=1536, do_sample=False)
 print(tokenizer.decode(output[0][inputs.input_ids.shape[1]:], skip_special_tokens=True))
 ```
 
+### Serving `Vectaix C1 Ultra` (Single 96 GB Blackwell / 141 GB H200 GPU via `vLLM-Qwen4`)
+
+```bash
+docker run --gpus all -p 8000:8000 vllm/vllm-openai:qwen4 \
+  Asher-Wu/vectaix-c1-ultra \
+  --served-model-name vectaix-c1-ultra \
+  --dtype bfloat16 \
+  --kv-cache-dtype nvfp4 \
+  --attention-config.indexer_kv_dtype fp8 \
+  --reasoning-parser qwen4 \
+  --mm-encoder-attn-backend TORCH_SDPA \
+  --max-model-len 16384 \
+  --gpu-memory-utilization 0.92
+```
+
 ### Local Heterogeneous Fusion (OpenMined ScreamingFace) & Gurobi MILP Routing
 
-- **Four-stage training pipeline:** [`c1/train_cpt.py`](c1/train_cpt.py), [`c1/train_thinking_sft.py`](c1/train_thinking_sft.py), [`c1/train_grpo.py`](c1/train_grpo.py), [`c1/train_decision.py`](c1/train_decision.py)
+- **Compact four-stage training pipeline:** [`c1/train_cpt.py`](c1/train_cpt.py), [`c1/train_thinking_sft.py`](c1/train_thinking_sft.py), [`c1/train_grpo.py`](c1/train_grpo.py), [`c1/train_decision.py`](c1/train_decision.py)
+- **Vectaix C1 Ultra multimodal pipeline:** [`c1/ultra_gurobi_opt.py`](c1/ultra_gurobi_opt.py), [`c1/train_ultra_mm.py`](c1/train_ultra_mm.py), [`c1/train_ultra_grpo.py`](c1/train_ultra_grpo.py), [`c1/merge_ultra_wiseft.py`](c1/merge_ultra_wiseft.py), [`c1/eval_ultra_vllm.py`](c1/eval_ultra_vllm.py), [`c1/eval_ultra_sf_fusion.py`](c1/eval_ultra_sf_fusion.py)
 - **21 deterministic bilingual quantitative chemistry generators:** [`c1/hard_generators.py`](c1/hard_generators.py)
 - **Local ScreamingFace server & virtual route alias Fusion runner:** [`c1/sf_local_server.py`](c1/sf_local_server.py), [`c1/run_sf_chembench.py`](c1/run_sf_chembench.py)
 - **OOD MMLU-Pro Chemistry evaluation & statistical analysis:** [`c1/eval_mmlu_pro_chem.py`](c1/eval_mmlu_pro_chem.py), [`c1/analyze_sci_suite.py`](c1/analyze_sci_suite.py)
-- **Gurobi 14.0.0 MILP causal cascade optimizer & figure scripts:** [`c1/optimize_gurobi_routing.py`](c1/optimize_gurobi_routing.py), [`c1/plot_sci_figures.py`](c1/plot_sci_figures.py)
-- **Frozen empirical results:** [`evaluation_sci_suite.json`](evaluation_sci_suite.json), [`evaluation_gurobi_routing.json`](evaluation_gurobi_routing.json)
+- **Gurobi 14.0.0 MILP causal cascade optimizers & figure scripts:** [`c1/optimize_gurobi_routing.py`](c1/optimize_gurobi_routing.py), [`c1/optimize_gurobi_4tier.py`](c1/optimize_gurobi_4tier.py), [`c1/plot_sci_figures.py`](c1/plot_sci_figures.py), [`c1/plot_ultra_figures.py`](c1/plot_ultra_figures.py)
+- **Frozen empirical results:** [`evaluation_sci_suite.json`](evaluation_sci_suite.json), [`evaluation_gurobi_routing.json`](evaluation_gurobi_routing.json), [`evaluation_ultra_summary.json`](evaluation_ultra_summary.json), [`evaluation_ultra_4tier.json`](evaluation_ultra_4tier.json)
 
 ---
 
@@ -116,7 +151,7 @@ We thank **Irina Bejan**, **Osam Kyemenu-Sarsah**, and **OpenMined** for develop
 
 ```bibtex
 @article{wu2026vectaixc1,
-  title   = {Vectaix C1: Compact Bilingual Chemistry Reasoning, Calibrated Verification, and Budget-Optimal Multi-Model Fusion},
+  title   = {Vectaix C1: Bilingual and Multimodal Chemistry Reasoning, Calibrated Verification, and Budget-Optimal Multi-Model Fusion},
   author  = {Wu, Shuai and Wang, Zhijun},
   journal = {arXiv preprint},
   year    = {2026},

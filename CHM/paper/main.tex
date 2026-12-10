@@ -2,10 +2,10 @@
 \usepackage{vectaix_report}
 
 \hypersetup{
-  pdftitle={Vectaix C1: Compact Bilingual Chemistry Reasoning, Calibrated Verification, and Budget-Optimal Multi-Model Fusion},
+  pdftitle={Vectaix C1: Bilingual and Multimodal Chemistry Reasoning, Calibrated Verification, and Budget-Optimal Multi-Model Fusion},
   pdfauthor={Shuai Wu, Zhijun Wang},
-  pdfsubject={Bilingual Chemistry Reasoning LLMs, Calibrated Verification, and Budget-Optimal Multi-Model Fusion},
-  pdfkeywords={chemistry reasoning, large language models, verifiable reinforcement learning, calibrated verification, multi-model fusion, budget-optimal routing}
+  pdfsubject={Bilingual and Multimodal Chemistry Reasoning LLMs, Calibrated Verification, and Budget-Optimal Multi-Model Fusion},
+  pdfkeywords={chemistry reasoning, multimodal mixture-of-experts, verifiable reinforcement learning, calibrated verification, multi-model fusion, budget-optimal routing}
 }
 
 \begin{document}
@@ -17,7 +17,7 @@
 \vspace*{-20pt}
 \noindent\rule{\linewidth}{1.8pt}\par
 \vspace{7pt}
-{\centering\LARGE\scshape Vectaix C1: Compact Bilingual Chemistry Reasoning,\\[2pt]
+{\centering\Large\bfseries\scshape Vectaix C1: Bilingual and Multimodal Chemistry Reasoning,\\[3pt]
 Calibrated Verification, and Budget-Optimal Multi-Model Fusion\par}
 \vspace{7pt}
 \noindent\rule{\linewidth}{1.8pt}\par
@@ -53,13 +53,13 @@ Calibrated Verification, and Budget-Optimal Multi-Model Fusion\par}
 \begin{list}{}{\leftmargin=0.35in\rightmargin=0.35in\topsep=0pt\partopsep=0pt\parsep=0pt\itemsep=0pt}
 \item\relax\small
 \noindent
-Deploying frontier cloud language models into chemical and molecular research faces strict intellectual-property barriers, while compact chemistry models at or below 10B parameters struggle with multi-step quantitative derivations and unmodified reasoning models truncate 96.8\% to 98.4\% of responses under a 1,536-token cap. We introduce \textbf{Vectaix C1}, an open-weight family of compact English and Chinese chemistry reasoning models and calibrated verifiers spanning 0.75B to 8.95B parameters: \textbf{Vectaix C1 Pro} at 8.95B, \textbf{Vectaix C1} at 4.21B, \textbf{Vectaix C1 Lite} at 0.75B, the 4.21B calibrated verifier \textbf{Vectaix C1 Decision}, and the 1.01B from-scratch Dense Llama paradigm control \textbf{Vectaix C1 Exp}. Guarded by bilingual Aho--Corasick contamination auditing, Vectaix C1 executes a four-stage full-parameter pipeline: 337.98M-token Chemistry Continued Pretraining with 12\% bilingual STEM anti-forgetting replay; native ChatML Hybrid-Thinking supervised fine-tuning on 18,008 bilingual chemistry, graduate, and olympiad problems; hard-mined verifiable GRPO across 21 deterministic bilingual quantitative chemistry generators with Pass@4 boundary mining; and post-hoc temperature-calibrated verification reaching $T^* = 3.4327$, $\text{ECE} = 0.0251$, $\text{AUROC} = 0.9531$, and \texttt{ABSTAIN} F1 of $1.0000$.
+Deploying frontier cloud language models into chemical research faces strict intellectual-property barriers, while compact chemistry models at or below 10B parameters struggle with quantitative derivations and unmodified reasoning models truncate 96.8\% to 98.4\% of responses under a 1,536-token cap. We introduce \textbf{Vectaix C1}, an open-weight family of six English and Chinese chemistry reasoning models, calibrated verifiers, and multimodal specialists spanning 0.75B dense weights to a 35B-A3B Hybrid-MoE architecture with 3.0B active parameters: \textbf{Vectaix C1 Ultra} at 35B-A3B multimodal, \textbf{Vectaix C1 Pro} at 8.95B, \textbf{Vectaix C1} at 4.21B, \textbf{Vectaix C1 Lite} at 0.75B, the 4.21B verifier \textbf{Vectaix C1 Decision}, and the 1.01B from-scratch Dense Llama control \textbf{Vectaix C1 Exp}. Guarded by bilingual Aho--Corasick contamination auditing, the compact tier executes four-stage full-parameter specialization across 337.98M-token Chemistry Continued Pretraining, 18,008-example Hybrid-Thinking SFT, hard-mined verifiable GRPO over 21 deterministic generators, and post-hoc temperature-calibrated verification reaching $T^* = 3.4327$, $\text{ECE} = 0.0251$, $\text{AUROC} = 0.9531$, and \texttt{ABSTAIN} F1 of $1.0000$.
 
-\hspace{1.25em}Four-stage specialization compresses reasoning traces by $4.3\times$ to $4.7\times$ down to 324 to 352 mean tokens with under 0.5\% truncation, enabling a five-member local committee of three \textbf{Vectaix C1 Pro} and two \textbf{Vectaix C1} voters on OpenMined ScreamingFace 0.1.19 to run in $1.47\times$ the token budget of a single verbose 9B base call with zero extra VRAM via virtual route aliases. Across all 2,785 items of official \texttt{inspect-chembench} with zero failures over 12 evaluated recipes and baselines, \textbf{Vectaix C1 Fusion Adjudicator} reaches \textbf{0.5867}, beating matched \texttt{Qwen3.5-9B nothink} by $10.88$ percentage points at McNemar $p = 1.79 \times 10^{-28}$ and \texttt{ChemDFM-v1.5-8B} by $48.80$ percentage points; it reaches \textbf{69.14\%} on open-ended numeric items for a $+13.99$ percentage-point gain at $p = 2.04 \times 10^{-6}$, with a seven-recipe panel oracle of \textbf{0.7350}. On external out-of-distribution MMLU-Pro Chemistry across 1,132 ten-option items, \textbf{Vectaix C1 Fusion Vote} achieves \textbf{0.7420}, exceeding \texttt{Pro-Solo} by $7.07$ percentage points at $p = 1.66 \times 10^{-13}$ and \texttt{Qwen3.5-9B nothink} by $8.30$ percentage points at $p = 6.00 \times 10^{-10}$, with a panel oracle of \textbf{0.8772}. Formulating test-time orchestration as a strictly causal two-stage Mixed-Integer Linear Program solved with \textbf{Gurobi Optimizer 14.0.0} under five-fold out-of-fold validation uncovers a cross-benchmark \emph{Agreement Law} yielding a $2.9\times$ compute speedup on \texttt{inspect-chembench}, $-38.7\%$ training-free compute reduction on out-of-distribution MMLU-Pro Chemistry, and \textbf{94.88\%} selective prediction accuracy at 50\% coverage with $\text{AURC} = 0.0874$.
+\hspace{1.25em}Four-stage specialization compresses compact chains by $4.3\times$ to $4.7\times$ down to 324--352 mean tokens with under 0.5\% truncation, enabling a five-member OpenMined ScreamingFace committee with zero extra VRAM via virtual route aliases. Across all 2,785 items of official \texttt{inspect-chembench}, \textbf{Vectaix C1 Fusion Adjudicator} reaches \textbf{0.5867}, beating \texttt{Qwen3.5-9B nothink} by $10.88$\,pp at McNemar $p = 1.79 \times 10^{-28}$ and reaching \textbf{69.14\%} on open-ended numeric items for $+13.99$\,pp at $p = 2.04 \times 10^{-6}$; on external out-of-distribution MMLU-Pro Chemistry across 1,132 ten-option items, compact \textbf{Vectaix C1 Fusion Vote} achieves \textbf{0.7420}, beating \texttt{Qwen3.5-9B nothink} by $8.30$\,pp at $p = 6.00 \times 10^{-10}$. Scaling to visual chemistry on a single 96\,GB Blackwell GPU via CPU-pinned N-gram embeddings, Gurobi~14.0.0 MILP sequence packing at 94.0\% efficiency, Gurobi heterogeneous LoRA allocation at 99.93\% budget utilization, native \texttt{reasoning\_content} supervision, and Modality-Decoupled WiSE-FT merging at $\lambda_{\text{lang}}=0.35$ and $\lambda_{\text{vis}}=0.0$, \textbf{Vectaix C1 Ultra} outperforms stock \texttt{Qwen4-35B-A3B} solo on both benchmarks while running faster and shorter: \textbf{0.9583} vs.\ 0.9500 on ChemVision-120 and \textbf{0.8657} vs.\ 0.8587 on MMLU-Pro Chemistry. Under ScreamingFace Fusion, \textbf{Ultra SF Multimodal Adjudicator} lifts 2D stereochemical \texttt{mol2d} accuracy to \textbf{0.9595} with a 100.0\% Panel Oracle; \textbf{Ultra SF Vote} reaches \textbf{0.8763} on MMLU-Pro Chemistry at $p = 5.52\times 10^{-3}$; and five-member \textbf{Cross-Scale SF Fusion} combining Ultra, Pro, and C1 reaches \textbf{0.8825} at $p = 3.55\times 10^{-4}$ with a \textbf{0.9408} Family Oracle. Exact five-fold out-of-fold \textbf{Gurobi 14.0.0} MILP routing unlocks a $2.9\times$ speedup on \texttt{inspect-chembench}, \textbf{94.88\%} selective accuracy at 50\% OOD coverage, and \textbf{0.8781} four-tier OOD accuracy at 81.6\% of full cross-scale compute.
 \end{list}
 
 \vspace{7pt}
-\noindent{\small\textbf{\textit{Keywords}}\quad chemistry reasoning $\cdot$ large language models $\cdot$ verifiable reinforcement learning $\cdot$ calibrated verification $\cdot$ multi-model fusion $\cdot$ budget-optimal routing\par}
+\noindent{\small\textbf{\textit{Keywords}}\quad chemistry reasoning $\cdot$ multimodal mixture-of-experts $\cdot$ verifiable reinforcement learning $\cdot$ calibrated verification $\cdot$ multi-model fusion $\cdot$ budget-optimal routing\par}
 \vspace{6pt}
 
 % =============================================================================
@@ -71,6 +71,7 @@ Deploying frontier cloud language models into chemical and molecular research fa
 \input{sections/04_fusion_gurobi}
 \input{sections/05_experiments}
 \input{sections/06_mechanistic_ablations}
+\input{sections/06b_ultra_multimodal}
 \input{sections/07_applications_deployment}
 \input{sections/08_opensource_conclusion}
 
