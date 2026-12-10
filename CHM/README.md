@@ -15,6 +15,10 @@
 - **Model Checkpoints (SHA-256 Verified BF16):** [huggingface.co/Asher-Wu](https://huggingface.co/Asher-Wu)
 
 <p align="center">
+  <img src="paper/figures/fig7_chembench_global_comparison.png" width="96%" alt="Official ChemBench Global Frontier Comparison"/>
+</p>
+
+<p align="center">
   <img src="paper/figures/fig1_architecture_overview.png" width="95%" alt="Vectaix C1 Ecosystem Overview"/>
 </p>
 
