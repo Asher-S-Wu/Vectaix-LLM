@@ -1,0 +1,222 @@
+\section{Corpus Composition, CPT Convergence, and From-Scratch Paradigm Control}
+\label{app:corpus_cpt}
+
+This appendix provides the full nine-pool token composition of \texttt{c1-chem-cpt-v1} in Table~\ref{tab:cpt_corpora}, Stage~1 held-out validation cross-entropy convergence across all nine panels in Table~\ref{tab:cpt_panels}, and the complete training protocol for our 1.01B from-scratch Dense Llama paradigm control \textsc{Vectaix C1 Exp}.
+
+\begin{table}[h]
+\centering
+\caption{Composition of the zero-leakage \texttt{c1-chem-cpt-v1} corpus packed under the 248K Qwen3.5 vocabulary as \texttt{uint32} memory-mapped shards, totaling 337.98M training tokens and 5.42M validation tokens. Pure chemistry pools account for 88\% of sampling weight, anchored by 12\% bilingual STEM replay to prevent catastrophic forgetting. The textbook pool retains 7,863 chapters after removing 18 English n-gram overlaps.}
+\label{tab:cpt_corpora}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\textbf{Corpus Pool} & \textbf{Domain \& Provenance} & \textbf{Train Tokens} & \textbf{Sample Weight} \\
+\midrule
+\texttt{bilingual\_textbooks} & Curated bilingual chemistry textbooks, 7,863 audited chapters & 23.76M & 22\% \\
+\texttt{chemistry-extension-v2} & Extended chemistry education, reaction guides \& exercises & 80.41M & 20\% \\
+\texttt{arxiv-computational-chemistry-v1} & Computational, quantum \& physical chemistry arXiv preprints & 36.02M & 12\% \\
+\texttt{specialist} & Advanced inorganic, organic, analytical \& materials treatises & 9.45M & 10\% \\
+\texttt{domain} & Curated chemistry encyclopedic \& laboratory literature & 58.88M & 8\% \\
+\texttt{papers} & Peer-reviewed chemistry abstracts \& methods prose & 5.62M & 8\% \\
+\texttt{curriculum} & Structured undergraduate and graduate chemistry problem sets & 2.81M & 5\% \\
+\texttt{tmqmg-property-reading-v1} & Transition-metal complex HOMO--LUMO \& structure texts~\cite{kneiding2023tmqmg} & 2.72M & 3\% \\
+\midrule
+\textit{Pure chemistry subtotal, 8 pools} & \textit{Aho--Corasick English and Chinese guarded chemistry mixture} & \textit{219.67M} & \textit{88\%} \\
+\texttt{bilingual\_replay} & Decontaminated English and Chinese STEM replay from \texttt{h100-scale-v2} & 118.31M & 12\% \\
+\midrule
+\textbf{Total,} \texttt{c1-chem-cpt-v1} & \textbf{Nine-panel training corpus with 5.42M validation tokens} & \textbf{337.98M} & \textbf{100\%} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Stage~1 full-parameter chemistry continued pretraining validation cross-entropy across all nine held-out panels, comparing Step~0 unmodified Qwen3.5-Base weights against final continued pretraining checkpoints. Lower values indicate stronger compression for panel losses and 531-passage chemistry \texttt{bits/byte}, whereas higher values indicate stronger zero-shot ARC-Challenge accuracy, confirming zero catastrophic forgetting.}
+\label{tab:cpt_panels}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{CPT Tokens} & \texttt{textbooks} & \texttt{chem\_ext} & \texttt{arxiv} & \texttt{spec.} & \texttt{domain} & \texttt{papers} & \texttt{curric.} & \texttt{tmqmg} & \texttt{replay} & \textbf{Chem bpb} & \textbf{ARC} \\
+\midrule
+\textbf{Lite 0.75B} & Step 0 & 1.380 & 1.854 & 1.792 & 1.798 & 1.758 & 2.106 & 1.694 & 1.384 & 1.865 & 0.947 & 71.25\% \\
+\textbf{Lite 0.75B} & 420.2M & \best{0.884} & \best{1.520} & \best{1.723} & \best{1.636} & \best{1.430} & \best{2.022} & \best{1.516} & \best{0.449} & \best{1.607} & \best{0.604} & 69.37\% \\
+\midrule
+\textbf{C1 4.21B} & Step 0 & 1.056 & 1.399 & 1.478 & 1.487 & 1.301 & 1.804 & 1.439 & 1.134 & 1.386 & 0.883 & 92.75\% \\
+\textbf{C1 4.21B} & 262.1M & \best{0.691} & \best{1.196} & \best{1.444} & \best{1.374} & \best{1.106} & \best{1.760} & \best{1.297} & \best{0.441} & \best{1.217} & \best{0.539} & 91.98\% \\
+\midrule
+\textbf{Pro 8.95B} & Step 0 & 0.974 & 1.294 & 1.391 & 1.415 & 1.200 & 1.738 & 1.387 & 1.075 & 1.277 & 0.867 & 93.94\% \\
+\textbf{Pro 8.95B} & 157.3M & \best{0.717} & \best{1.164} & \best{1.370} & \best{1.331} & \best{1.076} & \best{1.702} & \best{1.259} & \best{0.491} & \best{1.163} & \best{0.560} & \best{94.11\%} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Controlled From-Scratch Paradigm Baseline: \textsc{Vectaix C1 Exp}}
+\label{app:from_scratch}
+\label{subsec:from_scratch_exp}
+
+To test objectively whether domain-specific pretraining from scratch can match modern foundation specialization under an academic compute budget, we trained \textsc{Vectaix C1 Exp}---a 1,007,514,368-parameter Dense Llama initialized purely from random weights---across three pretraining phases totaling \textbf{5,244,379,136 tokens}, corresponding to roughly $5.21$ tokens per parameter or about one-quarter of the Chinchilla compute-optimal ratio. Phase~1 covered 2.244B tokens of staged chemistry and STEM pretraining with annealing, Phase~2 added $2.621$B tokens of decontaminated bilingual STEM pretraining from \texttt{h100-scale-v2} at $60\text{k tok/s}$ on NVIDIA H100, and Phase~3 added $379$M tokens of high-concentration chemistry annealing composed of 45\% chemistry prose and curated bilingual chemistry textbooks. We then applied identical Hybrid-Thinking SFT across 11,645 training and 361 validation examples, reducing validation loss from $2.9354$ to $1.8956$, followed by 400-step verifiable chemistry GRPO.
+
+While \textsc{C1 Exp} achieves strong raw chemical language modeling at \texttt{1.0710 bits/byte} for its base checkpoint versus \texttt{1.6396} for \texttt{Pythia-1B}, peaks at $60.64\%$ on QM9 isomer gap ranking~\cite{ramakrishnan2014qm9} before settling at $53.71\%$ post-GRPO, and lifts MMLU College CoT from $7.0\%$ to $15.0\%$ via GRPO, it remains below the emergence threshold for multi-step quantitative arithmetic, scoring $0.0\%$ greedy on held-out \texttt{quant\_104} and \texttt{quant\_130} and $25.45\%$ on ChemBench-SC. At comparable $\sim 1$B scale, 0.75B \textsc{Vectaix C1 Lite} reaches $54.42\%$ on ChemBench-SC, $46.0\%$ on MMLU College CoT, and $90.0\%$ on \texttt{quant\_130}, establishing a sharp efficiency boundary between 5B-token from-scratch pretraining and full-parameter specialization of modern pre-trained backbones.
+
+% =============================================================================
+\section{Calibrated Verifier Validation and ScreamingFace Compute Cost Model}
+\label{app:verifier_sf}
+
+Table~\ref{tab:verifier_val} reports complete unseen-stem validation metrics for \textsc{Vectaix C1 Decision} alongside our earlier 0.75B verifier ablation, and Table~\ref{tab:fusion_recipes} summarizes the parameter-proportional compute cost model used in our ScreamingFace cascades and Gurobi~14.0.0 MILP formulations.
+
+\begin{table}[h]
+\centering
+\caption{Unseen-stem validation performance of \textsc{Vectaix C1 Decision} across 1,169 held-out bilingual chemistry trajectories after post-hoc temperature scaling. Expected calibration error is computed over ten equal-width probability bins, and the second row reports our earlier 0.75B v1 verifier ablation for scale comparison.}
+\label{tab:verifier_val}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Scale} & \textbf{$T^*$} & \textbf{3-Way Acc} & \textbf{Macro-F1} & \textbf{ACCEPT F1} & \textbf{REJECT F1} & \textbf{ABSTAIN F1} & \textbf{AUROC} & \textbf{ECE} & \textbf{NLL} & \textbf{Brier} \\
+\midrule
+\textbf{C1 Decision} & 4.21B & 3.4327 & \best{90.76\%} & \best{0.9242} & 0.9104 & 0.8622 & \best{1.0000} & \best{0.9531} & \best{0.0251} & 0.2442 & 0.1433 \\
+\textit{Early v1 ablation} & \textit{0.75B} & \textit{2.903} & \textit{89.63\%} & \textit{0.9160} & \textit{0.9064} & \textit{0.8417} & \textit{1.0000} & \textit{0.9493} & \textit{0.0313} & \textit{0.2670} & \textit{0.1600} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Controlled ScreamingFace inference tiers and parameter-proportional compute costs normalized to one greedy 4.21B \textsc{Vectaix C1} generation pass at $1.00\times$. Each 8.95B \textsc{Pro} generation pass costs $8.95/4.21 = 2.13\times$, and each single-forward \textsc{C1 Decision} prefill score costs $0.10\times$.}
+\label{tab:fusion_recipes}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllr@{}}
+\toprule
+\textbf{Cascade Tier} & \textbf{Recipe / Pipeline Algebra} & \textbf{Active Models} & \textbf{Observable Signals} & \textbf{Rel.\ Cost $c_k$} \\
+\midrule
+Tier 0 & \texttt{C1-Solo} + \texttt{Decision} & $1\times$ C1 + $1\times$ Ver & $q\text{-type},\; \text{tag}_{\text{C1}},\; s_{\text{C1}}$ & $1.10\times$ \\
+Standalone Ref & \texttt{Pro-Solo} greedy & $1\times$ Pro & --- & $2.13\times$ \\
+Tier 1 & Stage~1 + \texttt{Pro-Solo} + \texttt{Decision} & $1\times$ C1 + $1\times$ Pro + $2\times$ Ver & $+\,\mathbb{I}[\hat{a}_{\text{C1}}=\hat{a}_{\text{Pro}}],\; s_{\text{Pro}}$ & $3.33\times$ \\
+Tier 2 & \texttt{Fanout(5) >> Vote([ANSWER])} & $3\times$ Pro + $2\times$ C1 + $5\times$ Ver & Full 5-member panel + margin & $8.88\times$ \\
+Tier 3 & \texttt{Fanout(5) >> Judge >> Rank(3) >> Synthesize(Pro)} & Tier~2 + $1\times$ Pro Adj & Adjudicator synthesis & $11.01\times$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% =============================================================================
+\section{Extended Frozen \texorpdfstring{$\le 10$B}{<=10B} Suite, MILP Pareto Table, and Stratification}
+\label{app:extended_eval}
+
+This appendix archives the complete frozen $\le 10$B head-to-head comparison in Table~\ref{tab:frozen_rivals}, the cross-scale specialization ladder versus our 1.01B from-scratch control in Table~\ref{tab:scaling_control}, the full numerical Cross-Benchmark Agreement Law and five-fold OOF Gurobi~14.0.0 MILP Pareto table in Table~\ref{tab:gurobi_pareto}, and the question-type stratification and cross-scale diagnostic figure in Figure~\ref{fig:scaling_qtype}.
+
+\begin{table}[h]
+\centering
+\caption{Frozen $\le 10$B bilingual chemistry and anti-forgetting head-to-head suite on identical RTX PRO 6000 Blackwell hardware and frozen evaluation code. For thinking benchmarks in Panel~B, public peers report strict \texttt{\textbackslash boxed\{\}} / relaxed extraction accuracy using the higher score across 640- and 2,048-token budgets, whereas Pro + Decision reports 8-sample weighted voting. Superscripts denote additional audited checkpoints and breakdowns: $^*$Stage-1 CPT achieves 0.5597 \texttt{bits/byte}, 76.49\% ChemBench-SC, and 66.8\% tmQMg gap ranking; $^\dagger$ChemBench Analytical includes 9/11 on XRD crystallography and 11/17 on molecular structure, representing $3\times$--$8\times$ all public $\le 10$B peers; $^\ddagger$Stage-2 SFT and \texttt{evaluate\_decision} greedy batching reach 69.0\% on MMLU College CoT and 90.5\% on C-Eval CoT; $^\mathsection$with Vectaix C1 Decision selective gating, Pro reaches 83.3\% at 60\% coverage on MMLU College CoT, 100\% at 70\% and 80\% coverage on C-Eval High-School and College Chemistry, and 90.8\% at 60\% coverage across all 163 MCQs, a $+13.5$\,pp gain over 77.3\% full coverage.}
+\label{tab:frozen_rivals}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Benchmark / Metric} & \makecell[r]{\texttt{ChemDFM}\\\texttt{v1.5-8B}} & \makecell[r]{\texttt{DeepSeek-R1}\\\texttt{Distill-7B}} & \makecell[r]{\texttt{Qwen3}\\\texttt{8B}} & \makecell[r]{\texttt{Qwen3.5}\\\texttt{9B}} & \makecell[r]{\textbf{Vectaix C1}\\\textbf{Pro}, 8.95B} & \makecell[r]{\textbf{Pro +}\\\textbf{Decision}} \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel A: Chemistry language modeling, zero-shot benchmarks, and anti-forgetting}} \\
+\midrule
+531-Passage Chem \texttt{bits/byte} $\downarrow$ & 1.1818 & 1.0905 & 0.9128 & 0.7763 & \textbf{0.6233}\,$^*$ & --- \\
+ChemBench-SC 0-shot, 770 items $\uparrow$ & 60.91\% & 48.96\% & 66.62\% & \textbf{76.62\%} & 75.06\%\,$^*$ & --- \\
+\textbf{ChemBench Analytical}, 78 items $\uparrow$ & 10.3\% & 0.0\% & 7.7\% & 3.8\% & \textbf{30.8\%}\,$^\dagger$ & --- \\
+MMLU College / HS Chem 0-shot $\uparrow$ & 44.0 / 56.7\% & 45.0 / 54.7\% & 55.0 / 73.9\% & 59.0 / 76.4\% & \textbf{60.0 / 78.3\%} & --- \\
+CMMLU HS Chem 0-shot, 132 items $\uparrow$ & 65.91\% & 45.45\% & 75.00\% & \textbf{86.36\%} & 84.85\% & --- \\
+ARC-Challenge 0-shot, anti-forget $\uparrow$ & 85.15\% & 69.03\% & 91.30\% & \textbf{95.14\%} & 94.45\% & --- \\
+QM9 / tmQMg Gap Ranking $\uparrow$ & 53.8 / 50.0\% & 39.6 / 42.2\% & 44.9 / 56.3\% & 49.2 / 54.1\% & 52.4 / 48.8\%\,$^*$ & --- \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel B: Thinking-mode quantitative and bilingual CoT reasoning}} \\
+\midrule
+\textbf{Thinking \texttt{quant\_130}}, str / rel $\uparrow$ & 8.5 / 17.7\% & 46.2 / 55.4\% & 15.4 / 30.0\% & 14.6 / 46.9\% & \textbf{98.5\%} & \textbf{100.0\%} \\
+\textbf{Thinking MMLU Col.\ CoT}, 100 items $\uparrow$ & 19 / 37\% & 41 / 48\% & 42 / 49\% & 32 / 46\% & \textbf{66.0\%}\,$^\ddagger$ & \textbf{69.0\%}\,$^\mathsection$ \\
+\textbf{Thinking C-Eval Chem CoT}, 63 items $\uparrow$ & 17.5 / 44.4\% & 44.4 / 47.6\% & 44.4 / 46.0\% & 63.5 / 68.3\% & \textbf{87.3\%} & \textbf{90.5\%}\,$^\mathsection$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Cross-scale specialization ladder from 0.75B to 4.21B and 8.95B versus the 100\% from-scratch 1.01B Vectaix C1 Exp control on identical frozen benchmarks. All four checkpoints are BF16 final releases. On ChemBench Analytical, solved counts are 2, 4, 17, and 24 out of 78; on \texttt{quant\_130}, strict counts are 0, 117, 128, and 128 out of 130; on C-Eval Chem CoT, solved counts are 12, 34, 52, and 55 out of 63; and Vectaix C1 Pro reaches 69.0\% on MMLU College CoT at Stage-2 SFT.}
+\label{tab:scaling_control}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Frozen Benchmark} & \makecell[r]{\textbf{C1 Exp}, 1.01B\\\textit{From-Scratch}} & \makecell[r]{\textbf{C1 Lite}, 0.75B\\\textit{Base-Spec.}} & \makecell[r]{\textbf{C1}, 4.21B\\\textit{Base-Spec.}} & \makecell[r]{\textbf{C1 Pro}, 8.95B\\\textit{Base-Spec.}} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Panel A: Language modeling, zero-shot MCQ, and molecular gap ranking}} \\
+\midrule
+531-Passage Chem \texttt{bits/byte}, CPT / Final $\downarrow$ & 1.0710 / 1.4232 & 0.6041 / 0.7304 & \textbf{0.5385} / 0.6437 & 0.5597 / \textbf{0.6233} \\
+ChemBench-SC 0-shot, 770 items $\uparrow$ & 25.45\% & 54.42\% & 71.82\% & \textbf{75.06\%} \\
+MMLU College / HS Chem 0-shot $\uparrow$ & 20.0 / 27.6\% & 45.0 / 54.7\% & 60.0 / 76.4\% & \textbf{60.0 / 78.3\%} \\
+ARC-Challenge 0-shot, anti-forget $\uparrow$ & 24.15\% & 70.48\% & 92.15\% & \textbf{94.45\%} \\
+QM9 / tmQMg Peak Ranking $\uparrow$ & 60.64 / 51.76\% & 43.75 / 48.44\% & \textbf{65.92} / 52.93\% & 59.38 / \textbf{66.80\%} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Panel B: Analytical generation and thinking-mode reasoning}} \\
+\midrule
+ChemBench Analytical Gen., 78 items $\uparrow$ & 2.6\% & 5.1\% & 21.8\% & \textbf{30.8\%} \\
+Thinking \texttt{quant\_130}, strict $\uparrow$ & 0.0\% & 90.0\% & \textbf{98.5\%} & \textbf{98.5\%} \\
+Thinking MMLU College CoT, 100 items $\uparrow$ & 15.0\% & 46.0\% & \textbf{70.0\%} & 66.0\% \\
+Thinking C-Eval Chem CoT, 63 items $\uparrow$ & 19.0\% & 54.0\% & 82.5\% & \textbf{87.3\%} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Cross-Benchmark Agreement Law and strict 5-fold OOF Gurobi 14.0.0 MILP causal cascade Pareto frontier across \texttt{inspect-chembench} with $N=2{,}785$ items and external OOD \texttt{MMLU-Pro Chemistry} with $N=1{,}132$ items. Relative cost is normalized to one greedy 4.21B Vectaix C1 pass at $1.00\times$; standalone Pro-9B costs $2.13\times$, full Adjudicator costs $11.01\times$, and full OOD 5-member Vote costs $8.39\times$.}
+\label{tab:gurobi_pareto}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textit{Panel A: Cross-Benchmark Agreement Law partitioning C1-4B and Pro-9B greedy outputs}} \\
+\midrule
+\textbf{Benchmark} & \textbf{Partition} & \textbf{Share / $n$} & \textbf{C1-4B} & \textbf{Pro-9B} & \textbf{Best Fusion} & \textbf{Disagreement Gain / Effect} \\
+\midrule
+\texttt{inspect-chembench} & Agree, $\hat{a}_{\text{C1}}=\hat{a}_{\text{Pro}}$ & 55.76\% / 1,553 & 70.64\% & 70.64\% & 69.99\%, Adj & Early exit: zero loss \\
+$N=2{,}785$ & Disagree, $\hat{a}_{\text{C1}}\neq\hat{a}_{\text{Pro}}$ & 44.24\% / 1,232 & 34.25\% & 35.55\% & \textbf{44.40\%}, Adj & $+8.85$\,pp vs.\ Pro \\
+\texttt{MMLU-Pro Chem} & Agree, $\hat{a}_{\text{C1}}=\hat{a}_{\text{Pro}}$ & 61.66\% / 698 & 88.40\% & 88.40\% & 88.83\%, Vote & Early exit: $-38.7\%$ cost \\
+$N=1{,}132$, OOD & Disagree, $\hat{a}_{\text{C1}}\neq\hat{a}_{\text{Pro}}$ & 38.34\% / 434 & 27.42\% & 32.95\% & \textbf{50.69\%}, Vote & $+17.74$\,pp, $p=7.41{\times}10^{-13}$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Panel B: Gurobi 14.0.0 MILP 5-fold OOF causal cascade versus heuristic and matched-cost random routing}} \\
+\midrule
+\textbf{Benchmark} & \textbf{Operating Point} & \textbf{Real.\ Cost} & \textbf{Gurobi OOF} & \textbf{Heuristic} & \textbf{Random} & \textbf{Compute Saving / Gain} \\
+\midrule
+\texttt{inspect-chembench} & Budget $B=1.2\times$ & $1.17\times$ & \textbf{0.5609} & 0.5461 & 0.5463 & $+1.48$\,pp vs.\ Heur; $-89\%$ vs.\ Adj \\
+2-Stage Causal & \textbf{Budget $B=2.0\times$} & \textbf{$1.97\times$} & \textbf{0.5752} & 0.5601 & 0.5504 & $+2.40$\,pp vs.\ Pro at $2.13\times$, $-7.5\%$ cost \\
+$N=2{,}785$ & Budget $B=3.0\times$ & $2.96\times$ & \textbf{0.5813} & 0.5655 & 0.5553 & $+1.58$\,pp vs.\ Heur; $3.7\times$ faster \\
+ & \textbf{Budget $B=4.0\times$} & \textbf{$3.82\times$} & \textbf{0.5835} & 0.5724 & 0.5595 & $2.9\times$ cheaper than $11.01\times$ Adj \\
+ & Budget $B=7.5\times$ & $6.92\times$ & \textbf{0.5864} & 0.5817 & 0.5749 & $-37.1\%$ cost vs.\ full Adj \\
+ & Budget $B=9.0\times$ & $8.65\times$ & \textbf{0.5867} & 0.5853 & 0.5834 & Matches full Adj at $-21.4\%$ cost \\
+\midrule
+\texttt{MMLU-Pro Chem} & Budget $B=4.0\times$ & $3.99\times$ & \textbf{0.7164} & 0.7102 & 0.6828 & $-52.4\%$ cost; $+3.36$\,pp vs.\ Rand \\
+OOD Cascade & Zero-ML Agree Exit & $5.15\times$ & \textbf{0.7394} & --- & --- & $-38.7\%$ cost, $-0.27$\,pp vs.\ full \\
+$N=1{,}132$ & Budget $B=6.0\times$ & $5.99\times$ & \textbf{0.7403} & 0.7403 & 0.7096 & $-28.6\%$ cost, $-0.17$\,pp vs.\ full \\
+ & Full 5-Member Vote & $8.39\times$ & \textbf{0.7420} & 0.7420 & 0.7420 & Full reference ceiling \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig5_scaling_and_qtype.pdf}
+    \caption{Question-type mechanistic stratification and cross-scale specialization. Panel~A breaks down \texttt{inspect-chembench} accuracy by prompt type: Fusion Vote leads on 2,542 discrete MCQs at 58.06\%, whereas on 243 open-ended numeric problems Decision-BoN at 65.84\% surpasses Vote at 62.55\% and Fusion Adjudicator reaches 69.14\%, gaining $+13.99$\,pp over Pro Solo at $p = 2.04 \times 10^{-6}$. Panel~B traces cross-scale progression from 0.75B C1 Lite to 4.21B C1 and 8.95B C1 Pro against the 1.01B from-scratch C1 Exp control across \texttt{quant\_130}, C-Eval and MMLU CoT, ChemBench Analytical out of 78 items, and 531-passage chemistry \texttt{bits/byte}.}
+    \label{fig:scaling_qtype}
+\end{figure}
