@@ -1,0 +1,90 @@
+{
+  "benchmark": "ChemBench (Full 2,785)",
+  "ultra_solo": {
+    "file": "/scratch/alpine/shwu3356/vectaix/ultra/eval/chembench_all/vectaix_c1_ultra_solo_chembench.json",
+    "n": 2785,
+    "correct": 1833,
+    "overall_score": 0.6582,
+    "topic_scores": {
+      "analytical_chemistry": 0.6908,
+      "chemical_preference": 0.556,
+      "general_chemistry": 0.9396,
+      "inorganic_chemistry": 0.9348,
+      "materials_science": 0.747,
+      "organic_chemistry": 0.8718,
+      "physical_chemistry": 0.8667,
+      "technical_chemistry": 0.775,
+      "toxicity_and_safety": 0.4978
+    }
+  },
+  "ultra_sf_vote": {
+    "file": "/scratch/alpine/shwu3356/vectaix/ultra/eval/chembench_all/vectaix_c1_ultra_sf_vote_chembench.json",
+    "n": 2785,
+    "correct": 1888,
+    "overall_score": 0.6779,
+    "topic_scores": {
+      "analytical_chemistry": 0.6842,
+      "chemical_preference": 0.598,
+      "general_chemistry": 0.9329,
+      "inorganic_chemistry": 0.9348,
+      "materials_science": 0.759,
+      "organic_chemistry": 0.8811,
+      "physical_chemistry": 0.8727,
+      "technical_chemistry": 0.825,
+      "toxicity_and_safety": 0.5081
+    }
+  },
+  "cross_scale_vote": {
+    "file": "/scratch/alpine/shwu3356/vectaix/ultra/eval/chembench_all/vectaix_c1_cross_scale_vote_chembench.json",
+    "n": 2785,
+    "correct": 1905,
+    "overall_score": 0.684,
+    "topic_scores": {
+      "analytical_chemistry": 0.6974,
+      "chemical_preference": 0.621,
+      "general_chemistry": 0.9396,
+      "inorganic_chemistry": 0.9348,
+      "materials_science": 0.759,
+      "organic_chemistry": 0.8765,
+      "physical_chemistry": 0.8727,
+      "technical_chemistry": 0.775,
+      "toxicity_and_safety": 0.5007
+    }
+  },
+  "cross_scale_adjudicator": {
+    "file": "/scratch/alpine/shwu3356/vectaix/ultra/eval/chembench_all/vectaix_c1_ultra_cross_scale_adjudicator_chembench.json",
+    "n": 2785,
+    "correct": 1935,
+    "overall_score": 0.6948,
+    "topic_scores": {
+      "analytical_chemistry": 0.7237,
+      "chemical_preference": 0.62,
+      "general_chemistry": 0.9597,
+      "inorganic_chemistry": 0.9239,
+      "materials_science": 0.7831,
+      "organic_chemistry": 0.8881,
+      "physical_chemistry": 0.8848,
+      "technical_chemistry": 0.8,
+      "toxicity_and_safety": 0.523
+    }
+  },
+  "strongest_hybrid_fusion": {
+    "file": "/scratch/alpine/shwu3356/vectaix/ultra/eval/chembench_all/vectaix_c1_ultra_strongest_fusion_chembench.json",
+    "n": 2785,
+    "correct": 1932,
+    "overall_score": 0.6937,
+    "topic_scores": {
+      "analytical_chemistry": 0.7171,
+      "chemical_preference": 0.618,
+      "general_chemistry": 0.9597,
+      "inorganic_chemistry": 0.9239,
+      "materials_science": 0.7831,
+      "organic_chemistry": 0.8881,
+      "physical_chemistry": 0.8848,
+      "technical_chemistry": 0.8,
+      "toxicity_and_safety": 0.523
+    }
+  },
+  "oracle_ultra_3cand": 0.721,
+  "oracle_family_all": 0.8259
+}
