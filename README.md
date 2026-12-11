@@ -33,7 +33,7 @@ The repository is organized by **three-letter domain subdirectories** so each sc
   - **Gurobi 14.0.0 Exact MILP Training & Causal Routing:** **94.0%–94.6%** MILP sequence packing efficiency, **99.93%** heterogeneous LoRA budget utilization, up to **2.9x compute speedup** on `ChemBench`, **+4.33 pp** OOD cascade gain at 1.5x compute ($p=5.10\times 10^{-5}$), **95.58%** selective accuracy at 50% OOD coverage (`AURC = 0.0682`), and **83.48%** selective accuracy at 50% frontier `ChemBench` coverage (`AURC = 0.1550`).
 
 <p align="center">
-  <img src="CHM/figures/fig7_chembench_global_comparison.png" width="96%" alt="Official ChemBench Global Frontier Comparison"/>
+  <img src="CHM/paper/figures/fig7_chembench_global_comparison.png" width="96%" alt="Official ChemBench Global Frontier Comparison"/>
 </p>
 
 See [**`CHM/README.md`**](CHM/README.md) for full benchmark tables, quickstart code, ScreamingFace Fusion & Gurobi routing documentation, and BibTeX citation.

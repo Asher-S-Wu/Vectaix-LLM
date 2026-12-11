@@ -275,9 +275,8 @@ def main() -> None:
         fontsize=11.6, fontweight="bold", y=0.98,
     )
 
-    for out_dir in (PAPER_FIG_DIR, REPO_FIG_DIR):
-        fig.savefig(out_dir / "fig8_decision_pro_scaling_verification.pdf", bbox_inches="tight")
-        fig.savefig(out_dir / "fig8_decision_pro_scaling_verification.png", dpi=300, bbox_inches="tight")
+    fig.savefig(PAPER_FIG_DIR / "fig8_decision_pro_scaling_verification.pdf", bbox_inches="tight")
+    fig.savefig(PAPER_FIG_DIR / "fig8_decision_pro_scaling_verification.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
     print("Generated fig8_decision_pro_scaling_verification.pdf/.png successfully!")
 
