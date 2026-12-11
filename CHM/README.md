@@ -2,13 +2,14 @@
 
 <p align="center">
   <a href="paper/main.pdf"><strong>Technical Report (PDF)</strong></a> ·
-  <a href="https://huggingface.co/Asher-Wu"><strong>Hugging Face Checkpoints (6 Models)</strong></a> ·
-  <a href="https://huggingface.co/Asher-Wu/vectaix-c1-ultra"><strong>Vectaix C1 Ultra (35B-A3B Multimodal)</strong></a> ·
+  <a href="https://huggingface.co/Asher-Wu"><strong>Hugging Face Checkpoints (7 Models)</strong></a> ·
+  <a href="https://huggingface.co/Asher-Wu/vectaix-c1-ultra"><strong>Vectaix C1 Ultra (35B-A3B)</strong></a> ·
+  <a href="https://huggingface.co/Asher-Wu/vectaix-c1-decision-pro"><strong>Vectaix C1 Decision Pro (35B-A3B Verifier)</strong></a> ·
   <a href="RESULTS.md"><strong>Full Evaluation Log</strong></a> ·
   <a href="VECTAIX_C1_OVERVIEW.md"><strong>中文技术白皮书</strong></a>
 </p>
 
-**Vectaix C1** is an open-weight family of six English and Chinese chemistry reasoning models, calibrated verifiers, and multimodal Hybrid-MoE specialists spanning **0.75B dense weights to 35B-A3B multimodal (3.0B active)**, designed for on-premise chemical research, 2D stereochemical & spectral perception, quantitative derivation auditing, and budget-optimal multi-model Fusion on a single workstation or datacenter GPU.
+**Vectaix C1** is an open-weight family of seven English and Chinese chemistry reasoning models, calibrated verifiers, and multimodal Hybrid-MoE specialists spanning **0.75B dense weights to 35B-A3B multimodal (3.0B active)**, designed for on-premise chemical research, 2D stereochemical & spectral perception, quantitative derivation auditing, and budget-optimal multi-model Fusion on a single workstation or datacenter GPU.
 
 - **Authors:** Shuai Wu\* (University of Colorado Boulder, `shuai.wu@colorado.edu`) and Zhijun Wang (University of North Dakota, `zhijun.wang@und.edu`)
 - **Code & Reproducibility Artifacts:** [github.com/Asher-S-Wu/Vectaix-LLM](https://github.com/Asher-S-Wu/Vectaix-LLM)
@@ -26,15 +27,16 @@
 
 ## Model Family
 
-All six final BF16 `safetensors` checkpoints are verified end-to-end across **224 / 224 shards (0 mismatches)** and hosted on Hugging Face under [`Asher-Wu`](https://huggingface.co/Asher-Wu):
+All seven final BF16 `safetensors` checkpoints are verified end-to-end across **246 / 246 shards (0 mismatches)** and hosted on Hugging Face under [`Asher-Wu`](https://huggingface.co/Asher-Wu):
 
 | Model | Hugging Face Repo | Parameters | Lineage | SHA-256 Audit | Role |
 | :--- | :--- | :---: | :--- | :---: | :--- |
 | **Vectaix C1 Ultra** | [`Asher-Wu/vectaix-c1-ultra`](https://huggingface.co/Asher-Wu/vectaix-c1-ultra) | **56.8B / 3.0B act.** | `Qwen4-35B-A3B`, Gurobi MILP + WiSE-FT | 22/22 OK | Multimodal flagship (2D mols, spectra, plots) & cross-scale apex |
+| **Vectaix C1 Decision Pro** | [`Asher-Wu/vectaix-c1-decision-pro`](https://huggingface.co/Asher-Wu/vectaix-c1-decision-pro) | **56.8B / 3.0B act.** | `Qwen4-35B-A3B`, Gurobi MILP + Dual-Mode | 22/22 OK | Frontier multimodal verifier (`T*=1.1850`, `ECE=0.0087`, `AUROC=0.9598`/`0.9503` vis.) |
 | **Vectaix C1 Pro** | [`Asher-Wu/vectaix-c1-pro`](https://huggingface.co/Asher-Wu/vectaix-c1-pro) | **8.95B** | `Qwen3.5-9B-Base`, 4-stage | 73/73 OK | Compact flagship bilingual solver & Fusion Adjudicator |
 | **Vectaix C1** | [`Asher-Wu/vectaix-c1`](https://huggingface.co/Asher-Wu/vectaix-c1) | **4.21B** | `Qwen3.5-4B-Base`, 4-stage | 41/41 OK | High-throughput solver & heterogeneous panel core |
 | **Vectaix C1 Lite** | [`Asher-Wu/vectaix-c1-lite`](https://huggingface.co/Asher-Wu/vectaix-c1-lite) | **0.75B** | `Qwen3.5-0.8B-Base`, 4-stage | 14/14 OK | Edge solver & scaling anchor |
-| **Vectaix C1 Decision** | [`Asher-Wu/vectaix-c1-decision`](https://huggingface.co/Asher-Wu/vectaix-c1-decision) | **4.21B** | Vectaix C1 + Temp. Calib. | 41/41 OK | Calibrated verifier (`T* = 3.4327`, `ECE = 0.0251`, `AUROC = 0.9531`) |
+| **Vectaix C1 Decision** | [`Asher-Wu/vectaix-c1-decision`](https://huggingface.co/Asher-Wu/vectaix-c1-decision) | **4.21B** | Vectaix C1 + Temp. Calib. | 41/41 OK | Compact calibrated verifier (`T*=3.4327`, `ECE=0.0251`, `AUROC=0.9531`) |
 | **Vectaix C1 Exp** | [`Asher-Wu/vectaix-c1-exp`](https://huggingface.co/Asher-Wu/vectaix-c1-exp) | **1.01B** | From-scratch Dense Llama (5.24B tok) | 33/33 OK | Paradigm control baseline |
 
 ---
@@ -45,6 +47,8 @@ All six final BF16 `safetensors` checkpoints are verified end-to-end across **22
 
 | Model / Recipe | Accuracy | Solved / 2,785 | 95% Bootstrap CI | Paired McNemar Comparison |
 | :--- | :---: | :---: | :---: | :--- |
+| **Vectaix C1 Fusion Decision-Pro WVote** | **0.6018** | **1,676** | `[0.5835, 0.6194]` | **+3.20 pp** vs 4.21B Decision ($p=2.23\times 10^{-7}$); **+1.51 pp** vs Compact Adj ($p=0.0178$) |
+| **Vectaix C1 Fusion Decision-Pro BoN** | **0.5892** | **1,641** | `[0.5706, 0.6072]` | **+2.73 pp** vs 4.21B BoN ($p=6.64\times 10^{-5}$); single-forward reranking |
 | **Vectaix C1 Fusion Adjudicator** | **0.5867** | **1,634** | `[0.5688, 0.6047]` | **+10.88 pp** vs `Qwen3.5-9B nothink` ($p=1.79\times 10^{-28}$); **69.14%** open-numeric (+13.99 pp, $p=2.04\times 10^{-6}$) |
 | **Vectaix C1 Fusion Vote** (3x Pro + 2x C1) | **0.5846** | **1,628** | `[0.5666, 0.6025]` | **+10.66 pp** vs `Qwen3.5-9B nothink` ($p=6.80\times 10^{-29}$); +3.34 pp vs Pro Solo |
 | **Vectaix C1 Pro Solo** (8.95B) | **0.5512** | **1,535** | `[0.5325, 0.5698]` | **+7.32 pp** vs `Qwen3.5-9B nothink` ($p=2.84\times 10^{-14}$); +45.24 pp vs `ChemDFM-v1.5-8B` |
@@ -59,6 +63,8 @@ All six final BF16 `safetensors` checkpoints are verified end-to-end across **22
 
 | Model / Recipe | Accuracy | Solved / 1,132 | Mean Tokens | Truncation | Paired McNemar Comparison |
 | :--- | :---: | :---: | :---: | :---: | :--- |
+| **Vectaix C1 Decision-Pro WVote** | **0.7898** | **894** | 1,688 + Decision Pro | — | **+5.66 pp** vs 4.21B WVote ($p=6.04\times 10^{-10}$); **+11.84 pp** vs Pro Solo ($p=1.01\times 10^{-25}$) |
+| **Vectaix C1 Decision-Pro BoN** | **0.7765** | **879** | 1,688 + Decision Pro | — | **+7.69 pp** vs 4.21B BoN ($p=8.28\times 10^{-13}$); cand. AUROC `0.8656` |
 | **Vectaix C1 Fusion Vote** | **0.7420** | **840** | 1,688 (total panel) | — | **+8.30 pp** vs `Qwen3.5-9B nothink` ($p=6.00\times 10^{-10}$); **+7.07 pp** vs Pro Solo ($p=1.66\times 10^{-13}$) |
 | **Vectaix C1 Fusion Decision-WVote** | **0.7332** | **830** | 1,688 + verifier | — | +6.18 pp vs Pro Solo ($p=4.81\times 10^{-7}$) |
 | **Vectaix C1 Pro Solo** (8.95B) | **0.6714** | **760** | **352.1** | **0.35%** | **3.3x shorter** than `Qwen3.5-9B nothink` |
@@ -85,7 +91,16 @@ Trained on a single 96 GB NVIDIA RTX PRO 6000 Blackwell GPU via CPU-pinned 20.5B
 | **Cross-Scale SF Fusion** (3x Ultra + Pro + C1) | — | — | **0.8825** (999/1,132) | — | **+2.38 pp**, $p = 3.55 \times 10^{-4}$ |
 | *Ultra / Family Panel Oracle* | *1.0000* (120/120) | *1.0000* (74/74) | *0.9002 / 0.9408* | — | — |
 
-### 4. Gurobi 14.0.0 Exact MILP Routing & Cross-Benchmark Agreement Law
+### 4. Frontier Multimodal Verifier: `Vectaix C1 Decision Pro` (56.8B / 3.0B Active)
+
+<p align="center">
+  <img src="paper/figures/fig8_decision_pro_scaling_verification.png" width="95%" alt="Vectaix C1 Decision Pro Scaling, Gurobi LoRA, Reranking & Selective Risk"/>
+</p>
+
+- **Matched Unseen-Stem & Multimodal Calibration:** **92.13%** 3-way accuracy, **0.9341** Macro-F1, **1.0000** `ABSTAIN` F1, **0.9598** AUROC, and **0.0087** calibrated ECE ($T^*=1.1850$, **2.9x lower** than 4.21B Decision) on untouched `val_v2` ($N=1{,}169$), plus **0.9635** AUROC on `val_frontier`, **0.9503** visual AUROC / **91.67%** 3-way accuracy on image-disjoint 6-panel `val_mm`, and **6/6** EN/ZH Critique-Then-Decide diagnostics.
+- **Downstream Reranking & Selective Prediction:** Lifts compact $\le 9$B committees to **0.6018** on full 2,785-item `ChemBench 2.0.9` ($p=2.23\times 10^{-7}$) and **0.7898** on full 1,132-item OOD `MMLU-Pro Chemistry` ($p=6.04\times 10^{-10}$), while cutting selective risk to **`AURC = 0.0682`** (**95.58%** accuracy at 50% OOD coverage) and **`AURC = 0.1550`** (**83.48%** accuracy at 50% frontier `ChemBench` coverage).
+
+### 5. Gurobi 14.0.0 Exact MILP Routing & Cross-Benchmark Agreement Law
 
 - **Cross-Benchmark Agreement Law:** Whenever `Vectaix C1` (4.21B) and `Vectaix C1 Pro` (8.95B) agree on Stage-1 greedy passes (55.8% of `inspect-chembench`, 61.7% of OOD `MMLU-Pro Chemistry`), accuracy reaches **70.64%** and **88.40%** respectively, allowing a training-free early exit that cuts OOD compute by **−38.7%** while retaining **73.94%** accuracy.
 - **Exact MILP Pareto Frontiers (5-fold OOF):** Up to **2.9x compute speedup** on `inspect-chembench` (reaching 0.5835 at 3.82x cost vs full 11.1x Adjudicator), and a **4-tier cross-scale cascade** (`C1 → Pro → Decision → Ultra`) reaching **0.8781** on MMLU-Pro Chemistry at **81.6%** of full cross-scale active-FLOP cost ($p=5.35\times 10^{-3}$ vs Stock) and **0.8816** at 94.8% cost ($p=5.35\times 10^{-4}$).
@@ -143,7 +158,8 @@ docker run --gpus all -p 8000:8000 vllm/vllm-openai:qwen4 \
 - **Local ScreamingFace server & virtual route alias Fusion runner:** [`c1/sf_local_server.py`](c1/sf_local_server.py), [`c1/run_sf_chembench.py`](c1/run_sf_chembench.py)
 - **OOD MMLU-Pro Chemistry evaluation & statistical analysis:** [`c1/eval_mmlu_pro_chem.py`](c1/eval_mmlu_pro_chem.py), [`c1/analyze_sci_suite.py`](c1/analyze_sci_suite.py)
 - **Gurobi 14.0.0 MILP causal cascade optimizers & figure scripts:** [`c1/optimize_gurobi_routing.py`](c1/optimize_gurobi_routing.py), [`c1/optimize_gurobi_4tier.py`](c1/optimize_gurobi_4tier.py), [`c1/plot_sci_figures.py`](c1/plot_sci_figures.py), [`c1/plot_ultra_figures.py`](c1/plot_ultra_figures.py)
-- **Frozen empirical results:** [`evaluation_sci_suite.json`](evaluation_sci_suite.json), [`evaluation_gurobi_routing.json`](evaluation_gurobi_routing.json), [`evaluation_ultra_summary.json`](evaluation_ultra_summary.json), [`evaluation_ultra_4tier.json`](evaluation_ultra_4tier.json)
+- **Vectaix C1 Decision Pro multimodal verifier pipeline:** [`c1/build_decision_pro_corpus.py`](c1/build_decision_pro_corpus.py), [`c1/train_decision_pro.py`](c1/train_decision_pro.py), [`c1/eval_decision_pro_suite.py`](c1/eval_decision_pro_suite.py), [`c1/optimize_gurobi_decision_pro.py`](c1/optimize_gurobi_decision_pro.py), [`c1/plot_decision_pro_figures.py`](c1/plot_decision_pro_figures.py)
+- **Frozen empirical results:** [`evaluation_sci_suite.json`](evaluation_sci_suite.json), [`evaluation_gurobi_routing.json`](evaluation_gurobi_routing.json), [`evaluation_ultra_summary.json`](evaluation_ultra_summary.json), [`evaluation_ultra_4tier.json`](evaluation_ultra_4tier.json), [`evaluation_decision_pro_summary.json`](evaluation_decision_pro_summary.json)
 
 ---
 
