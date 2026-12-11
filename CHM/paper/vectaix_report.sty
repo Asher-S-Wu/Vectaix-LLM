@@ -35,15 +35,15 @@
   ]
 \fi
 \RequirePackage[protrusion=true]{microtype}
-\linespread{1.05}
+\linespread{1.03}
 
-% ---- Page Geometry (Classic 1.0in Margin arXiv Layout) ----------------------
+% ---- Page Geometry (Compact Classic arXiv Preprint Layout) ------------------
 \RequirePackage[
   letterpaper,
-  margin=1.0in,
-  headheight=15pt,
-  headsep=14pt,
-  footskip=24pt
+  margin=0.90in,
+  headheight=14pt,
+  headsep=12pt,
+  footskip=22pt
 ]{geometry}
 
 % ---- Color Palette (Strict Monochrome + Classic Academic Link Blue) ---------
@@ -67,57 +67,60 @@
 \RequirePackage{array}
 \RequirePackage{adjustbox}
 \RequirePackage{float}
-\RequirePackage[section]{placeins}
-\renewcommand{\topfraction}{0.88}
-\renewcommand{\bottomfraction}{0.80}
-\renewcommand{\textfraction}{0.08}
-\renewcommand{\floatpagefraction}{0.75}
+\RequirePackage{placeins}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.82}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.72}
 \setcounter{topnumber}{3}
 \setcounter{bottomnumber}{2}
 \setcounter{totalnumber}{4}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
 \RequirePackage{enumitem}
 \RequirePackage[hyphens]{url}
 \def\UrlBreaks{\do\/\do-\do\_\do\.\do\=}
 
 % Clean compact list spacing
-\setlist[itemize]{topsep=4pt, itemsep=2pt, parsep=0pt, leftmargin=1.5em}
-\setlist[enumerate]{topsep=4pt, itemsep=2pt, parsep=0pt, leftmargin=1.6em}
+\setlist[itemize]{topsep=3pt, itemsep=1.5pt, parsep=0pt, leftmargin=1.4em}
+\setlist[enumerate]{topsep=3pt, itemsep=1.5pt, parsep=0pt, leftmargin=1.5em}
 
 % ---- Captions (Plain Roman "Figure 1:" / "Table 1:") ------------------------
 \RequirePackage[
   font=small,
   labelfont=rm,
   labelsep=colon,
-  skip=6pt
+  skip=5pt
 ]{caption}
 
 % ---- Bibliography (Numeric Preprint Standard) -------------------------------
 \RequirePackage[numbers,square,sort&compress]{natbib}
-\setlength{\bibsep}{3pt plus 1pt minus 1pt}
+\setlength{\bibsep}{2pt plus 0.5pt minus 0.5pt}
 
 % ---- Section Headings (Pure Black Classic Bold Serif) -----------------------
 \RequirePackage[nobottomtitles*]{titlesec}
-\renewcommand{\bottomtitlespace}{0.10\textheight}
+\renewcommand{\bottomtitlespace}{0.08\textheight}
 
 \titleformat{\section}
-  {\normalfont\Large\bfseries}
-  {\thesection}{0.75em}{}
-\titlespacing*{\section}{0pt}{15pt plus 3pt minus 2pt}{7pt plus 1.5pt}
+  {\normalfont\large\bfseries}
+  {\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2.5pt minus 1.5pt}{5pt plus 1pt}
 
 \titleformat{\subsection}
-  {\normalfont\large\bfseries}
-  {\thesubsection}{0.7em}{}
-\titlespacing*{\subsection}{0pt}{11pt plus 2pt minus 1pt}{4.5pt plus 1pt}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsection}{0.65em}{}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 1pt}{3.5pt plus 1pt}
 
 \titleformat{\subsubsection}
-  {\normalfont\normalsize\bfseries}
-  {\thesubsubsection}{0.65em}{}
-\titlespacing*{\subsubsection}{0pt}{8pt plus 2pt minus 1pt}{3pt plus 1pt}
+  {\normalfont\normalsize\itshape\bfseries}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{6pt plus 1pt minus 1pt}{2.5pt plus 0.5pt}
 
 \titleformat{\paragraph}[runin]
   {\normalfont\normalsize\bfseries}
   {}{0pt}{}[.]
-\titlespacing*{\paragraph}{0pt}{6pt plus 1pt minus 1pt}{0.55em}
+\titlespacing*{\paragraph}{0pt}{5pt plus 1pt minus 1pt}{0.5em}
 
 % ---- Running Header & Footer (Page 2+ Small-Caps Header; Page 1 Plain) ------
 \RequirePackage{fancyhdr}

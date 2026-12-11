@@ -68,11 +68,11 @@ While \textsc{C1 Exp} achieves strong raw chemical language modeling at \texttt{
 \section{Calibrated Verifier Validation and ScreamingFace Compute Cost Model}
 \label{app:verifier_sf}
 
-Table~\ref{tab:verifier_val} reports complete unseen-stem validation metrics for \textsc{Vectaix C1 Decision} alongside our earlier 0.75B verifier ablation, and Table~\ref{tab:fusion_recipes} summarizes the parameter-proportional compute cost model used in our ScreamingFace cascades and Gurobi~14.0.0 MILP formulations.
+Table~\ref{tab:verifier_val} reports the complete unseen-stem verifier scaling ladder from zero-shot \texttt{Qwen4-35B-A3B} and 0.75B v1 through 4.21B \textsc{Vectaix C1 Decision} to 56.8B / 3.0B-active \textsc{Vectaix C1 Decision Pro}, and Table~\ref{tab:fusion_recipes} summarizes the parameter-proportional compute cost model used in our ScreamingFace cascades and Gurobi~14.0.0 MILP formulations.
 
 \begin{table}[h]
 \centering
-\caption{Unseen-stem validation performance of \textsc{Vectaix C1 Decision} across 1,169 held-out bilingual chemistry trajectories after post-hoc temperature scaling. Expected calibration error is computed over ten equal-width probability bins, and the second row reports our earlier 0.75B v1 verifier ablation for scale comparison.}
+\caption{Unseen-stem validation scaling ladder across 1,169 untouched held-out bilingual chemistry trajectories after post-hoc temperature scaling, comparing zero-shot \texttt{Qwen4-35B-A3B}, the early 0.75B v1 ablation, 4.21B \textsc{Vectaix C1 Decision}, and 56.8B / 3.0B-active \textsc{Vectaix C1 Decision Pro}. Expected calibration error is computed over ten equal-width probability bins.}
 \label{tab:verifier_val}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
