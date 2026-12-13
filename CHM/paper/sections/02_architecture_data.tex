@@ -15,7 +15,7 @@ The Vectaix C1 release comprises seven standalone BF16 models engineered to cove
 
 \begin{table}[t]
 \centering
-\caption{Complete specification of the Vectaix C1 seven-model family hosted at \url{https://huggingface.co/Asher-Wu}. Compact dense models span 0.75B to 8.95B parameters, while \textsc{Vectaix C1 Ultra} and \textsc{Vectaix C1 Decision Pro} share the 35B-A3B multimodal Hybrid-MoE architecture with 3.0B active parameters per token and 56.8B total parameters including the CPU-pinned 20.5B N-gram table. All seven final releases are exported as BF16 sharded \texttt{safetensors} archives and verified file-by-file via SHA-256 with 246/246 verified files, zero missing files, and zero checksum mismatches.}
+\caption{Complete specification of the Vectaix C1 seven-model family hosted at \url{https://huggingface.co/Asher-Wu}. Compact dense models span 0.75B to 8.95B parameters, while \textsc{Vectaix C1 Ultra} and \textsc{Vectaix C1 Decision Pro} share the 35B-A3B multimodal Hybrid-MoE architecture with 3.0B active parameters per token ($^{\dagger}$56.8B total stored weights on disk including the 1.3B vision tower and CPU-pinned 20.5B N-gram embedding table). All seven final releases are exported as BF16 sharded \texttt{safetensors} archives and verified file-by-file via SHA-256 with 246/246 verified files, zero missing files, and zero checksum mismatches.}
 \label{tab:model_family}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -24,8 +24,8 @@ The Vectaix C1 release comprises seven standalone BF16 models engineered to cove
 \toprule
 \textbf{Model Name} & \textbf{Model ID} & \textbf{Exact / Active Params} & \textbf{BF16} & \textbf{Backbone} & \textbf{Primary Role} & \textbf{SHA-256} \\
 \midrule
-\textbf{Vectaix C1 Ultra} & \texttt{vectaix-c1-ultra} & 56.8B total / 3.0B act. & 105.0\,GB & \texttt{Qwen4-35B-A3B} & Multimodal flagship \& cross-scale apex & 22/22 \\
-\textbf{Vectaix C1 Decision Pro} & \texttt{vectaix-c1-decision-pro} & 56.8B total / 3.0B act. & 105.0\,GB & \texttt{Qwen4-35B-A3B} & Frontier multimodal verifier, $T^*=1.1850$ & 22/22 \\
+\textbf{Vectaix C1 Ultra} & \texttt{vectaix-c1-ultra} & 35B / 3.0B act.$^{\dagger}$ & 105.0\,GB & \texttt{Qwen4-35B-A3B} & Multimodal flagship \& cross-scale apex & 22/22 \\
+\textbf{Vectaix C1 Decision Pro} & \texttt{vectaix-c1-decision-pro} & 35B / 3.0B act.$^{\dagger}$ & 105.0\,GB & \texttt{Qwen4-35B-A3B} & Frontier multimodal verifier, $T^*=1.1850$ & 22/22 \\
 \textbf{Vectaix C1 Pro} & \texttt{vectaix-c1-pro} & 8,953,803,264 & 18.2\,GB & \texttt{Qwen3.5-9B-Base} & Compact flagship solver \& Adjudicator & 73/73 \\
 \textbf{Vectaix C1} & \texttt{vectaix-c1} & 4,205,751,296 & 8.6\,GB & \texttt{Qwen3.5-4B-Base} & Balanced solver \& Stage-1 anchor & 41/41 \\
 \textbf{Vectaix C1 Lite} & \texttt{vectaix-c1-lite} & 752,393,024 & 1.6\,GB & \texttt{Qwen3.5-0.8B-Base} & Edge solver \& sub-1B boundary & 14/14 \\

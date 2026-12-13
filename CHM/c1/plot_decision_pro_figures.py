@@ -58,7 +58,7 @@ def main() -> None:
         "Qwen4-35B\nZero-Shot",
         "C1 Decision v1\n(0.75B)",
         "C1 Decision\n(4.21B)",
-        "C1 Decision Pro\n(56.8B / 3B act.)",
+        "C1 Decision Pro\n(35B-A3B / 3B act.)",
     ]
     acc3_vals = [
         zs["val_v2"]["accuracy_3class"] * 100,
@@ -216,7 +216,7 @@ def main() -> None:
     ax_c.set_xticklabels(cats_c, fontsize=8.0)
     ax_c.set_ylim(47, 92)
     ax_c.set_ylabel("Accuracy (%)")
-    ax_c.set_title("C. Compact <=9B Panel Reranking: 4.21B Decision vs 56.8B Decision Pro")
+    ax_c.set_title("C. Compact <=9B Panel Reranking: 4.21B Decision vs 35B-A3B Decision Pro")
     ax_c.grid(axis="y", linestyle="--", alpha=0.3)
     ax_c.legend(
         handles=[
@@ -271,7 +271,7 @@ def main() -> None:
     ax_d.legend(loc="lower left", fontsize=7.0, framealpha=0.92, facecolor="white", edgecolor="#CBD5E1")
 
     fig.suptitle(
-        "Vectaix C1 Decision Pro (Qwen4-35B-A3B, 56.8B / 3.0B Active): Verifier Scaling, Gurobi 14.0 MILP Allocation, Reranking & Selective Risk",
+        "Vectaix C1 Decision Pro (Qwen4-35B-A3B, 3.0B Active): Verifier Scaling, Gurobi 14.0 MILP Allocation, Reranking & Selective Risk",
         fontsize=11.6, fontweight="bold", y=0.98,
     )
 

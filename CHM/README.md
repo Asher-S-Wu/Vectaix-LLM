@@ -31,8 +31,8 @@ All seven final BF16 `safetensors` checkpoints are verified end-to-end across **
 
 | Model | Hugging Face Repo | Parameters | Lineage | SHA-256 Audit | Role |
 | :--- | :--- | :---: | :--- | :---: | :--- |
-| **Vectaix C1 Ultra** | [`Asher-Wu/vectaix-c1-ultra`](https://huggingface.co/Asher-Wu/vectaix-c1-ultra) | **56.8B / 3.0B act.** | `Qwen4-35B-A3B`, Gurobi MILP + WiSE-FT | 22/22 OK | Multimodal flagship (2D mols, spectra, plots) & cross-scale apex |
-| **Vectaix C1 Decision Pro** | [`Asher-Wu/vectaix-c1-decision-pro`](https://huggingface.co/Asher-Wu/vectaix-c1-decision-pro) | **56.8B / 3.0B act.** | `Qwen4-35B-A3B`, Gurobi MILP + Dual-Mode | 22/22 OK | Frontier multimodal verifier (`T*=1.1850`, `ECE=0.0087`, `AUROC=0.9598`/`0.9503` vis.) |
+| **Vectaix C1 Ultra** | [`Asher-Wu/vectaix-c1-ultra`](https://huggingface.co/Asher-Wu/vectaix-c1-ultra) | **35B-A3B (3.0B act.)** | `Qwen4-35B-A3B`, Gurobi MILP + WiSE-FT | 22/22 OK | Multimodal flagship (2D mols, spectra, plots) & cross-scale apex |
+| **Vectaix C1 Decision Pro** | [`Asher-Wu/vectaix-c1-decision-pro`](https://huggingface.co/Asher-Wu/vectaix-c1-decision-pro) | **35B-A3B (3.0B act.)** | `Qwen4-35B-A3B`, Gurobi MILP + Dual-Mode | 22/22 OK | Frontier multimodal verifier (`T*=1.1850`, `ECE=0.0087`, `AUROC=0.9598`/`0.9503` vis.) |
 | **Vectaix C1 Pro** | [`Asher-Wu/vectaix-c1-pro`](https://huggingface.co/Asher-Wu/vectaix-c1-pro) | **8.95B** | `Qwen3.5-9B-Base`, 4-stage | 73/73 OK | Compact flagship bilingual solver & Fusion Adjudicator |
 | **Vectaix C1** | [`Asher-Wu/vectaix-c1`](https://huggingface.co/Asher-Wu/vectaix-c1) | **4.21B** | `Qwen3.5-4B-Base`, 4-stage | 41/41 OK | High-throughput solver & heterogeneous panel core |
 | **Vectaix C1 Lite** | [`Asher-Wu/vectaix-c1-lite`](https://huggingface.co/Asher-Wu/vectaix-c1-lite) | **0.75B** | `Qwen3.5-0.8B-Base`, 4-stage | 14/14 OK | Edge solver & scaling anchor |
@@ -91,7 +91,7 @@ Trained on a single 96 GB NVIDIA RTX PRO 6000 Blackwell GPU via CPU-pinned 20.5B
 | **Cross-Scale SF Fusion** (3x Ultra + Pro + C1) | — | — | **0.8825** (999/1,132) | — | **+2.38 pp**, $p = 3.55 \times 10^{-4}$ |
 | *Ultra / Family Panel Oracle* | *1.0000* (120/120) | *1.0000* (74/74) | *0.9002 / 0.9408* | — | — |
 
-### 4. Frontier Multimodal Verifier: `Vectaix C1 Decision Pro` (56.8B / 3.0B Active)
+### 4. Frontier Multimodal Verifier: `Vectaix C1 Decision Pro` (35B-A3B Hybrid-MoE, 3.0B Active)
 
 <p align="center">
   <img src="paper/figures/fig8_decision_pro_scaling_verification.png" width="95%" alt="Vectaix C1 Decision Pro Scaling, Gurobi LoRA, Reranking & Selective Risk"/>
